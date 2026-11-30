@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { apiClient } from "@/lib/api-client";
-import { bulkImportProductsAction } from "../actions/mutations";
+import { bulkImportProductsAction } from "../actions/bulk-import-actions";
 import { downloadProductsCsvTemplate, parseProductsCsv } from "../lib/csv-import";
 import { BulkImportPreviewTable } from "./bulk-import-preview-table";
 import type { BulkImportResponse, BulkImportRowPayload, CategoryItem } from "../types";

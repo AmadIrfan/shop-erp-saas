@@ -70,17 +70,10 @@ export function LoginStepIdentifier({
 
       {/* Expandable "Need help?" */}
       <div className="mt-4 pt-2">
-        <button
-          type="button"
-          onClick={onToggleHelp}
-          className="flex items-center gap-1 text-xs text-primary hover:underline cursor-pointer select-none font-medium"
-        >
-          <GoogleIcon
-            name={showHelp ? "expand_less" : "expand_more"}
-            className="text-base"
-          />
+        <Button type="button" variant="link" onClick={onToggleHelp}>
+          <GoogleIcon name={showHelp ? "expand_less" : "expand_more"} className="text-base" />
           <span>{AUTH_LABELS.NEED_HELP}</span>
-        </button>
+        </Button>
 
         {showHelp && (
           <div className="mt-2 pl-3 space-y-1.5 text-xs animate-in fade-in-0 duration-150">

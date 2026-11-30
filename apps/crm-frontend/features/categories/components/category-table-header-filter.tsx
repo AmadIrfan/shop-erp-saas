@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { cn } from "@/lib/utils";
 
@@ -44,22 +45,14 @@ export function CategoryTableHeaderFilter({
   return (
     <div className={cn("inline-flex items-center gap-1 select-none", className)}>
       {onSort ? (
-        <button
-          type="button"
-          onClick={onSort}
-          className="flex items-center gap-1 text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
-          title={`Sort by ${title}`}
-        >
+        <Button type="button" variant="ghost" size="sm" onClick={onSort} title={`Sort by ${title}`}>
           <span>{title}</span>
           {isSorted ? (
-            <GoogleIcon
-              name={sortDirection === "asc" ? "arrow_upward" : "arrow_downward"}
-              className="text-xs text-primary"
-            />
+            <GoogleIcon name={sortDirection === "asc" ? "arrow_upward" : "arrow_downward"} className="text-xs text-primary" />
           ) : (
-            <GoogleIcon name="swap_vert" className="text-xs text-muted-foreground/50 hover:text-foreground" />
+            <GoogleIcon name="swap_vert" className="text-xs text-muted-foreground/50" />
           )}
-        </button>
+        </Button>
       ) : (
         <span className="text-xs font-bold text-foreground">{title}</span>
       )}
@@ -67,18 +60,15 @@ export function CategoryTableHeaderFilter({
       {options.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
+            <Button
               type="button"
-              className={cn(
-                "h-5 w-5 rounded-xs p-0 flex items-center justify-center transition-colors cursor-pointer",
-                isFiltered
-                  ? "bg-primary text-primary-foreground font-bold shadow-2xs"
-                  : "text-muted-foreground/60 hover:text-foreground hover:bg-muted"
-              )}
+              variant={isFiltered ? "default" : "ghost"}
+              size="icon"
+              className="h-5 w-5"
               title={`Filter by ${title}${isFiltered ? ` (${activeOption?.label})` : ""}`}
             >
               <GoogleIcon name="tune" className="text-[11px]" />
-            </button>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-44 p-1 shadow-md">
             <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">

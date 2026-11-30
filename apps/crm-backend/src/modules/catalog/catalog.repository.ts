@@ -20,6 +20,11 @@ import {
   INDUSTRY_TAXONOMY_PRESETS,
   getProductActivities,
   getDatabaseAuditReasons,
+  getAllUnitsWithCounts,
+  saveUnitOfMeasure,
+  toggleUnitStatus,
+  migrateAndDeleteUnit,
+  bulkUpdateProductStatus,
   type CreateProductInput,
   type UpdateProductInput,
   type SaveCategoryInput,
@@ -27,6 +32,7 @@ import {
   type TaxonomyPresetSubcategory,
   type CreateUnitInput,
   type BulkImportInput,
+  type SaveUnitPayload,
 } from "@/database";
 
 @Injectable()
@@ -109,5 +115,25 @@ export class CatalogRepository {
 
   async findAuditReasons(category?: string) {
     return await getDatabaseAuditReasons(category);
+  }
+
+  async findAllUnitsWithCounts() {
+    return await getAllUnitsWithCounts();
+  }
+
+  async saveUnit(input: SaveUnitPayload) {
+    return await saveUnitOfMeasure(input);
+  }
+
+  async toggleUnit(id: string, isActive: boolean) {
+    return await toggleUnitStatus(id, isActive);
+  }
+
+  async migrateUnit(params: { sourceUnitId: string; targetUnitId?: string; deleteSource?: boolean; performedBy: { id?: string; name: string; email?: string } }) {
+    return await migrateAndDeleteUnit(params);
+  }
+
+  async bulkUpdateProductsStatus(params: { productIds: string[]; isActive: boolean; reason?: string; performedBy: { id?: string; name: string; email?: string } }) {
+    return await bulkUpdateProductStatus(params);
   }
 }

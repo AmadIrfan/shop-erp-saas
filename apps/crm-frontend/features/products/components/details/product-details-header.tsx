@@ -12,12 +12,14 @@ export interface ProductDetailsHeaderProps {
   product: ProductItem;
   onOpenTransfer: () => void;
   onOpenEdit: () => void;
+  onArchive: () => void;
 }
 
 export function ProductDetailsHeader({
   product,
   onOpenTransfer,
   onOpenEdit,
+  onArchive,
 }: ProductDetailsHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border/60 pb-3">
@@ -41,17 +43,8 @@ export function ProductDetailsHeader({
           </Badge>
           {product.categories && product.categories.length > 0 ? (
             product.categories.map((c) => (
-              <Badge
-                key={c.id}
-                variant="outline"
-                className="text-xs gap-1 border-border/80"
-                style={{
-                  backgroundColor: `${c.colorBadge || "#4f46e5"}15`,
-                  color: c.colorBadge || "#4f46e5",
-                  borderColor: `${c.colorBadge || "#4f46e5"}35`,
-                }}
-              >
-                <GoogleIcon name={c.icon || "category"} className="text-xs" />
+              <Badge key={c.id} variant="outline" className="text-xs gap-1">
+                <GoogleIcon name={c.icon || "category"} className="text-xs text-primary" />
                 <span>{c.name}</span>
                 {c.isPrimary && <span className="text-[10px] text-amber-500 font-bold" title="Primary Category">★</span>}
               </Badge>
@@ -64,27 +57,22 @@ export function ProductDetailsHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={onOpenTransfer}
-          className="gap-1.5 h-8 text-xs rounded-md"
-        >
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={onOpenTransfer}>
           <GoogleIcon name="sync_alt" className="text-sm" />
           <span>Transfer Stock</span>
         </Button>
 
-        <Button
-          size="sm"
-          onClick={onOpenEdit}
-          className="gap-1.5 h-8 text-xs rounded-md"
-        >
+        <Button type="button" size="sm" onClick={onOpenEdit}>
           <GoogleIcon name="edit" className="text-sm" />
           <span>Edit Product</span>
+        </Button>
+
+        <Button type="button" size="sm" variant="destructive" onClick={onArchive}>
+          <GoogleIcon name="delete" className="text-sm" />
+          <span>Archive</span>
         </Button>
       </div>
     </div>
   );
 }
-

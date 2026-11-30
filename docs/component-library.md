@@ -83,6 +83,8 @@ All components strictly comply with:
 | **`CustomSelect`** | `apps/crm-ui/src/components/custom-select.tsx` | Searchable Radix select wrapper with built-in filter input (`searchable` prop) and Tabler chevron icons. |
 | **`SettingsPageView`** | `features/settings/components/settings-page-view.tsx` | Dedicated `/settings` (`F8`) view displaying PostgreSQL store identity, configured stores, sections shortcut directory, theme toggle, and quick links. |
 | **`StoresPageView`** | `features/stores/components/stores-page-view.tsx` | Dedicated `/stores` (`F6`) view for creating, editing, and enabling/disabling dynamic Store Locations in PostgreSQL. |
+| **`UnitsPageView`** | `features/units/components/units-page-view.tsx` | Dedicated `/units` (`F5`) view for creating, deactivating, migrating products between units, and deleting unused UOMs. |
+| **`ProductPriceHistoryChart`** | `features/products/components/details/product-price-history-chart.tsx` | Recharts line graph on `/products/[id]` plotting Retail Price & Cost Price history from `product_activities`. |
 | **`ShortcutsPageView`** | `features/shortcuts/components/shortcuts-page-view.tsx` | Dedicated `/shortcuts` (`F10`) view for recording, enabling/disabling, conflict-checking, and saving all hotkeys to PostgreSQL. |
 | **`ProductLoosePricingSection`** | `features/products/components/product-loose-pricing-section.tsx` | Optional loose/cut selling configuration (e.g., 20m tape roll sold per 1m/2m) with automatic unit-rate calculation. |
 | **`ProductMeasurementsSection`** | `features/products/components/product-measurements-section.tsx` | All-visible optional measurement grid (`Length`, `Width`, `Thickness`, `Weight`, `Volume`, `Pack Qty`) backed by PostgreSQL `units_of_measure`. |

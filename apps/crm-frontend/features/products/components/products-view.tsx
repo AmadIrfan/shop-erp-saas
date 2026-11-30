@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useMemo, useCallback } from "react";
+import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
+import { apiClient } from "@/lib/api-client";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
 import { ProductsToolbar } from "./products-toolbar";
@@ -17,6 +19,7 @@ import { useEntityShortcuts } from "@/features/shortcuts";
 import { useCatalogStore } from "@/stores/use-catalog-store";
 import type { StoreMetadataSummary } from "@/features/dashboard/types";
 import { fetchProductsAction } from "../actions";
+import { bulkUpdateProductStatusAction } from "../actions/bulk-import-actions";
 import type {
   ProductItem,
   CategoryItem,
@@ -55,9 +58,10 @@ export function ProductsView({
     });
   }, [hydrateCatalog, storeConfig, categories, units, stockLocations, auditReasons, initialProducts]);
 
-  const [viewState, setViewState] = useState<{ products: ProductItem[]; isRefreshing: boolean }>({
+  const [viewState, setViewState] = useState<{ products: ProductItem[]; isRefreshing: boolean; selectedIds: string[] }>({
     products: initialProducts,
     isRefreshing: false,
+    selectedIds: [],
   });
 
   const handleRefresh = useCallback(async () => {
@@ -65,11 +69,17 @@ export function ProductsView({
     const res = await fetchProductsAction();
     const next = res.success && res.data ? res.data : [];
     setStoreProducts(next);
-    setViewState({
-      products: next,
-      isRefreshing: false,
-    });
+    setViewState({ products: next, isRefreshing: false, selectedIds: [] });
   }, [setStoreProducts]);
+
+  const handleArchiveProducts = useCallback(async (ids: string[]) => {
+    if (!ids.length) return;
+    const res = await apiClient.execute(
+      () => bulkUpdateProductStatusAction({ productIds: ids, isActive: false, reason: "Archived from catalog" }),
+      { loadingMessage: "Archiving product(s)...", successMessage: `${ids.length} product(s) archived` }
+    );
+    if (res.success) await handleRefresh();
+  }, [handleRefresh]);
 
   const handlers = useProductsHandlers({ onRefreshData: handleRefresh });
   const { state } = handlers;
@@ -127,7 +137,7 @@ export function ProductsView({
             </h1>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Real-time multi-godown stock, scannable QR labels, normalized UOM, and price change audit trail.
+            Real-time multi-store stock, scannable QR &amp; barcodes, normalized UOM, and audit trail.
           </p>
         </div>
 
@@ -139,77 +149,41 @@ export function ProductsView({
       </div>
 
       <ProductsToolbar
-        searchQuery={state.searchQuery}
-        onSearchChange={handlers.handleSearchChange}
-        selectedCategoryId={state.selectedCategoryId}
-        onCategoryChange={handlers.handleCategoryChange}
-        selectedLocationId={state.selectedLocationId}
-        onLocationChange={handlers.handleLocationChange}
-        categories={categories}
-        locations={stockLocations}
-        onOpenAddProduct={handlers.handleOpenAddProduct}
-        onOpenBulkImport={handlers.handleOpenBulkImport}
-        onOpenCategories={handlers.handleOpenCategories}
-        filteredCount={filteredProducts.length}
-        totalCount={viewState.products.length}
+        searchQuery={state.searchQuery} onSearchChange={handlers.handleSearchChange}
+        selectedCategoryId={state.selectedCategoryId} onCategoryChange={handlers.handleCategoryChange}
+        selectedLocationId={state.selectedLocationId} onLocationChange={handlers.handleLocationChange}
+        categories={categories} locations={stockLocations}
+        onOpenAddProduct={handlers.handleOpenAddProduct} onOpenBulkImport={handlers.handleOpenBulkImport}
+        onOpenCategories={handlers.handleOpenCategories} filteredCount={filteredProducts.length} totalCount={viewState.products.length}
       />
+
+      {viewState.selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md border border-primary/30 bg-primary/5 text-xs">
+          <span className="font-semibold text-foreground">{viewState.selectedIds.length} product(s) selected</span>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="destructive" size="sm" onClick={() => void handleArchiveProducts(viewState.selectedIds)}>
+              <GoogleIcon name="delete" className="text-sm" /><span>Disable / Archive Selected</span>
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setViewState((p) => ({ ...p, selectedIds: [] }))}>Clear</Button>
+          </div>
+        </div>
+      )}
 
       <ProductsTable
-        products={filteredProducts}
-        isLoading={viewState.isRefreshing}
-        onEdit={handlers.handleOpenEditProduct}
-        onViewQr={handlers.handleOpenQr}
-        onViewHistory={handlers.handleOpenActivity}
-        onTransfer={handlers.handleOpenTransfer}
+        products={filteredProducts} isLoading={viewState.isRefreshing} selectedIds={viewState.selectedIds}
+        onToggleSelect={(id) => setViewState((p) => ({ ...p, selectedIds: p.selectedIds.includes(id) ? p.selectedIds.filter((x) => x !== id) : [...p.selectedIds, id] }))}
+        onToggleSelectAll={() => setViewState((p) => ({ ...p, selectedIds: p.selectedIds.length === filteredProducts.length ? [] : filteredProducts.map((x) => x.id) }))}
+        onEdit={handlers.handleOpenEditProduct} onViewQr={handlers.handleOpenQr}
+        onViewHistory={handlers.handleOpenActivity} onTransfer={handlers.handleOpenTransfer}
+        onArchive={(prod) => void handleArchiveProducts([prod.id])}
       />
 
-      <ProductFormDialog
-        isOpen={state.isProductModalOpen}
-        onClose={handlers.handleCloseProductModal}
-        editingProduct={state.editingProduct}
-        categories={categories}
-        units={units}
-        locations={stockLocations}
-        auditReasons={auditReasons}
-        onSave={handlers.handleSaveProduct}
-      />
-
-      <CategoryManagerDialog
-        isOpen={state.isCategoryModalOpen}
-        onClose={handlers.handleCloseCategories}
-        categories={categories}
-        onSaveCategory={handlers.handleSaveCategory}
-      />
-
-      <StockTransferDialog
-        isOpen={state.isTransferModalOpen}
-        onClose={handlers.handleCloseTransfer}
-        product={state.transferProduct}
-        locations={stockLocations}
-        auditReasons={auditReasons}
-        onTransfer={handlers.handleTransferStock}
-      />
-
-      <ProductQrDialog
-        isOpen={state.isQrModalOpen}
-        onClose={handlers.handleCloseQr}
-        product={state.qrProduct}
-      />
-
-      <ProductActivityDialog
-        isOpen={state.isActivityModalOpen}
-        onClose={handlers.handleCloseActivity}
-        product={state.activityProduct}
-        activities={state.activities}
-        isLoading={state.isLoadingActivities}
-      />
-
-      <BulkImportDialog
-        isOpen={state.isBulkImportModalOpen}
-        onClose={handlers.handleCloseBulkImport}
-        categories={categories}
-        onImported={handleRefresh}
-      />
+      <ProductFormDialog isOpen={state.isProductModalOpen} onClose={handlers.handleCloseProductModal} editingProduct={state.editingProduct} categories={categories} units={units} locations={stockLocations} auditReasons={auditReasons} onSave={handlers.handleSaveProduct} />
+      <CategoryManagerDialog isOpen={state.isCategoryModalOpen} onClose={handlers.handleCloseCategories} categories={categories} onSaveCategory={handlers.handleSaveCategory} />
+      <StockTransferDialog isOpen={state.isTransferModalOpen} onClose={handlers.handleCloseTransfer} product={state.transferProduct} locations={stockLocations} auditReasons={auditReasons} onTransfer={handlers.handleTransferStock} />
+      <ProductQrDialog isOpen={state.isQrModalOpen} onClose={handlers.handleCloseQr} product={state.qrProduct} />
+      <ProductActivityDialog isOpen={state.isActivityModalOpen} onClose={handlers.handleCloseActivity} product={state.activityProduct} activities={state.activities} isLoading={state.isLoadingActivities} />
+      <BulkImportDialog isOpen={state.isBulkImportModalOpen} onClose={handlers.handleCloseBulkImport} categories={categories} onImported={handleRefresh} />
     </div>
   );
 }

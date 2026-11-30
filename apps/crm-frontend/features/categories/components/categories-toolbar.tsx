@@ -114,9 +114,9 @@ export function CategoriesToolbar({
           .map((b) => (
             <Badge key={b.key} variant="secondary" className="h-6 px-1.5 text-[10px] font-normal gap-1 rounded-sm border border-border/60">
               <span>{b.label}</span>
-              <button type="button" onClick={b.clear} className="text-muted-foreground hover:text-foreground ml-0.5">
+              <Button type="button" variant="ghost" size="icon" onClick={b.clear} className="h-4 w-4">
                 <GoogleIcon name="close" className="text-[10px]" />
-              </button>
+              </Button>
             </Badge>
           ))}
 

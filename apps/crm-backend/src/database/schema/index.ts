@@ -1,6 +1,7 @@
 export * from "./store";
 export * from "./users";
 export * from "./catalog";
+export * from "./activities";
 export * from "./sales";
 export * from "./locations";
 export * from "./shortcuts";

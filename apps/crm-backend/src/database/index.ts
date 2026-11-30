@@ -66,6 +66,7 @@ export * from "./bulk-import-operations";
 export * from "./catalog-operations";
 export * from "./category-import-operations";
 export * from "./stock-operations";
+export * from "./unit-operations";
 export * from "./industry-taxonomy-seeds";
 export * from "./tiles-and-reasons-migration";
 export * from "./tiles-and-reasons-queries";

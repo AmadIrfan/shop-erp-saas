@@ -56,3 +56,5 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 * **`product_images` (3NF 1:N)**: Stores product image URLs, `alt` text, `is_primary`, and `display_order` linked via `product_id` (replaces JSONB array).
 * **`product_measurements` (3NF 1:N)**: Stores structured product measurements (`attribute`, `value`, `unit_code`, `unit_symbol`, `display_order`) linked via `product_id`.
 * **`products` ERP Fields**: Includes `description`, `supplier_name`, and `tax_rate` alongside `sku`, `barcode`, `price`, `cost_price`, and `min_stock_threshold`.
+* **`schema/activities.ts`**: `product_activities` (field-level audit diffs, bulk status changes, unit migrations) and `category_activities`.
+* **`unit-operations.ts`**: `getAllUnitsWithCounts`, `saveUnitOfMeasure`, `toggleUnitStatus`, `migrateAndDeleteUnit`, and `bulkUpdateProductStatus`.

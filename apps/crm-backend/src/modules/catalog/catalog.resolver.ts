@@ -7,6 +7,7 @@ import type {
   TaxonomyPresetSubcategory,
   CreateUnitInput,
   BulkImportInput,
+  SaveUnitPayload,
 } from "@/database";
 import { CatalogService } from "./catalog.service";
 
@@ -146,6 +147,37 @@ export class CatalogResolver {
     @Args("input", { type: () => GraphQLJSON }) input: CreateUnitInput
   ) {
     return await this.catalogService.createUnit(input);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async allUnits() {
+    return await this.catalogService.getAllUnits();
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async saveUnit(@Args("input", { type: () => GraphQLJSON }) input: SaveUnitPayload) {
+    return await this.catalogService.saveUnit(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async toggleUnitStatus(@Args("id") id: string, @Args("isActive") isActive: boolean) {
+    return await this.catalogService.toggleUnitStatus(id, isActive);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async migrateAndDeleteUnit(
+    @Args("input", { type: () => GraphQLJSON })
+    input: { sourceUnitId: string; targetUnitId?: string; deleteSource?: boolean; performedBy: { id?: string; name: string; email?: string } }
+  ) {
+    return await this.catalogService.migrateAndDeleteUnit(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async bulkUpdateProductStatus(
+    @Args("input", { type: () => GraphQLJSON })
+    input: { productIds: string[]; isActive: boolean; reason?: string; performedBy: { id?: string; name: string; email?: string } }
+  ) {
+    return await this.catalogService.bulkUpdateProductStatus(input);
   }
 
   @Mutation(() => GraphQLJSON)

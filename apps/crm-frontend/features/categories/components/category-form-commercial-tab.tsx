@@ -70,13 +70,9 @@ export function CategoryFormCommercialTab() {
               className="text-[11px] py-0.5 px-2 flex items-center gap-1 font-mono"
             >
               <span>{kw}</span>
-              <button
-                type="button"
-                onClick={() => handleRemoveKeyword(kw)}
-                className="hover:text-destructive transition-colors"
-              >
+              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveKeyword(kw)} className="h-4 w-4">
                 <GoogleIcon name="close" className="text-[10px]" />
-              </button>
+              </Button>
             </Badge>
           ))}
           {(!values.searchKeywords || values.searchKeywords.length === 0) && (

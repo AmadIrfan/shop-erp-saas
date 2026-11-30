@@ -27,6 +27,7 @@ export function SettingsPageView({ store, locations }: SettingsPageViewProps) {
     { name: "Dashboard", route: ROUTES.DASHBOARD, code: "HOME", icon: "dashboard" },
     { name: "Products Catalog", route: ROUTES.PRODUCTS, code: "NAV_PRODUCTS", icon: "inventory_2" },
     { name: "Categories", route: ROUTES.CATEGORIES, code: "NAV_CATEGORIES", icon: "category" },
+    { name: "Stock Units", route: ROUTES.UNITS, code: "NAV_UNITS", icon: "straighten" },
     { name: "Stores & Locations", route: ROUTES.STORES, code: "NAV_STORES", icon: "storefront" },
     { name: "Store Settings", route: ROUTES.SETTINGS, code: "NAV_SETTINGS", icon: "settings" },
     { name: "Keyboard Shortcuts", route: ROUTES.SHORTCUTS, code: "NAV_SHORTCUTS", icon: "keyboard" },

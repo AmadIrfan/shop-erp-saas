@@ -1,14 +1,18 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
-import type { ProductItem } from "@/features/products/types";
+import { ProductPriceHistoryChart } from "./product-price-history-chart";
+import type { ProductActivityItem, ProductItem } from "@/features/products/types";
 
 export interface ProductDetailsTabProps {
   product: ProductItem;
+  activities?: ProductActivityItem[];
+  onOpenEdit?: () => void;
 }
 
-export function ProductDetailsTab({ product }: ProductDetailsTabProps) {
+export function ProductDetailsTab({ product, activities = [], onOpenEdit }: ProductDetailsTabProps) {
   const specs = product.specifications;
   const cost = Number(product.costPrice) || 0;
   const price = Number(product.price) || 0;
@@ -19,50 +23,42 @@ export function ProductDetailsTab({ product }: ProductDetailsTabProps) {
       {/* 1. General & Classification Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="p-4 bg-card border-border rounded-md shadow-2xs space-y-3">
-          <div className="flex items-center gap-2 pb-2 border-b border-border/60">
-            <GoogleIcon name="inventory_2" className="text-primary text-lg" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
-              Core Classification
-            </h3>
+          <div className="flex items-center justify-between pb-2 border-b border-border/60">
+            <div className="flex items-center gap-2">
+              <GoogleIcon name="inventory_2" className="text-primary text-lg" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">Core Classification</h3>
+            </div>
+            {onOpenEdit && (
+              <Button type="button" variant="ghost" size="sm" onClick={onOpenEdit}>
+                <GoogleIcon name="edit" className="text-xs" />
+                <span>Edit</span>
+              </Button>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <p className="text-muted-foreground text-[11px]">Product Name</p>
-              <p className="font-semibold text-foreground mt-0.5">{product.name}</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground text-[11px]">SKU Code</p>
-              <p className="font-mono font-bold text-primary mt-0.5">{product.sku}</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground text-[11px]">Barcode / Scan Code</p>
-              <p className="font-mono text-foreground mt-0.5">{product.barcode || "—"}</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground text-[11px]">Brand / Manufacturer</p>
-              <p className="font-medium text-foreground mt-0.5">{product.brand || "Standard"}</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground text-[11px]">Category</p>
-              <Badge variant="outline" className="mt-0.5 text-[10px]">
-                {product.category?.name || "General"}
-              </Badge>
-            </div>
-            <div>
-              <p className="text-muted-foreground text-[11px]">Subcategory</p>
-              <p className="text-foreground mt-0.5">{product.subcategory?.name || "—"}</p>
-            </div>
+            <div><p className="text-muted-foreground text-[11px]">Product Name</p><p className="font-semibold text-foreground mt-0.5">{product.name}</p></div>
+            <div><p className="text-muted-foreground text-[11px]">SKU Code</p><p className="font-mono font-bold text-primary mt-0.5">{product.sku}</p></div>
+            <div><p className="text-muted-foreground text-[11px]">Barcode / Scan Code</p><p className="font-mono text-foreground mt-0.5">{product.barcode || "—"}</p></div>
+            <div><p className="text-muted-foreground text-[11px]">Brand / Manufacturer</p><p className="font-medium text-foreground mt-0.5">{product.brand || "Standard"}</p></div>
+            <div><p className="text-muted-foreground text-[11px]">Category</p><Badge variant="outline" className="mt-0.5 text-[10px]">{product.category?.name || "General"}</Badge></div>
+            <div><p className="text-muted-foreground text-[11px]">Subcategory</p><p className="text-foreground mt-0.5">{product.subcategory?.name || "—"}</p></div>
           </div>
         </Card>
 
         {/* 2. Pricing & Units Card */}
         <Card className="p-4 bg-card border-border rounded-md shadow-2xs space-y-3">
-          <div className="flex items-center gap-2 pb-2 border-b border-border/60">
-            <GoogleIcon name="payments" className="text-emerald-500 text-lg" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
-              Pricing & Unit Economics
-            </h3>
+          <div className="flex items-center justify-between pb-2 border-b border-border/60">
+            <div className="flex items-center gap-2">
+              <GoogleIcon name="payments" className="text-emerald-500 text-lg" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">Pricing &amp; Unit Economics</h3>
+            </div>
+            {onOpenEdit && (
+              <Button type="button" variant="ghost" size="sm" onClick={onOpenEdit}>
+                <GoogleIcon name="edit" className="text-xs" />
+                <span>Update Price</span>
+              </Button>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
@@ -110,13 +106,28 @@ export function ProductDetailsTab({ product }: ProductDetailsTabProps) {
         </Card>
       </div>
 
+      {/* 2B. Price & Cost History Graph */}
+      <ProductPriceHistoryChart
+        currentPrice={product.price}
+        currentCost={product.costPrice}
+        activities={activities}
+      />
+
       {/* 3. Measurements & Technical Specifications Card */}
       <Card className="p-4 bg-card border-border rounded-md shadow-2xs space-y-3">
-        <div className="flex items-center gap-2 pb-2 border-b border-border/60">
-          <GoogleIcon name="straighten" className="text-blue-500 text-lg" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
-            Measurements &amp; Technical Specifications
-          </h3>
+        <div className="flex items-center justify-between pb-2 border-b border-border/60">
+          <div className="flex items-center gap-2">
+            <GoogleIcon name="straighten" className="text-blue-500 text-lg" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Measurements &amp; Technical Specifications
+            </h3>
+          </div>
+          {onOpenEdit && (
+            <Button type="button" variant="ghost" size="sm" onClick={onOpenEdit}>
+              <GoogleIcon name="edit" className="text-xs" />
+              <span>Edit Specs</span>
+            </Button>
+          )}
         </div>
 
         {specs?.measurements && specs.measurements.length > 0 && (

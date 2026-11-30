@@ -185,7 +185,6 @@ export async function ensureCatalogTablesAndSeeds(client: Client): Promise<void>
       [u.code, u.name, u.category, u.symbol, u.allowDecimal, u.baseUnitCode || null, u.conversionFactor, u.displayOrder]
     );
   }
-
   // 8. Seed Baseline Hardware Categories
   for (const cat of INITIAL_HARDWARE_CATEGORIES) {
     await client.query(

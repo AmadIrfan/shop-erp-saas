@@ -41,7 +41,8 @@ CREATE INDEX IF NOT EXISTS "idx_audit_reasons_order" ON "audit_reasons"("display
 export const INITIAL_TILES = [
   { code: "products", title: "Products Catalog", subtitle: "Inventory Items, Barcodes & SKUs", icon: "inventory_2", color: "amber", size: "wide", route: "/products", metricKey: "totalProducts", badgeType: "counter", hotkey: "F2", order: 1, active: true },
   { code: "categories", title: "Categories", subtitle: "Store Verticals & Groups", icon: "category", color: "orange", size: "standard", route: "/categories", metricKey: "totalCategories", badgeType: "counter", hotkey: "F3", order: 2, active: true },
-  { code: "godowns", title: "Stores & Locations", subtitle: "Configure Dynamic Stores", icon: "storefront", color: "teal", size: "standard", route: "/stores", metricKey: "godownCount", badgeType: "counter", hotkey: "F6", order: 3, active: true },
+  { code: "units", title: "Stock Units", subtitle: "Manage & Migrate Units", icon: "straighten", color: "cyan", size: "standard", route: "/units", hotkey: "F5", order: 3, active: true },
+  { code: "godowns", title: "Stores & Locations", subtitle: "Configure Dynamic Stores", icon: "storefront", color: "teal", size: "standard", route: "/stores", metricKey: "godownCount", badgeType: "counter", hotkey: "F6", order: 4, active: true },
   { code: "settings", title: "Store Settings", subtitle: "Store Identity, Stores & Theme", icon: "settings", color: "slate", size: "standard", route: "/settings", hotkey: "F8", order: 4, active: true },
   { code: "system", title: "System & Diagnostics", subtitle: "PostgreSQL & Runtime Info", icon: "dns", color: "indigo", size: "standard", route: "/system", hotkey: "F9", order: 4, active: true },
   { code: "hotkeys", title: "Keyboard Shortcuts", subtitle: "Customize All App Hotkeys", icon: "keyboard", color: "fuchsia", size: "standard", route: "/shortcuts", metricKey: "activeHotkeysCount", badgeType: "counter", hotkey: "F10", order: 5, active: true },

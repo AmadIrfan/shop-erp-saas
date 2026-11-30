@@ -16,14 +16,22 @@ shops-app/
 │   │   │   ├── setup/page.tsx       # Full-Page Multi-Step Store Setup Wizard
 │   │   │   ├── login/page.tsx       # Amazon-Style Two-Step Sign-In
 │   │   │   ├── forgot-password/     # Password Recovery & Assistance
-│   │   │   ├── products/page.tsx    # Hardware Products & Dynamic Measurements View
-│   │   │   ├── categories/page.tsx  # Category Hierarchy & Activity View
-│   │   │   └── system/page.tsx      # System Status (PostgreSQL 18) & Shortcuts Directory (F9)
+│   │   │   ├── products/page.tsx    # Inventory & Catalog Workspace (F2)
+│   │   │   ├── categories/page.tsx  # Category Hierarchy & Activity View (F3)
+│   │   │   ├── units/page.tsx       # Stock Units & Migration Manager (F5)
+│   │   │   ├── stores/page.tsx      # Dynamic Store Locations Manager (F6)
+│   │   │   ├── settings/page.tsx    # Store Identity, Theme & Sections Directory (F8)
+│   │   │   ├── shortcuts/page.tsx   # Keyboard Shortcut Customization (F10)
+│   │   │   └── system/page.tsx      # System Status (PostgreSQL) & Diagnostics (F9)
 │   │   │
 │   │   ├── features/                # Domain-driven feature modules
-│   │   │   ├── products/            # Hardware catalog, UOMs, QR codes, stock transfers
+│   │   │   ├── products/            # Catalog, 1-value table, bulk archive, detail & price graph
+│   │   │   ├── units/               # Stock unit CRUD, deactivation & product migration
+│   │   │   ├── stores/              # Dynamic multi-store locations CRUD
+│   │   │   ├── settings/            # Store identity & sections shortcut directory
+│   │   │   ├── shortcuts/           # PostgreSQL-backed custom hotkey management
 │   │   │   ├── dashboard/           # Windows 8 Metro live tiles & widget reordering
-│   │   │   ├── setup/               # Onboarding wizard, multi-godown setup, backup
+│   │   │   ├── setup/               # Onboarding wizard, multi-store setup, backup
 │   │   │   └── auth/                # Sign-in, PIN-based password reset, sessions
 │   │   │
 │   │   ├── lib/                     # apiClient (GraphQL fetch facade), toast, error handlers

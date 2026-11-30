@@ -12,6 +12,7 @@ import type { KeyboardShortcutItem, ShortcutsContextValue } from "../types";
 const NAV_ROUTE_MAP: Record<string, string> = {
   NAV_PRODUCTS: ROUTES.PRODUCTS,
   NAV_CATEGORIES: ROUTES.CATEGORIES,
+  NAV_UNITS: ROUTES.UNITS,
   NAV_STORES: ROUTES.STORES,
   NAV_SETTINGS: ROUTES.SETTINGS,
   NAV_SYSTEM: ROUTES.SYSTEM,

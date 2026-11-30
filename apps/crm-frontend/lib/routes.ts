@@ -11,6 +11,7 @@ export const ROUTES = {
   POS: "/pos",
   PRODUCTS: "/products",
   CATEGORIES: "/categories",
+  UNITS: "/units",
   STORES: "/stores",
   SETTINGS: "/settings",
   SHORTCUTS: "/shortcuts",

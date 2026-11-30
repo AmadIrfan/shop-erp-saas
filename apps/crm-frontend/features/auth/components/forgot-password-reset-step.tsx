@@ -34,13 +34,9 @@ export function ForgotPasswordResetStep({
     <div className="space-y-4">
       <div className="flex items-center justify-between pb-2 border-b border-border text-xs">
         <span className="text-muted-foreground truncate">{identifier}</span>
-        <button
-          type="button"
-          onClick={onBackToIdentifier}
-          className="text-primary hover:underline font-medium"
-        >
+        <Button type="button" variant="link" onClick={onBackToIdentifier}>
           {AUTH_LABELS.CHANGE_LINK}
-        </button>
+        </Button>
       </div>
 
       <p className="text-xs text-muted-foreground leading-normal">

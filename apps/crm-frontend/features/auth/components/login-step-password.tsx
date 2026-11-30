@@ -37,13 +37,9 @@ export function LoginStepPassword({
       {/* Selected Identifier Display with "Change" Link */}
       <div className="flex items-center gap-2 text-xs mb-4">
         <span className="text-foreground font-medium">{identifier}</span>
-        <button
-          type="button"
-          onClick={onChangeIdentifier}
-          className="text-primary hover:underline cursor-pointer font-medium"
-        >
+        <Button type="button" variant="link" onClick={onChangeIdentifier}>
           {AUTH_LABELS.CHANGE_LINK}
-        </button>
+        </Button>
       </div>
 
       <Formik<LoginPasswordValues>
@@ -78,17 +74,16 @@ export function LoginStepPassword({
                   autoFocus
                   className="h-9 text-xs pr-10 focus-visible:ring-ring focus-visible:border-ring"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={onTogglePassword}
-                  className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer select-none"
+                  className="absolute right-1 top-0.5"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <GoogleIcon
-                    name={showPassword ? "visibility_off" : "visibility"}
-                    className="text-lg"
-                  />
-                </button>
+                  <GoogleIcon name={showPassword ? "visibility_off" : "visibility"} className="text-lg" />
+                </Button>
               </div>
             </div>
 

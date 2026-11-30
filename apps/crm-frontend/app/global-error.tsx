@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
 
 export interface GlobalErrorProps {
@@ -23,12 +24,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           <div className="p-3 rounded-lg bg-black text-rose-300 font-mono text-xs text-left overflow-auto max-h-32">
             {error.message || "Unknown root layout exception"}
           </div>
-          <button
-            onClick={() => reset()}
-            className="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-colors"
-          >
+          <Button type="button" size="sm" onClick={() => reset()} className="w-full">
             Reload Application
-          </button>
+          </Button>
         </div>
       </body>
     </html>

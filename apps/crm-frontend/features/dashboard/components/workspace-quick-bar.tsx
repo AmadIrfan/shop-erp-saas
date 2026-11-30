@@ -19,6 +19,7 @@ export function WorkspaceQuickBar({ canGoBack = false, canGoForward = false }: W
     { label: "Dashboard", hotkey: "Home", path: ROUTES.HOME, icon: "dashboard" },
     { label: "Products", hotkey: getShortcutKey("NAV_PRODUCTS"), path: ROUTES.PRODUCTS, icon: "inventory_2" },
     { label: "Categories", hotkey: getShortcutKey("NAV_CATEGORIES"), path: ROUTES.CATEGORIES, icon: "category" },
+    { label: "Units", hotkey: getShortcutKey("NAV_UNITS"), path: ROUTES.UNITS, icon: "straighten" },
     { label: "Stores", hotkey: getShortcutKey("NAV_STORES"), path: ROUTES.STORES, icon: "storefront" },
     { label: "Settings", hotkey: getShortcutKey("NAV_SETTINGS"), path: ROUTES.SETTINGS, icon: "settings" },
     { label: "Shortcuts", hotkey: getShortcutKey("NAV_SHORTCUTS"), path: ROUTES.SHORTCUTS, icon: "keyboard" },

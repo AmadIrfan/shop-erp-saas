@@ -42,6 +42,7 @@ function resolveTabMeta(pathname: string): { title: string; icon: string } {
   if (pathname.startsWith("/products/")) return { title: "Product Details", icon: "qr_code" };
   if (pathname === ROUTES.CATEGORIES) return { title: "Categories", icon: "category" };
   if (pathname.startsWith("/categories/")) return { title: "Category Details", icon: "folder_open" };
+  if (pathname === ROUTES.UNITS) return { title: "Stock Units", icon: "straighten" };
   if (pathname === ROUTES.STORES) return { title: "Stores", icon: "storefront" };
   if (pathname === ROUTES.SETTINGS) return { title: "Settings", icon: "settings" };
   if (pathname === ROUTES.SHORTCUTS) return { title: "Shortcuts", icon: "keyboard" };

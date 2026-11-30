@@ -45,9 +45,15 @@ shops-app/
 | Module | Route / Path | Description |
 |---|---|---|
 | **POS Frontend** | **`/`** | Dynamic Router: Evaluates store initialization; routes to `/setup` or `/login`. |
-| **Setup Wizard** | **`/setup`** | 7-step onboarding: Beginner gateway, store identity, multi-godown stock locations, database currencies, thermal receipt engine, POS shortcuts, admin setup, and backup scheduling. |
+| **Setup Wizard** | **`/setup`** | 7-step onboarding: Store identity, multi-store stock locations, database currencies, thermal receipt engine, POS shortcuts, admin setup, and backup scheduling. |
 | **Sign-In** | **`/login`** | 2-step authentication: Identifier verification $\rightarrow$ Password entry with show/hide toggle. |
-| **Catalog** | **`/products`** | Hardware catalog: Products table, category tree hierarchy, multi-godown stock level badges, QR code generator, activity log, and stock transfers. |
+| **Catalog & Products** | **`/products`** | Full ERP inventory: 70/30 product workspace (`max-w-7xl`), CSV bulk import, live Code 128 barcode & QR preview, multi-store stock, and field-level audit trail. |
+| **Categories** | **`/categories`** | Hierarchical categories & subcategories with inherited attributes, markup defaults, and activity log. |
+| **Stock Units** | **`/units`** | Create, deactivate, migrate products between units, and safely delete unused UOMs (`F5`). |
+| **Stores** | **`/stores`** | Dynamic PostgreSQL-backed store & warehouse configuration (`F6`). |
+| **Settings** | **`/settings`** | Store identity, configured stores, theme toggle, and application sections shortcut directory (`F8`). |
+| **Shortcuts** | **`/shortcuts`** | Dedicated PostgreSQL-backed keyboard shortcut customization & conflict detector (`F10`). |
+| **System** | **`/system`** | PostgreSQL runtime status and Electron workspace diagnostics (`F9`). |
 | **Dashboard** | **`/` (Post-login)** | Windows 8 Metro-style live tiles: Reorderable drag/drop sequence persisted in PostgreSQL. |
 | **Backend API** | **`http://127.0.0.1:4000/graphql`** | NestJS + Mercurius GraphQL API with resolvers for Catalog, Stock, Preferences, Setup, Auth, and Dashboard. |
 
@@ -59,7 +65,8 @@ shops-app/
 * **Reusable UI Kit (`apps/crm-ui`)**: All 21 base primitives (`Button`, `Card`, `Badge`, `Dialog`, `CustomSelect`, `Table`, `Tabs`, `GoogleIcon`) live in `@shops/crm-ui`.
 * **Zero Freeform Parameter Entry**: Currencies, countries, business verticals, locations, and payment methods are loaded dynamically from PostgreSQL.
 * **Crisp Minimum Border Radius**: Strict `--radius: 0.25rem` (4px) standard across all components (`rounded-md`, `rounded-sm`), completely eliminating bubbly corners.
-* **Single-Shop Multi-Godown Architecture**: Custom-built for THS (Main Counter, Godown 1 Heavy & Bulk, Godown 2 Tools, Godown 3 Paints).
+* **Multi-Store Architecture**: Dynamic PostgreSQL-backed store locations managed via `/stores` with Redis + Zustand caching and strict DB-first queries (zero hardcoded fallbacks).
+* **Automated Rule Gate**: Run `npm run verify:rules` to enforce `<= 200` lines/file, `<Button>` usage, zero `any` types, and zero hardcoded store names.
 
 ---
 
@@ -94,3 +101,4 @@ shops-app/
 | **`npm run db:studio`** | Opens Drizzle Studio browser database visualizer |
 | **`npm run desktop:pack`** | Packages unpacked Electron desktop app in `dist-electron/` |
 | **`npm run desktop:build`** | Builds distributable Electron installer/portable executable via `electron-builder` |
+| **`npm run verify:rules`** | Enforces `AGENTS.md` rules (`<= 200` lines, `<Button>`, zero `any`, zero hardcoded store names) |

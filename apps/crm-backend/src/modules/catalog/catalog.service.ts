@@ -9,6 +9,7 @@ import type {
   TaxonomyPresetSubcategory,
   CreateUnitInput,
   BulkImportInput,
+  SaveUnitPayload,
 } from "@/database";
 
 @Injectable()
@@ -137,6 +138,34 @@ export class CatalogService {
 
   async bulkImportProducts(input: BulkImportInput) {
     const res = await this.catalogRepo.bulkImport(input);
+    await this.cache.invalidatePrefix("catalog:");
+    return res;
+  }
+
+  async getAllUnits() {
+    return await this.catalogRepo.findAllUnitsWithCounts();
+  }
+
+  async saveUnit(input: SaveUnitPayload) {
+    const res = await this.catalogRepo.saveUnit(input);
+    await this.cache.invalidatePrefix("catalog:");
+    return res;
+  }
+
+  async toggleUnitStatus(id: string, isActive: boolean) {
+    const res = await this.catalogRepo.toggleUnit(id, isActive);
+    await this.cache.invalidatePrefix("catalog:");
+    return res;
+  }
+
+  async migrateAndDeleteUnit(params: { sourceUnitId: string; targetUnitId?: string; deleteSource?: boolean; performedBy: { id?: string; name: string; email?: string } }) {
+    const res = await this.catalogRepo.migrateUnit(params);
+    await this.cache.invalidatePrefix("catalog:");
+    return res;
+  }
+
+  async bulkUpdateProductStatus(params: { productIds: string[]; isActive: boolean; reason?: string; performedBy: { id?: string; name: string; email?: string } }) {
+    const res = await this.catalogRepo.bulkUpdateProductsStatus(params);
     await this.cache.invalidatePrefix("catalog:");
     return res;
   }

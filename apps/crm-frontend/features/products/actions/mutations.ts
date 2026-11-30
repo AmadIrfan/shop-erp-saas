@@ -2,13 +2,12 @@
 
 import { apiClient } from "@/lib/api-client";
 import { handleServerError, type ServerActionResult } from "@/lib/error-handler";
+import { resolveAuditActor } from "./bulk-import-actions";
 import type {
   CategoryItem,
   ProductFormValues,
   StockTransferFormValues,
   UnitOfMeasureItem,
-  BulkImportRowPayload,
-  BulkImportResponse,
 } from "../types";
 
 function mapProductDetails(v: ProductFormValues) {
@@ -68,7 +67,7 @@ export async function createProductAction(
       specifications: specs,
       measurements,
       locationStocks: stocks,
-      performedBy: { name: "Shop Manager" },
+      performedBy: await resolveAuditActor(),
     };
 
     const res = await apiClient.graphql<{ createProduct: { id: string } }>(
@@ -118,7 +117,7 @@ export async function updateProductAction(
       categoryIds: values.categoryIds || [values.categoryId, values.subcategoryId].filter(Boolean) as string[],
       primaryCategoryId: values.primaryCategoryId || values.categoryId || null,
       reason: values.updateReason || "Product updated",
-      performedBy: { name: "Shop Manager" },
+      performedBy: await resolveAuditActor(),
     };
 
     const res = await apiClient.graphql<{ updateProduct: { id: string } }>(
@@ -145,7 +144,7 @@ export async function transferStockAction(
       toLocationId: values.toLocationId,
       quantity: Number(values.quantity),
       reason: values.reason,
-      performedBy: { name: "Shop Manager" },
+      performedBy: await resolveAuditActor(),
     };
 
     const res = await apiClient.graphql<{ transferStock: { success: boolean; error?: string } }>(
@@ -181,48 +180,6 @@ export async function saveCategoryAction(
     return { success: true, data: res.data.saveCategory };
   } catch (error) {
     return handleServerError(error, "Failed to save category");
-  }
-}
-
-export async function createUnitAction(input: {
-  name: string;
-  code: string;
-  symbol: string;
-  category: string;
-  allowDecimal?: boolean;
-}): Promise<ServerActionResult<UnitOfMeasureItem>> {
-  try {
-    const res = await apiClient.graphql<{ createUnit: UnitOfMeasureItem }>(
-      `mutation CreateUnit($input: JSON!) { createUnit(input: $input) }`,
-      { input },
-      { silent: true }
-    );
-    if (!res.success || !res.data?.createUnit) {
-      return { success: false, error: !res.success ? res.error : "Failed to create unit" };
-    }
-    return { success: true, data: res.data.createUnit };
-  } catch (error) {
-    return handleServerError(error, "Failed to create unit");
-  }
-}
-
-export async function bulkImportProductsAction(input: {
-  rows: BulkImportRowPayload[];
-  autoCreateCategories: boolean;
-  duplicateMode: "skip" | "update";
-}): Promise<ServerActionResult<BulkImportResponse>> {
-  try {
-    const res = await apiClient.graphql<{ bulkImportProducts: BulkImportResponse }>(
-      `mutation BulkImportProducts($input: JSON!) { bulkImportProducts(input: $input) }`,
-      { input: { ...input, performedBy: { name: "Shop Manager" } } },
-      { silent: true }
-    );
-    if (!res.success || !res.data?.bulkImportProducts) {
-      return { success: false, error: !res.success ? res.error : "Failed to import CSV products" };
-    }
-    return { success: true, data: res.data.bulkImportProducts };
-  } catch (error) {
-    return handleServerError(error, "Failed to import CSV products");
   }
 }
 
