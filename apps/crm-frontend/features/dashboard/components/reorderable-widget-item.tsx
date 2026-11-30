@@ -1,0 +1,108 @@
+"use client";
+
+import * as React from "react";
+import { AppIcon } from "@/components/ui/app-icon";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { METRO_COLOR_CLASSES } from "../constants";
+import type { DashboardTileConfig } from "../types";
+
+export interface ReorderableWidgetItemProps {
+  tile: DashboardTileConfig;
+  index: number;
+  total: number;
+  onMoveUp: (index: number) => void;
+  onMoveDown: (index: number) => void;
+  onRemove: (tileId: string) => void;
+}
+
+export function ReorderableWidgetItem({
+  tile,
+  index,
+  total,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
+}: ReorderableWidgetItemProps) {
+  const isFirst = index === 0;
+  const isLast = index === total - 1;
+  const colorClass = METRO_COLOR_CLASSES[tile.color] || METRO_COLOR_CLASSES.blue;
+
+  return (
+    <div className="flex items-center justify-between gap-3 p-2.5 bg-card border border-border/80 rounded-md shadow-xs transition-all hover:border-primary/40">
+      {/* Left: Position & Icon & Info */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <Badge
+          variant="outline"
+          className="h-6 w-6 p-0 flex items-center justify-center font-mono text-[11px] font-bold text-muted-foreground shrink-0 rounded-sm"
+        >
+          {index + 1}
+        </Badge>
+
+        <div
+          className={`h-8 w-8 rounded-sm flex items-center justify-center text-white shrink-0 shadow-xs ${colorClass}`}
+        >
+          <AppIcon name={tile.icon} className="text-base" />
+        </div>
+
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-foreground truncate">
+              {tile.title}
+            </span>
+            {tile.hotkey && (
+              <kbd className="px-1 py-0.2 rounded-xs bg-muted text-[9px] font-mono border border-border text-muted-foreground uppercase">
+                {tile.hotkey}
+              </kbd>
+            )}
+          </div>
+          <span className="text-[10px] text-muted-foreground truncate">
+            {tile.subtitle}
+          </span>
+        </div>
+      </div>
+
+      {/* Right: Move Up / Move Down / Remove Actions */}
+      <div className="flex items-center gap-1 shrink-0">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isFirst}
+          onClick={() => onMoveUp(index)}
+          className="h-7 w-7 p-0 rounded-sm text-muted-foreground hover:text-foreground"
+          title="Move up"
+          aria-label={`Move ${tile.title} up`}
+        >
+          <AppIcon name="arrow_upward" className="text-xs" />
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isLast}
+          onClick={() => onMoveDown(index)}
+          className="h-7 w-7 p-0 rounded-sm text-muted-foreground hover:text-foreground"
+          title="Move down"
+          aria-label={`Move ${tile.title} down`}
+        >
+          <AppIcon name="arrow_downward" className="text-xs" />
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => onRemove(tile.id)}
+          className="h-7 w-7 p-0 rounded-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+          title="Unpin widget"
+          aria-label={`Unpin ${tile.title}`}
+        >
+          <AppIcon name="close" className="text-xs" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+

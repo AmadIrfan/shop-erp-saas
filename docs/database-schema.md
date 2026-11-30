@@ -1,0 +1,58 @@
+# 🗄️ Local PostgreSQL Database Schema Reference
+
+The database resides directly inside the backend API service (`apps/crm-backend/src/database/`), powering the store instance with 21 tables defined across modular schema files in `apps/crm-backend/src/database/schema/`, adopting the **Twenty CRM metadata-driven architecture** with native PostgreSQL UUIDs and Drizzle ORM.
+
+---
+
+## 🔑 Key Architectural Decisions
+1. **Self-Healing Auto-Provisioning (`auto-migrate.ts`)**: On first run or request, automatically checks if the PostgreSQL database (`shop_crm`) exists. If missing, it connects to the default `postgres` maintenance database, runs `CREATE DATABASE "shop_crm"`, applies DDL (`CREATE_TABLES_SQL`), and pre-seeds initial metadata with zero user intervention required.
+2. **PostgreSQL Native UUIDs**: All primary and foreign keys use `uuid("id").defaultRandom().primaryKey()` (`gen_random_uuid()`). This avoids integer sequence collisions when synchronizing across multiple offline cashier terminals.
+3. **Universal Timestamps (`created_at`, `updated_at`)**: Every table in the system features non-null `created_at` and `updated_at` timestamps with automatic `now()` defaults.
+4. **Universal Soft Delete (`is_active`)**: All entities feature an `is_active boolean NOT NULL DEFAULT true` column. Hard deletes (`DELETE FROM ...`) are strictly prohibited in standard operations; records are non-destructively archived by setting `is_active = false` and updating `updated_at`.
+5. **Dynamic Setup Steps & Draft Progress**: Onboarding steps are persisted in `setup_steps`, and intermediate form drafts are saved in `setup_progress` for 1-click crash resume.
+6. **Separation of Existence vs. Operational State**: `is_active` represents record lifecycle/existence (active vs soft-deleted), while `is_enabled` (e.g. payment tenders, hotkeys) or `is_available` (e.g. inventory products) manage business on/off toggles without archiving.
+7. **Google Material Symbols**: Icons are stored as clean string names (e.g. `"payments"`, `"credit_card"`, `"checkroom"`, `"storefront"`) and rendered dynamically by `<GoogleIcon name={...} />`.
+8. **Resilient Local Indexing**: Compound indexes on foreign keys, action codes, step numbers, and timestamps accelerate real-time offline retail queries and POS lookup speeds.
+
+---
+
+## Entity Relational Overview (21 Tables)
+
+| Entity | Primary Key | Key Attributes | Universal Columns | Purpose |
+|---|---|---|---|---|
+| **`store_settings`** | `id` (UUID) | `store_name`, `app_name`, `app_icon`, `branch_code`, `industry_type`, `currency_code`, `currency_symbol`, `is_initialized` | `is_active`, `created_at`, `updated_at` | Central store parameters and brand identity |
+| **`setup_steps`** | `id` (UUID) | `step_number` (Unique), `step_code` (Unique), `title`, `subtitle`, `icon`, `display_order`, `is_required` | `is_active`, `created_at`, `updated_at` | Dynamic database-driven onboarding steps |
+| **`setup_progress`** | `id` (UUID) | `draft_key`, `current_step`, `gateway_mode`, `form_data` (JSONB), `completed_steps` (JSONB), `is_completed` | `is_active`, `created_at`, `updated_at` | Intermediate form drafts & crash resume |
+| **`stock_locations`** | `id` (UUID) | `store_id` (UUID FK), `code`, `name`, `type` (`MAIN_FLOOR`, `STORE_ROOM`, `COLD_STORAGE`, `GODOWN`), `is_default` | `is_active`, `created_at`, `updated_at` | Physical inventory rooms/counters (min 1, unlimited) |
+| **`keyboard_shortcuts`** | `id` (UUID) | `store_id` (UUID FK), `action_code`, `action_name`, `key_combination`, `category` (`BILLING`, `NAVIGATION`, `SYSTEM`), `is_enabled` | `is_active`, `created_at`, `updated_at` | Cashier POS hotkeys (Ctrl+S, F12, etc.) |
+| **`backup_configurations`** | `id` (UUID) | `store_id` (UUID FK), `destination_type`, `custom_path`, `frequency`, `auto_backup_enabled`, `retention_days` | `is_active`, `created_at`, `updated_at` | Automated ledger & Khata safety policies |
+| **`currencies`** | `id` (UUID) | `code` (ISO 4217, Unique), `name`, `symbol`, `symbol_placement`, `decimal_places`, `is_default`, `is_enabled` | `is_active`, `created_at`, `updated_at` | Dynamic currency registry loaded from DB |
+| **`currency_denominations`**| `id` (UUID) | `currency_code` (FK), `value`, `display_label`, `display_order` | `is_active`, `created_at`, `updated_at` | Quick cash buttons for checkout tenders |
+| **`countries`** | `id` (UUID) | `iso_code` (Unique), `name`, `phone_code`, `default_currency_code` | `is_active`, `created_at`, `updated_at` | Regional country mapping for phone and currency |
+| **`industry_templates`**| `id` (UUID) | `code` (Unique), `name`, `icon` (Google Icon), `description`, `starter_categories` (JSONB) | `is_active`, `created_at`, `updated_at` | Vertical templates (Retail, Grocery, Electronics, Pharmacy) |
+| **`payment_methods`** | `id` (UUID) | `code` (Unique), `display_name`, `icon` (Google Icon), `is_enabled`, `requires_reference`, `display_order` | `is_active`, `created_at`, `updated_at` | Dynamic tenders (Cash, Card, QR, Wallet) |
+| **`registers`** | `id` (UUID) | `register_code` (Unique), `name`, `status` | `is_active`, `created_at`, `updated_at` | Physical POS terminal devices |
+| **`users`** | `id` (UUID) | `name`, `email` (Unique), `password_hash`, `pin_code`, `role` (`OWNER`, `MANAGER`, `CASHIER`) | `is_active`, `created_at`, `updated_at` | Staff authentication and authorization |
+| **`tax_rules`** | `id` (UUID) | `name`, `rate` (numeric), `is_inclusive`, `is_default` | `is_active`, `created_at`, `updated_at` | Regional tax calculations (VAT, GST, Sales Tax) |
+| **`categories`** | `id` (UUID) | `name`, `slug` (Unique), `description`, `icon` (Google Icon) | `is_active`, `created_at`, `updated_at` | Product catalog hierarchy |
+| **`products`** | `id` (UUID) | `name`, `sku` (Unique), `barcode`, `category_id` (UUID FK), `primary_unit_id`, `secondary_unit_id`, `allow_loose_sale`, `pack_conversion_factor`, `loose_price`, `price`, `cost_price`, `stock_quantity` | `is_active`, `created_at`, `updated_at` | Inventory records, pack pricing, and loose/cut selling |
+| **`product_specifications`** | `id` (UUID) | `product_id` (UUID FK), `dimension_length`, `dimension_width`, `dimension_thickness`, `dimension_unit`, `measurements` (JSONB) | `created_at`, `updated_at` | Optional dynamic measurements (length, width, weight, volume, pack qty) |
+| **`user_preferences`** | `id` (UUID) | `user_id` (UUID FK), `preference_key`, `pinned_tile_ids` (JSONB) | `created_at`, `updated_at` | Per-user dashboard tile layout & preferences |
+| **`customers`** | `id` (UUID) | `name`, `email`, `phone`, `tier` (`VIP`, `Regular`, `New`), `loyalty_points`, `notes` | `is_active`, `created_at`, `updated_at` | CRM profiles and loyalty tracking |
+| **`customer_ledger`** | `id` (UUID) | `customer_id` (UUID FK), `order_id` (UUID FK), `transaction_type`, `amount`, `running_balance`, `payment_method` | `is_active`, `created_at`, `updated_at` | Customer Khata (Udhaar) ledger history |
+| **`orders`** | `id` (UUID) | `order_number` (Unique), `customer_id` (UUID FK), `cashier_id` (UUID FK), `register_id` (UUID FK), `total`, `status` | `is_active`, `created_at`, `updated_at` | Sales transaction headers |
+| **`order_items`** | `id` (UUID) | `order_id` (UUID FK), `product_id` (UUID FK), `product_name`, `quantity`, `unit_price`, `line_total` | `is_active`, `created_at`, `updated_at` | Line item details per transaction |
+| **`audit_logs`** | `id` (UUID) | `category`, `action`, `performed_by`, `details` (JSONB), `ip_address` | `is_active`, `created_at`, `updated_at` | Immutable audit trail with batched buffer ingestion |
+
+---
+
+## Service Modules (`packages/db/src/`)
+
+* **`auto-migrate.ts` (`ensureDatabaseAndTablesExist`)**: Autonomous bootstrapping engine creating `shop_crm` database, tables, and seed presets.
+* **`setup-queries.ts`**: High-performance loaders for `setup_steps`, `setup_progress` auto-saving, and crash resume retrieval.
+* **`setup.ts` (`initializeStore`)**: Single atomic PostgreSQL transaction initializing store settings, locations, shortcuts, backup config, admin credentials, register, tax rules, and initial audit logs.
+* **`queries.ts`**: Active record queries with automatic `where(eq(table.isActive, true))` filtering, plus `softDeleteRecord<T>(table, id)`.
+* **`config-queries.ts`**: Loaders for `stock_locations`, `keyboard_shortcuts`, and `backup_configurations`.
+* **`product_images` (3NF 1:N)**: Stores product image URLs, `alt` text, `is_primary`, and `display_order` linked via `product_id` (replaces JSONB array).
+* **`product_measurements` (3NF 1:N)**: Stores structured product measurements (`attribute`, `value`, `unit_code`, `unit_symbol`, `display_order`) linked via `product_id`.
+* **`products` ERP Fields**: Includes `description`, `supplier_name`, and `tax_rate` alongside `sku`, `barcode`, `price`, `cost_price`, and `min_stock_threshold`.

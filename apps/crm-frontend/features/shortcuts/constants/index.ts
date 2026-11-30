@@ -1,0 +1,68 @@
+import type { KeyboardShortcutItem } from "../types";
+
+export const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcutItem[] = [
+  {
+    id: "ks-create-item",
+    actionCode: "CREATE_ITEM",
+    actionName: "Create / Add New Record",
+    keyCombination: "Alt+N",
+    category: "GENERAL",
+    isEnabled: true,
+    displayOrder: 1,
+  },
+  {
+    id: "ks-edit-item",
+    actionCode: "EDIT_ITEM",
+    actionName: "Edit Selected Record",
+    keyCombination: "Alt+E",
+    category: "GENERAL",
+    isEnabled: true,
+    displayOrder: 2,
+  },
+  {
+    id: "ks-delete-item",
+    actionCode: "DELETE_ITEM",
+    actionName: "Delete / Disable Record",
+    keyCombination: "Alt+D",
+    category: "GENERAL",
+    isEnabled: true,
+    displayOrder: 3,
+  },
+  {
+    id: "ks-refresh-data",
+    actionCode: "REFRESH_DATA",
+    actionName: "Refresh Data View",
+    keyCombination: "Alt+R",
+    category: "GENERAL",
+    isEnabled: true,
+    displayOrder: 4,
+  },
+  {
+    id: "ks-save-form",
+    actionCode: "SAVE_FORM",
+    actionName: "Save / Submit Form Modal",
+    keyCombination: "Ctrl+Enter",
+    category: "FORMS",
+    isEnabled: true,
+    displayOrder: 5,
+  },
+  {
+    id: "ks-focus-search",
+    actionCode: "FOCUS_SEARCH",
+    actionName: "Quick Search Focus",
+    keyCombination: "Ctrl+K",
+    category: "NAVIGATION",
+    isEnabled: true,
+    displayOrder: 6,
+  },
+  {
+    id: "ks-shortcuts-help",
+    actionCode: "SHORTCUTS_HELP",
+    actionName: "Open Keyboard Shortcuts Help",
+    keyCombination: "Ctrl+/",
+    category: "GENERAL",
+    isEnabled: true,
+    displayOrder: 7,
+  },
+];
+

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    name: Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Typecheck Database Package
+        run: npx tsc --noEmit -p packages/db/tsconfig.json
+
+      - name: Typecheck Shop CRM App
+        run: npx tsc --noEmit -p apps/shop-crm/tsconfig.json
+
+      - name: Lint Codebase
+        run: npm run lint --if-present
+
+      - name: Build Monorepo
+        run: npm run build
+

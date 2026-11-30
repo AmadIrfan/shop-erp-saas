@@ -1,0 +1,29 @@
+{
+  "name": "shops-app-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@11.20.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run api:build && npm run electron:start --workspace=crm-frontend",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "verify:rules": "node scripts/verify-rules.mjs",
+    "db:generate": "npm run db:generate --workspace=crm-backend",
+    "db:push": "npm run db:push --workspace=crm-backend",
+    "db:studio": "npm run db:studio --workspace=crm-backend",
+    "api:dev": "npm run start:dev --workspace=crm-backend",
+    "api:build": "npm run build --workspace=crm-backend",
+    "api:start": "npm run start --workspace=crm-backend",
+    "desktop:dev": "npm run api:build && npm run electron:start --workspace=crm-frontend",
+    "desktop:start": "npm run api:build && npm run electron:start --workspace=crm-frontend",
+    "desktop:pack": "npm run api:build && npm run electron:pack --workspace=crm-frontend",
+    "desktop:build": "npm run api:build && npm run electron:dist --workspace=crm-frontend"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3"
+  }
+}

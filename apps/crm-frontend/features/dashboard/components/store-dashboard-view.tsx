@@ -1,0 +1,105 @@
+"use client";
+
+import * as React from "react";
+import { DashboardSearchBar } from "./dashboard-search-bar";
+import { DashboardMetroGrid } from "./dashboard-metro-grid";
+import { ConfigureWidgetsDialog } from "./configure-widgets-dialog";
+import { DashboardTrashDialog } from "./dashboard-trash-dialog";
+import { Button } from "@/components/ui/button";
+import { AppIcon } from "@/components/ui/app-icon";
+import { useDashboardHandlers } from "../handlers/use-dashboard-handlers";
+
+export interface StoreDashboardViewProps {
+  initialTileIds?: string[];
+}
+
+export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) {
+  const {
+    state,
+    visibleTiles,
+    isSavingTiles,
+    handleTileClick,
+    handleSearchChange,
+    handleOpenConfigure,
+    handleCloseConfigure,
+    handleOpenTrash,
+    handleCloseTrash,
+    handleToggleTile,
+    handleMoveTileUp,
+    handleMoveTileDown,
+    handleSelectAllTiles,
+    handleResetMinimalTiles,
+    handleSaveConfiguredTiles,
+  } = useDashboardHandlers({ initialTileIds });
+
+  const currencySymbol = state.store?.currencySymbol || "Rs";
+
+  return (
+    <div className="max-w-5xl mx-auto w-full py-3 space-y-3">
+      {/* 1. Search & Overview Status Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <DashboardSearchBar
+          value={state.searchFilter}
+          onChange={handleSearchChange}
+          filteredCount={visibleTiles.length}
+          totalCount={state.allTiles.length}
+        />
+
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleOpenTrash}
+            className="text-xs h-8 rounded-md gap-1.5 border-border hover:bg-destructive/10 hover:border-destructive/40 text-muted-foreground hover:text-destructive cursor-pointer"
+            title="Recycle bin & soft-deleted items"
+          >
+            <AppIcon name="delete" className="text-sm" />
+            <span>Trash &amp; Undo</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleOpenConfigure}
+            className="text-xs h-8 rounded-md gap-1.5 border-border hover:bg-primary/10 hover:border-primary/40 cursor-pointer"
+          >
+            <AppIcon name="swap_vert" className="text-sm text-primary" />
+            <span>Reorder & Customize</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* 2. Seamless Windows 8 Metro Grid with [+] Add Tiles */}
+      <DashboardMetroGrid
+        tiles={visibleTiles}
+        metrics={state.metrics}
+        currencySymbol={currencySymbol}
+        onTileClick={handleTileClick}
+        onOpenConfigure={handleOpenConfigure}
+      />
+
+      {/* 3. [+] Configure Widgets Modal Dialog with Reorder controls */}
+      <ConfigureWidgetsDialog
+        isOpen={state.isConfigureDialogOpen}
+        onClose={handleCloseConfigure}
+        pendingTileIds={state.pendingTileIds}
+        allTiles={state.allTiles}
+        onToggleTile={handleToggleTile}
+        onMoveTileUp={handleMoveTileUp}
+        onMoveTileDown={handleMoveTileDown}
+        onSelectAll={handleSelectAllTiles}
+        onResetMinimal={handleResetMinimalTiles}
+        onSave={handleSaveConfiguredTiles}
+        isSaving={isSavingTiles}
+      />
+
+      {/* 4. Recycle Bin & Soft-Deleted Items Dialog */}
+      <DashboardTrashDialog
+        isOpen={state.isTrashOpen}
+        onClose={handleCloseTrash}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,43 @@
+export interface ElectronTabItem {
+  id: string;
+  title: string;
+  path: string;
+  icon: string;
+  pinned?: boolean;
+  index: number;
+}
+
+export interface ElectronTabsPayload {
+  tabs: ElectronTabItem[];
+  activeTabId: string | null;
+  maxTabs: number;
+  canGoBack?: boolean;
+  canGoForward?: boolean;
+}
+
+export interface ElectronDesktopAPI {
+  isDesktop: boolean;
+  platform: string;
+  version: string;
+  minimize: () => void;
+  maximize: () => void;
+  close: () => void;
+  createTab: (path?: string) => Promise<{ ok: boolean; id?: string; maxTabs?: number }>;
+  switchTab: (tabId: string) => void;
+  closeTab: (tabId: string) => void;
+  navigateTab: (path: string) => void;
+  goBack: () => void;
+  goForward: () => void;
+  reloadTab: () => void;
+  getTabsState: () => Promise<ElectronTabsPayload>;
+  onTabsUpdated: (cb: (data: ElectronTabsPayload) => void) => () => void;
+  onTabLimitReached: (cb: (data: { maxTabs: number }) => void) => () => void;
+}
+
+declare global {
+  interface Window {
+    electronAPI?: ElectronDesktopAPI;
+  }
+}
+
+export {};

@@ -1,0 +1,173 @@
+import { showToast } from "./toast";
+import { getErrorMessage, handleClientError } from "./error-handler";
+
+export type ApiResponse<T = void> =
+  | ([T] extends [void]
+      ? { success: true; message?: string }
+      : { success: true; data: T; message?: string })
+  | { success: false; error: string; code?: string };
+
+export interface ApiCallOptions {
+  loadingMessage?: string;
+  successMessage?: string;
+  toastId?: string;
+  silent?: boolean;
+}
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL!;
+
+const GRAPHQL_URL =
+  process.env.NEXT_PUBLIC_GRAPHQL_URL ||
+  `${API_BASE_URL.replace(/\/api\/?$/, "")}/graphql`;
+
+export const apiClient = {
+  baseUrl: API_BASE_URL,
+
+  async execute<T = void>(
+    actionFn: () => Promise<ApiResponse<T>>,
+    options: ApiCallOptions = {}
+  ): Promise<ApiResponse<T>> {
+    const { loadingMessage, successMessage, toastId, silent } = options;
+    const isClient = typeof window !== "undefined";
+
+    try {
+      if (isClient && loadingMessage && !silent) {
+        showToast.loading(loadingMessage, { id: toastId });
+      }
+
+      const response = await actionFn();
+
+      if (response.success) {
+        const msg = successMessage || response.message;
+        if (isClient && msg && !silent) {
+          showToast.success(msg, { id: toastId });
+        }
+        return response;
+      }
+
+      if (isClient && !silent) {
+        showToast.error(response.error, { id: toastId });
+      }
+      return response;
+    } catch (err: unknown) {
+      const errMsg = getErrorMessage(err, "Operation failed");
+      if (isClient && !silent) {
+        handleClientError(err, errMsg, toastId);
+      }
+      return { success: false, error: errMsg };
+    }
+  },
+
+  async request<T = void>(
+    path: string,
+    init?: RequestInit,
+    options: ApiCallOptions = {}
+  ): Promise<ApiResponse<T>> {
+    const { loadingMessage, successMessage, toastId, silent } = options;
+    const isClient = typeof window !== "undefined";
+    const url = path.startsWith("http") ? path : `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+
+    try {
+      if (isClient && loadingMessage && !silent) {
+        showToast.loading(loadingMessage, { id: toastId });
+      }
+
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...init?.headers },
+        ...init,
+      });
+
+      const body = (await res.json()) as ApiResponse<T>;
+
+      if (res.ok && body.success) {
+        const msg = successMessage || body.message;
+        if (isClient && msg && !silent) {
+          showToast.success(msg, { id: toastId });
+        }
+        return body;
+      }
+
+      const errorText = !body.success ? body.error : `HTTP ${res.status}`;
+      if (isClient && !silent) {
+        showToast.error(errorText, { id: toastId });
+      }
+      return { success: false, error: errorText };
+    } catch (err: unknown) {
+      const errMsg = getErrorMessage(err, "Network request failed");
+      if (isClient && !silent) {
+        handleClientError(err, errMsg, toastId);
+      }
+      return { success: false, error: errMsg };
+    }
+  },
+
+  async get<T = void>(path: string, options: ApiCallOptions = {}) {
+    return this.request<T>(path, { method: "GET" }, options);
+  },
+
+  async post<T = void>(path: string, body?: unknown, options: ApiCallOptions = {}) {
+    return this.request<T>(
+      path,
+      { method: "POST", body: body !== undefined ? JSON.stringify(body) : undefined },
+      options
+    );
+  },
+
+  async patch<T = void>(path: string, body?: unknown, options: ApiCallOptions = {}) {
+    return this.request<T>(
+      path,
+      { method: "PATCH", body: body !== undefined ? JSON.stringify(body) : undefined },
+      options
+    );
+  },
+
+  async delete<T = void>(path: string, options: ApiCallOptions = {}) {
+    return this.request<T>(path, { method: "DELETE" }, options);
+  },
+
+  async graphql<T = void>(
+    query: string,
+    variables?: Record<string, unknown>,
+    options: ApiCallOptions = {}
+  ): Promise<ApiResponse<T>> {
+    const { loadingMessage, successMessage, toastId, silent } = options;
+    const isClient = typeof window !== "undefined";
+
+    try {
+      if (isClient && loadingMessage && !silent) {
+        showToast.loading(loadingMessage, { id: toastId });
+      }
+
+      const res = await fetch(GRAPHQL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      });
+
+      const body = (await res.json()) as {
+        data?: T;
+        errors?: Array<{ message?: string }>;
+      };
+
+      if (res.ok && !body.errors?.length && body.data !== undefined) {
+        if (isClient && successMessage && !silent) {
+          showToast.success(successMessage, { id: toastId });
+        }
+        return { success: true, data: body.data } as ApiResponse<T>;
+      }
+
+      const errorText = body.errors?.[0]?.message || `HTTP ${res.status}`;
+      if (isClient && !silent) {
+        showToast.error(errorText, { id: toastId });
+      }
+      return { success: false, error: errorText };
+    } catch (err: unknown) {
+      const errMsg = getErrorMessage(err, "GraphQL request failed");
+      if (isClient && !silent) {
+        handleClientError(err, errMsg, toastId);
+      }
+      return { success: false, error: errMsg };
+    }
+  },
+};
