@@ -18,8 +18,6 @@ interface ShortcutsPageState {
   recordedCombo: string;
 }
 
-const CATEGORIES = ["ALL", "NAVIGATION", "FORMS", "GENERAL", "BILLING", "TENDERS"];
-
 export function ShortcutsPageView() {
   const { shortcuts, updateShortcut, resetShortcuts, isLoading } = useShortcutsContext();
   const [state, setState] = React.useState<ShortcutsPageState>({
@@ -92,24 +90,14 @@ export function ShortcutsPageView() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md p-2.5">
-        <div className="flex flex-wrap items-center gap-1">
-          {CATEGORIES.map((cat) => (
-            <Button
-              key={cat}
-              type="button"
-              variant={state.category === cat ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setState((prev) => ({ ...prev, category: cat }))}
-            >
-              {cat}
-            </Button>
-          ))}
-        </div>
-        <div className="w-full sm:w-64">
+        <span className="text-xs font-semibold text-muted-foreground px-1">
+          All Application Shortcuts ({filtered.length})
+        </span>
+        <div className="w-full sm:w-72">
           <SearchInput
             value={state.search}
             onChange={(val) => setState((prev) => ({ ...prev, search: val }))}
-            placeholder="Search shortcut or key..."
+            placeholder="Search shortcut, action, or key..."
           />
         </div>
       </div>

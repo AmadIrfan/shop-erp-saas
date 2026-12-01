@@ -63,4 +63,15 @@ export class SetupResolver {
   ) {
     return await this.setupService.restoreBackup(input);
   }
+
+  @Mutation(() => GraphQLJSON)
+  async updateStoreBillingRules(
+    @Args("input", { type: () => GraphQLJSON })
+    input: {
+      invoiceNumberFormat: "SERIAL" | "DATE_BASED";
+      customerUniquenessRule: "PHONE_OR_CNIC" | "CNIC_REQUIRED" | "PHONE_REQUIRED";
+    }
+  ) {
+    return await this.setupService.updateBillingRules(input);
+  }
 }

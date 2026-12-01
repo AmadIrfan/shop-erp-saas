@@ -36,3 +36,5 @@ export * from "./components/icon-catalog";
 export * from "./components/icon-picker-popover";
 export * from "./components/activity-timeline";
 export * from "./components/multi-select-popover";
+export * from "./components/labeled-field";
+export * from "./components/option-button-group";

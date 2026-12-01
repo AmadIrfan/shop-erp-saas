@@ -27,7 +27,7 @@ export const INITIAL_PAYMENT_METHODS = [
   { code: "RAAST", displayName: "Raast Instant QR (SBP)", icon: "qr_code_2", isEnabled: true, allowsChange: false, requiresReference: true, requiresCustomerReference: false, displayOrder: 3 },
   { code: "JAZZCASH", displayName: "JazzCash Merchant Till", icon: "phone_android", isEnabled: true, allowsChange: false, requiresReference: true, requiresCustomerReference: false, displayOrder: 4 },
   { code: "EASYPAISA", displayName: "Easypaisa QR / Till", icon: "smartphone", isEnabled: true, allowsChange: false, requiresReference: true, requiresCustomerReference: false, displayOrder: 5 },
-  { code: "STORE_CREDIT", displayName: "Customer Khata (Udhaar)", icon: "account_balance_wallet", isEnabled: true, allowsChange: false, requiresReference: false, requiresCustomerReference: true, displayOrder: 6 },
+  { code: "STORE_CREDIT", displayName: "Customer Credit", icon: "account_balance_wallet", isEnabled: true, allowsChange: false, requiresReference: false, requiresCustomerReference: true, displayOrder: 6 },
   { code: "BANK_TRANSFER", displayName: "Direct Online Bank Transfer (IBFT)", icon: "account_balance", isEnabled: true, allowsChange: false, requiresReference: true, requiresCustomerReference: false, displayOrder: 7 },
   { code: "CHEQUE", displayName: "Bank Cheque", icon: "receipt", isEnabled: false, allowsChange: false, requiresReference: true, requiresCustomerReference: true, displayOrder: 8 },
 ];

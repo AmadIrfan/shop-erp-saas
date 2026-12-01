@@ -29,8 +29,8 @@ export default async function DashboardLayout({
   return (
     <ShortcutsProvider initialShortcuts={initialShortcuts}>
       <div className="min-h-screen w-full flex flex-col bg-background text-foreground font-sans">
-        <main className="flex-1 w-full px-3 py-2 space-y-2">
-          {children}
+        <main className="flex-1 w-full px-3 py-2">
+          <div className="max-w-7xl mx-auto w-full space-y-2">{children}</div>
         </main>
       </div>
       <KeyboardShortcutsDialog />

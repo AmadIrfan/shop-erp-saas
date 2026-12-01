@@ -47,6 +47,9 @@ shops-app/
 | **POS Frontend** | **`/`** | Dynamic Router: Evaluates store initialization; routes to `/setup` or `/login`. |
 | **Setup Wizard** | **`/setup`** | 7-step onboarding: Store identity, multi-store stock locations, database currencies, thermal receipt engine, POS shortcuts, admin setup, and backup scheduling. |
 | **Sign-In** | **`/login`** | 2-step authentication: Identifier verification $\rightarrow$ Password entry with show/hide toggle. |
+| **POS Terminal** | **`/pos`** | Search-first product & qty order builder, loose selling, pay now or pay on delivery, split tenders, hold/resume bills, and 80mm thermal receipt (`F1`). |
+| **Order Collection** | **`/fulfillment`** | Store picker checklist (`To Collect` → `Collecting` → `Ready to Deliver` → `Delivered`) + pay-on-delivery collection (`F11`). |
+| **Orders & Invoices** | **`/orders`** | Invoice history, held bills, fulfillment badges, receipt reprint, and void with automatic stock restore (`F7`). |
 | **Catalog & Products** | **`/products`** | Full ERP inventory: 70/30 product workspace (`max-w-7xl`), CSV bulk import, live Code 128 barcode & QR preview, multi-store stock, and field-level audit trail. |
 | **Categories** | **`/categories`** | Hierarchical categories & subcategories with inherited attributes, markup defaults, and activity log. |
 | **Stock Units** | **`/units`** | Create, deactivate, migrate products between units, and safely delete unused UOMs (`F5`). |

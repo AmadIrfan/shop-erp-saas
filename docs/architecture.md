@@ -16,6 +16,9 @@ shops-app/
 │   │   │   ├── setup/page.tsx       # Full-Page Multi-Step Store Setup Wizard
 │   │   │   ├── login/page.tsx       # Amazon-Style Two-Step Sign-In
 │   │   │   ├── forgot-password/     # Password Recovery & Assistance
+│   │   │   ├── pos/page.tsx         # POS Terminal: Search & Qty Builder, Loose Sale & Split Tenders (F1)
+│   │   │   ├── fulfillment/page.tsx # Order Collection & Delivery Queue (F11)
+│   │   │   ├── orders/page.tsx      # Orders & Invoices History, Hold/Void & Receipts (F7)
 │   │   │   ├── products/page.tsx    # Inventory & Catalog Workspace (F2)
 │   │   │   ├── categories/page.tsx  # Category Hierarchy & Activity View (F3)
 │   │   │   ├── units/page.tsx       # Stock Units & Migration Manager (F5)

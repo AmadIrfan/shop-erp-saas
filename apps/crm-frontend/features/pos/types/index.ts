@@ -1,0 +1,117 @@
+import type { ProductItem } from "@/features/products/types";
+
+export interface PosStoreLocation {
+  id: string;
+  name: string;
+  code: string;
+  isDefault?: boolean;
+}
+
+export interface PosPaymentMethod {
+  id: string;
+  code: string;
+  displayName: string;
+  icon: string;
+  allowsChange: boolean;
+  requiresReference: boolean;
+}
+
+export interface PosDenomination {
+  id: string;
+  currencyCode: string;
+  value: string;
+  displayLabel?: string;
+  label?: string;
+}
+
+export interface PosStoreInfo {
+  storeName: string;
+  phone?: string | null;
+  taxRegistrationNumber?: string | null;
+  currencyCode?: string;
+  currencySymbol?: string;
+  invoiceNumberFormat?: string | null;
+  customerUniquenessRule?: string | null;
+}
+
+export interface PosCustomerRecord {
+  id: string;
+  name: string;
+  phone?: string | null;
+  cnic?: string | null;
+  email?: string | null;
+}
+
+export interface PosMetadataPayload {
+  locations: PosStoreLocation[];
+  paymentMethods: PosPaymentMethod[];
+  denominations: PosDenomination[];
+  store: PosStoreInfo | null;
+}
+
+export interface PosCartItem {
+  productId: string;
+  sku: string;
+  productName: string;
+  quantity: number;
+  unitType: "PRIMARY" | "LOOSE";
+  primaryUnitSymbol: string;
+  looseUnitSymbol?: string;
+  allowLooseSale: boolean;
+  primaryPrice: number;
+  loosePrice: number;
+  packConversionFactor: number;
+  unitPrice: number;
+  unitSymbol: string;
+  taxRate: number;
+  availablePrimaryStock: number;
+}
+
+export interface PosPaymentEntry {
+  id: string;
+  paymentMethodCode: string;
+  displayName: string;
+  amount: number;
+  reference?: string;
+}
+
+export interface PosOrderRecord {
+  id: string;
+  orderNumber: string;
+  storeLocationId?: string | null;
+  storeName: string;
+  cashierName?: string | null;
+  subtotal: string;
+  tax: string;
+  discount: string;
+  total: string;
+  amountTendered: string;
+  changeGiven: string;
+  status: string;
+  paymentStatus?: string;
+  fulfillmentStatus?: string;
+  collectedByName?: string | null;
+  paymentMethod: string;
+  draftTitle?: string | null;
+  customerId?: string | null;
+  customer?: PosCustomerRecord | null;
+  notes?: string | null;
+  createdAt: string;
+  items: Array<{
+    id?: string;
+    productId: string;
+    productName: string;
+    quantity: string | number;
+    unitType: string;
+    unitSymbol: string;
+    unitPrice: string | number;
+    lineTotal: string | number;
+    isCollected?: boolean;
+  }>;
+  payments: Array<{
+    id?: string;
+    paymentMethodCode: string;
+    amount: string | number;
+    reference?: string | null;
+  }>;
+}

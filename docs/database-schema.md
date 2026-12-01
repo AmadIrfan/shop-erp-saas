@@ -20,12 +20,12 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 
 | Entity | Primary Key | Key Attributes | Universal Columns | Purpose |
 |---|---|---|---|---|
-| **`store_settings`** | `id` (UUID) | `store_name`, `app_name`, `app_icon`, `branch_code`, `industry_type`, `currency_code`, `currency_symbol`, `is_initialized` | `is_active`, `created_at`, `updated_at` | Central store parameters and brand identity |
+| **`store_settings`** | `id` (UUID) | `store_name`, `app_name`, `app_icon`, `branch_code`, `industry_type`, `currency_code`, `invoice_number_format`, `customer_uniqueness_rule`, `is_initialized` | `is_active`, `created_at`, `updated_at` | Central store parameters, invoice rules, and brand identity |
 | **`setup_steps`** | `id` (UUID) | `step_number` (Unique), `step_code` (Unique), `title`, `subtitle`, `icon`, `display_order`, `is_required` | `is_active`, `created_at`, `updated_at` | Dynamic database-driven onboarding steps |
 | **`setup_progress`** | `id` (UUID) | `draft_key`, `current_step`, `gateway_mode`, `form_data` (JSONB), `completed_steps` (JSONB), `is_completed` | `is_active`, `created_at`, `updated_at` | Intermediate form drafts & crash resume |
-| **`stock_locations`** | `id` (UUID) | `store_id` (UUID FK), `code`, `name`, `type` (`MAIN_FLOOR`, `STORE_ROOM`, `COLD_STORAGE`, `GODOWN`), `is_default` | `is_active`, `created_at`, `updated_at` | Physical inventory rooms/counters (min 1, unlimited) |
+| **`stock_locations`** | `id` (UUID) | `store_id` (UUID FK), `code`, `name`, `type` (`MAIN_FLOOR`, `STORE_ROOM`, `COLD_STORAGE`, `WAREHOUSE`), `is_default` | `is_active`, `created_at`, `updated_at` | Physical inventory rooms/counters (min 1, unlimited) |
 | **`keyboard_shortcuts`** | `id` (UUID) | `store_id` (UUID FK), `action_code`, `action_name`, `key_combination`, `category` (`BILLING`, `NAVIGATION`, `SYSTEM`), `is_enabled` | `is_active`, `created_at`, `updated_at` | Cashier POS hotkeys (Ctrl+S, F12, etc.) |
-| **`backup_configurations`** | `id` (UUID) | `store_id` (UUID FK), `destination_type`, `custom_path`, `frequency`, `auto_backup_enabled`, `retention_days` | `is_active`, `created_at`, `updated_at` | Automated ledger & Khata safety policies |
+| **`backup_configurations`** | `id` (UUID) | `store_id` (UUID FK), `destination_type`, `custom_path`, `frequency`, `auto_backup_enabled`, `retention_days` | `is_active`, `created_at`, `updated_at` | Automated ledger & credit safety policies |
 | **`currencies`** | `id` (UUID) | `code` (ISO 4217, Unique), `name`, `symbol`, `symbol_placement`, `decimal_places`, `is_default`, `is_enabled` | `is_active`, `created_at`, `updated_at` | Dynamic currency registry loaded from DB |
 | **`currency_denominations`**| `id` (UUID) | `currency_code` (FK), `value`, `display_label`, `display_order` | `is_active`, `created_at`, `updated_at` | Quick cash buttons for checkout tenders |
 | **`countries`** | `id` (UUID) | `iso_code` (Unique), `name`, `phone_code`, `default_currency_code` | `is_active`, `created_at`, `updated_at` | Regional country mapping for phone and currency |
@@ -38,9 +38,9 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 | **`products`** | `id` (UUID) | `name`, `sku` (Unique), `barcode`, `category_id` (UUID FK), `primary_unit_id`, `secondary_unit_id`, `allow_loose_sale`, `pack_conversion_factor`, `loose_price`, `price`, `cost_price`, `stock_quantity` | `is_active`, `created_at`, `updated_at` | Inventory records, pack pricing, and loose/cut selling |
 | **`product_specifications`** | `id` (UUID) | `product_id` (UUID FK), `dimension_length`, `dimension_width`, `dimension_thickness`, `dimension_unit`, `measurements` (JSONB) | `created_at`, `updated_at` | Optional dynamic measurements (length, width, weight, volume, pack qty) |
 | **`user_preferences`** | `id` (UUID) | `user_id` (UUID FK), `preference_key`, `pinned_tile_ids` (JSONB) | `created_at`, `updated_at` | Per-user dashboard tile layout & preferences |
-| **`customers`** | `id` (UUID) | `name`, `email`, `phone`, `tier` (`VIP`, `Regular`, `New`), `loyalty_points`, `notes` | `is_active`, `created_at`, `updated_at` | CRM profiles and loyalty tracking |
-| **`customer_ledger`** | `id` (UUID) | `customer_id` (UUID FK), `order_id` (UUID FK), `transaction_type`, `amount`, `running_balance`, `payment_method` | `is_active`, `created_at`, `updated_at` | Customer Khata (Udhaar) ledger history |
-| **`orders`** | `id` (UUID) | `order_number` (Unique), `customer_id` (UUID FK), `cashier_id` (UUID FK), `register_id` (UUID FK), `total`, `status` | `is_active`, `created_at`, `updated_at` | Sales transaction headers |
+| **`customers`** | `id` (UUID) | `name`, `email`, `phone` (Unique active), `cnic` (Unique active), `tier` (`VIP`, `Regular`, `New`), `loyalty_points`, `notes` | `is_active`, `created_at`, `updated_at` | CRM profiles (1 customer links to many invoices) |
+| **`customer_ledger`** | `id` (UUID) | `customer_id` (UUID FK), `order_id` (UUID FK), `transaction_type`, `amount`, `running_balance`, `payment_method` | `is_active`, `created_at`, `updated_at` | Customer Credit ledger history |
+| **`orders`** | `id` (UUID) | `order_number` (10-digit Unique), `draft_title`, `customer_id` (UUID FK), `cashier_id` (UUID FK), `total`, `status` | `is_active`, `created_at`, `updated_at` | Sales transaction & draft invoice headers |
 | **`order_items`** | `id` (UUID) | `order_id` (UUID FK), `product_id` (UUID FK), `product_name`, `quantity`, `unit_price`, `line_total` | `is_active`, `created_at`, `updated_at` | Line item details per transaction |
 | **`audit_logs`** | `id` (UUID) | `category`, `action`, `performed_by`, `details` (JSONB), `ip_address` | `is_active`, `created_at`, `updated_at` | Immutable audit trail with batched buffer ingestion |
 
@@ -58,3 +58,5 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 * **`products` ERP Fields**: Includes `description`, `supplier_name`, and `tax_rate` alongside `sku`, `barcode`, `price`, `cost_price`, and `min_stock_threshold`.
 * **`schema/activities.ts`**: `product_activities` (field-level audit diffs, bulk status changes, unit migrations) and `category_activities`.
 * **`unit-operations.ts`**: `getAllUnitsWithCounts`, `saveUnitOfMeasure`, `toggleUnitStatus`, `migrateAndDeleteUnit`, and `bulkUpdateProductStatus`.
+* **`pos-operations.ts` & `pos-queries.ts`**: Transactional `createPosOrder` (deducting `product_location_stock` & logging `SALE`, supporting `COMPLETED`, `PENDING_PAYMENT`, `HOLD`), `voidPosOrder`, `order_payments`, and `getPosMetadata`.
+* **`pos-fulfillment.ts`**: `toggleOrderItemCollected`, `updateOrderFulfillmentStatus` (`TO_COLLECT` → `COLLECTING` → `READY_TO_DELIVER` → `DELIVERED`), and `collectOrderPayment`.

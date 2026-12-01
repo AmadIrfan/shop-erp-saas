@@ -10,6 +10,7 @@ import {
 import { users } from "./users";
 import { registers } from "./store";
 import { products } from "./catalog";
+import { stockLocations } from "./locations";
 
 // ==========================================
 // 1. CUSTOMERS CRM (UUID)
@@ -64,13 +65,23 @@ export const orders = pgTable("orders", {
   orderNumber: text("order_number").notNull().unique(),
   customerId: uuid("customer_id").references(() => customers.id),
   cashierId: uuid("cashier_id").references(() => users.id),
+  cashierName: text("cashier_name"),
   registerId: uuid("register_id").references(() => registers.id),
+  storeLocationId: uuid("store_location_id").references(() => stockLocations.id),
   subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull(),
   tax: numeric("tax", { precision: 10, scale: 2 }).notNull().default("0.00"),
   discount: numeric("discount", { precision: 10, scale: 2 }).notNull().default("0.00"),
   total: numeric("total", { precision: 10, scale: 2 }).notNull(),
+  amountTendered: numeric("amount_tendered", { precision: 10, scale: 2 }).notNull().default("0.00"),
+  changeGiven: numeric("change_given", { precision: 10, scale: 2 }).notNull().default("0.00"),
   status: text("status").notNull().default("COMPLETED"),
+  paymentStatus: text("payment_status").notNull().default("PAID"),
+  fulfillmentStatus: text("fulfillment_status").notNull().default("TO_COLLECT"),
+  collectedByName: text("collected_by_name"),
+  collectedAt: timestamp("collected_at"),
+  deliveredAt: timestamp("delivered_at"),
   paymentMethod: text("payment_method").notNull().default("CASH"),
+  draftTitle: text("draft_title"),
   notes: text("notes"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -80,19 +91,20 @@ export const orders = pgTable("orders", {
 export type Order = typeof orders.$inferSelect;
 export type NewOrder = typeof orders.$inferInsert;
 
-// ==========================================
-// 3. ORDER ITEMS (UUID)
-// ==========================================
 export const orderItems = pgTable("order_items", {
   id: uuid("id").defaultRandom().primaryKey(),
   orderId: uuid("order_id")
     .notNull()
-    .references(() => orders.id),
+    .references(() => orders.id, { onDelete: "cascade" }),
   productId: uuid("product_id").references(() => products.id),
   productName: text("product_name").notNull(),
-  quantity: integer("quantity").notNull().default(1),
+  quantity: numeric("quantity", { precision: 10, scale: 3 }).notNull().default("1"),
+  unitType: text("unit_type").notNull().default("PRIMARY"),
+  unitSymbol: text("unit_symbol").notNull().default("pcs"),
   unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
+  taxAmount: numeric("tax_amount", { precision: 10, scale: 2 }).notNull().default("0.00"),
   lineTotal: numeric("line_total", { precision: 10, scale: 2 }).notNull(),
+  isCollected: boolean("is_collected").notNull().default(false),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -100,3 +112,16 @@ export const orderItems = pgTable("order_items", {
 
 export type OrderItem = typeof orderItems.$inferSelect;
 export type NewOrderItem = typeof orderItems.$inferInsert;
+
+export const orderPayments = pgTable("order_payments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  orderId: uuid("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  paymentMethodCode: text("payment_method_code").notNull(),
+  amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+  reference: text("reference"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type OrderPayment = typeof orderPayments.$inferSelect;

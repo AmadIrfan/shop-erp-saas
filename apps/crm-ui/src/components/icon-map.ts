@@ -16,7 +16,7 @@ import {
   IconLogout, IconMail, IconUser, IconPlayerPlay, IconLoader2, IconDeviceFloppy,
   IconCornerDownRight, IconFileUpload, IconTag, IconHash, IconGripVertical,
   IconSun, IconMoon, IconMinus, IconSquare, IconRuler2, IconCalculator,
-  IconSquarePlus, IconAppWindow, IconSparkles, type TablerIcon,
+  IconSquarePlus, IconAppWindow, IconSparkles, IconTruck, IconPlayerPause, type TablerIcon,
 } from "@tabler/icons-react";
 
 export const ICON_MAP: Record<string, TablerIcon> = {
@@ -141,6 +141,9 @@ export const ICON_MAP: Record<string, TablerIcon> = {
   email: IconMail,
   person: IconUser,
   play_arrow: IconPlayerPlay,
+  pause: IconPlayerPause,
+  pause_circle: IconPlayerPause,
+  local_shipping: IconTruck,
   progress_activity: IconLoader2,
   save: IconDeviceFloppy,
   subdirectory_arrow_right: IconCornerDownRight,

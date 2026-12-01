@@ -15,8 +15,8 @@ export const INITIAL_SETUP_STEPS = [
   {
     stepNumber: 2,
     stepCode: "STORE_LOCATIONS",
-    title: "Shop & Godowns (Inventory)",
-    subtitle: "Main shop counter & warehouse godowns",
+    title: "Stores & Warehouses (Inventory)",
+    subtitle: "Main store counter & warehouse locations",
     icon: "warehouse",
     displayOrder: 2,
     isRequired: true,
@@ -53,7 +53,7 @@ export const INITIAL_SETUP_STEPS = [
 export const INITIAL_STOCK_LOCATIONS = [
   {
     code: "MAIN_SHOP",
-    name: "Main Shop / Billing Counter",
+    name: "Main Store / Billing Counter",
     type: "FRONT_DISPLAY",
     isDefault: true,
     description: "Primary sales counter and customer-facing product display",
@@ -61,7 +61,7 @@ export const INITIAL_STOCK_LOCATIONS = [
   },
   {
     code: "GODOWN_1",
-    name: "Godown 1 (Bulk & Heavy Stock)",
+    name: "Warehouse 1 (Bulk & Heavy Stock)",
     type: "STORE_ROOM",
     isDefault: false,
     description: "Pipes, steel bars, sanitary fittings & heavy bulk cartons",
@@ -69,7 +69,7 @@ export const INITIAL_STOCK_LOCATIONS = [
   },
   {
     code: "GODOWN_2",
-    name: "Godown 2 (Hardware & Tools)",
+    name: "Warehouse 2 (Hardware & Tools)",
     type: "STORE_ROOM",
     isDefault: false,
     description: "Fasteners, electrical supplies, cables & boxed power tools",
@@ -77,7 +77,7 @@ export const INITIAL_STOCK_LOCATIONS = [
   },
   {
     code: "GODOWN_3",
-    name: "Godown 3 (Paints & Solvents)",
+    name: "Warehouse 3 (Paints & Solvents)",
     type: "STORE_ROOM",
     isDefault: false,
     description: "Enamels, distempers, primers, thinners & chemical drums",

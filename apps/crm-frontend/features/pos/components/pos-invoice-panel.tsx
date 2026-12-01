@@ -1,0 +1,136 @@
+"use client";
+
+import React from "react";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { LabeledField } from "@/components/ui/labeled-field";
+import { GoogleIcon } from "@/components/ui/google-icon";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import type { PosCartItem, PosCustomerRecord } from "../types";
+
+export interface PosInvoicePanelProps {
+  currencySymbol: string;
+  activeOrderNumber?: string;
+  draftTitle: string;
+  customer: PosCustomerRecord | null;
+  cart: PosCartItem[];
+  subtotal: number;
+  taxTotal: number;
+  discount: number;
+  grandTotal: number;
+  onDraftTitleChange: (title: string) => void;
+  onQtyChange: (productId: string, qty: number) => void;
+  onToggleUnit: (productId: string) => void;
+  onRemoveItem: (productId: string) => void;
+  onDiscountChange: (d: number) => void;
+}
+
+export function PosInvoicePanel({
+  currencySymbol, activeOrderNumber, draftTitle, customer, cart,
+  subtotal, taxTotal, discount, grandTotal,
+  onDraftTitleChange, onQtyChange, onToggleUnit, onRemoveItem, onDiscountChange,
+}: PosInvoicePanelProps) {
+  return (
+    <Card className="p-4 bg-card border-border rounded-md space-y-3">
+      <div className="space-y-2.5 border-b border-border/60 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <GoogleIcon name="receipt_long" className="text-primary text-base" />
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Invoice</span>
+          </div>
+          <Badge variant="secondary" className="font-mono text-[10px]">
+            {activeOrderNumber || "Auto 10-Digit #"}
+          </Badge>
+        </div>
+
+        <LabeledField label="Invoice Name" optional>
+          <Input
+            value={draftTitle}
+            onChange={(e) => onDraftTitleChange(e.target.value)}
+            placeholder="Temporary name (auto: Untitled No. __)..."
+            className="h-8 text-xs"
+          />
+        </LabeledField>
+
+        {customer && (
+          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-muted/40 border border-border/60 text-[11px]">
+            <span className="font-medium text-foreground truncate">
+              {customer.name}{customer.phone ? ` • ${customer.phone}` : ""}{customer.cnic ? ` • ${customer.cnic}` : ""}
+            </span>
+            <Badge variant="outline" className="text-[9px]">Linked Customer</Badge>
+          </div>
+        )}
+      </div>
+
+      <div className="border border-border rounded-md overflow-hidden max-h-[380px] overflow-y-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/40">
+              <TableHead className="text-[10px]">ITEM</TableHead>
+              <TableHead className="text-[10px]">QTY</TableHead>
+              <TableHead className="text-[10px] text-right">TOTAL</TableHead>
+              <TableHead className="w-8"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {cart.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center py-8 text-xs text-muted-foreground">
+                  Select products on the left or press Ctrl+K to search
+                </TableCell>
+              </TableRow>
+            ) : (
+              cart.map((item) => (
+                <TableRow key={item.productId} className="text-xs">
+                  <TableCell className="py-1.5">
+                    <p className="font-medium text-foreground truncate max-w-[140px]">{item.productName}</p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className="text-[10px] font-mono text-muted-foreground">{currencySymbol} {item.unitPrice.toFixed(2)}</span>
+                      {item.allowLooseSale ? (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => onToggleUnit(item.productId)} className="h-5 px-1 text-[10px] font-mono">
+                          {item.unitSymbol}
+                        </Button>
+                      ) : (
+                        <span className="text-[10px] font-mono text-muted-foreground">/ {item.unitSymbol}</span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-1.5">
+                    <Input
+                      type="number" min={0.01} step="any" value={item.quantity}
+                      onChange={(e) => onQtyChange(item.productId, Math.max(0.01, Number(e.target.value) || 0.01))}
+                      className="h-7 w-16 text-center font-mono text-xs"
+                    />
+                  </TableCell>
+                  <TableCell className="py-1.5 text-right font-mono font-semibold">
+                    {currencySymbol} {(item.quantity * item.unitPrice).toFixed(2)}
+                  </TableCell>
+                  <TableCell className="py-1.5 text-right">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onRemoveItem(item.productId)} className="h-6 w-6 p-0 text-destructive">
+                      <GoogleIcon name="close" className="text-sm" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="space-y-1.5 text-xs pt-1 border-t border-border/60">
+        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-mono">{currencySymbol} {subtotal.toFixed(2)}</span></div>
+        <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-mono">{currencySymbol} {taxTotal.toFixed(2)}</span></div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground">Discount ({currencySymbol})</span>
+          <Input type="number" min={0} value={discount} onChange={(e) => onDiscountChange(Math.max(0, Number(e.target.value) || 0))} className="h-7 w-24 text-right font-mono text-xs" />
+        </div>
+        <div className="flex justify-between pt-2 border-t border-border font-bold text-base">
+          <span>Grand Total</span>
+          <span className="font-mono text-primary">{currencySymbol} {grandTotal.toFixed(2)}</span>
+        </div>
+      </div>
+    </Card>
+  );
+}

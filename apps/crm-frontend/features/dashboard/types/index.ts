@@ -53,6 +53,8 @@ export interface StoreMetadataSummary {
   phone?: string | null;
   email?: string | null;
   taxRegistrationNumber?: string | null;
+  invoiceNumberFormat?: string | null;
+  customerUniquenessRule?: string | null;
 }
 
 export interface DashboardComponentState {

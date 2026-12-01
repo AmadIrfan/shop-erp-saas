@@ -17,6 +17,9 @@ export function WorkspaceQuickBar({ canGoBack = false, canGoForward = false }: W
 
   const navItems = [
     { label: "Dashboard", hotkey: "Home", path: ROUTES.HOME, icon: "dashboard" },
+    { label: "POS", hotkey: getShortcutKey("NAV_POS"), path: ROUTES.POS, icon: "point_of_sale" },
+    { label: "Collection", hotkey: getShortcutKey("NAV_FULFILLMENT"), path: ROUTES.FULFILLMENT, icon: "local_shipping" },
+    { label: "Orders", hotkey: getShortcutKey("NAV_ORDERS"), path: ROUTES.ORDERS, icon: "receipt_long" },
     { label: "Products", hotkey: getShortcutKey("NAV_PRODUCTS"), path: ROUTES.PRODUCTS, icon: "inventory_2" },
     { label: "Categories", hotkey: getShortcutKey("NAV_CATEGORIES"), path: ROUTES.CATEGORIES, icon: "category" },
     { label: "Units", hotkey: getShortcutKey("NAV_UNITS"), path: ROUTES.UNITS, icon: "straighten" },

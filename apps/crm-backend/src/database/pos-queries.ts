@@ -1,0 +1,50 @@
+import { asc, desc, eq } from "drizzle-orm";
+import { db } from "./index";
+import { ensureDatabaseAndTablesExist } from "./auto-migrate";
+import {
+  currencies,
+  currencyDenominations,
+  customers,
+  orderItems,
+  orderPayments,
+  orders,
+  paymentMethods,
+  stockLocations,
+  storeSettings,
+} from "./schema";
+
+export async function getPosMetadata() {
+  await ensureDatabaseAndTablesExist();
+  const [locations, methods, activeCurrencies, denoms, stores] = await Promise.all([
+    db.select().from(stockLocations).where(eq(stockLocations.isActive, true)).orderBy(asc(stockLocations.displayOrder)),
+    db.select().from(paymentMethods).where(eq(paymentMethods.isEnabled, true)).orderBy(asc(paymentMethods.displayOrder)),
+    db.select().from(currencies).where(eq(currencies.isEnabled, true)),
+    db.select().from(currencyDenominations).where(eq(currencyDenominations.isActive, true)),
+    db.select().from(storeSettings).limit(1),
+  ]);
+  return { locations, paymentMethods: methods, currencies: activeCurrencies, denominations: denoms, store: stores[0] || null };
+}
+
+export async function getOrdersList(status?: string) {
+  await ensureDatabaseAndTablesExist();
+  const rows = status && status !== "ALL"
+    ? await db.select().from(orders).where(eq(orders.status, status)).orderBy(desc(orders.createdAt))
+    : await db.select().from(orders).orderBy(desc(orders.createdAt));
+
+  const [allItems, allPayments, allStores, allCustomers] = await Promise.all([
+    db.select().from(orderItems),
+    db.select().from(orderPayments),
+    db.select().from(stockLocations),
+    db.select().from(customers),
+  ]);
+  const storeMap = new Map(allStores.map((s) => [s.id, s.name]));
+  const customerMap = new Map(allCustomers.map((c) => [c.id, c]));
+
+  return rows.map((o) => ({
+    ...o,
+    storeName: o.storeLocationId ? storeMap.get(o.storeLocationId) || "Store" : "Store",
+    customer: o.customerId ? customerMap.get(o.customerId) || null : null,
+    items: allItems.filter((i) => i.orderId === o.id),
+    payments: allPayments.filter((p) => p.orderId === o.id),
+  }));
+}

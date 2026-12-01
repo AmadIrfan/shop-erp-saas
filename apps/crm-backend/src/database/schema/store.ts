@@ -29,6 +29,8 @@ export const storeSettings = pgTable("store_settings", {
   decimalPlaces: integer("decimal_places").notNull().default(2),
   receiptHeader: text("receipt_header"),
   receiptFooter: text("receipt_footer"),
+  invoiceNumberFormat: text("invoice_number_format").notNull().default("SERIAL"),
+  customerUniquenessRule: text("customer_uniqueness_rule").notNull().default("PHONE_OR_CNIC"),
   isInitialized: boolean("is_initialized").notNull().default(false),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),

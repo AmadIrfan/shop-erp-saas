@@ -47,7 +47,9 @@ function resolveTabMeta(pathname: string): { title: string; icon: string } {
   if (pathname === ROUTES.SETTINGS) return { title: "Settings", icon: "settings" };
   if (pathname === ROUTES.SHORTCUTS) return { title: "Shortcuts", icon: "keyboard" };
   if (pathname === ROUTES.SYSTEM) return { title: "System", icon: "dns" };
-  if (pathname === "/pos") return { title: "New Order (POS)", icon: "point_of_sale" };
+  if (pathname === "/pos") return { title: "POS Terminal", icon: "point_of_sale" };
+  if (pathname === ROUTES.FULFILLMENT) return { title: "Collection", icon: "local_shipping" };
+  if (pathname === ROUTES.ORDERS) return { title: "Orders", icon: "receipt_long" };
   return { title: "Workspace", icon: "tab" };
 }
 

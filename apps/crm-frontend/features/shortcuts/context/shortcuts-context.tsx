@@ -10,6 +10,9 @@ import {
 import type { KeyboardShortcutItem, ShortcutsContextValue } from "../types";
 
 const NAV_ROUTE_MAP: Record<string, string> = {
+  NAV_POS: ROUTES.POS,
+  NAV_FULFILLMENT: ROUTES.FULFILLMENT,
+  NAV_ORDERS: ROUTES.ORDERS,
   NAV_PRODUCTS: ROUTES.PRODUCTS,
   NAV_CATEGORIES: ROUTES.CATEGORIES,
   NAV_UNITS: ROUTES.UNITS,
@@ -19,7 +22,7 @@ const NAV_ROUTE_MAP: Record<string, string> = {
   NAV_SHORTCUTS: ROUTES.SHORTCUTS,
 };
 
-function matchesCombo(e: KeyboardEvent, combo: string): boolean {
+export function matchesCombo(e: KeyboardEvent, combo: string): boolean {
   const parts = combo.split("+").map((p) => p.trim().toLowerCase());
   const key = parts[parts.length - 1];
   const needCtrl = parts.includes("ctrl");

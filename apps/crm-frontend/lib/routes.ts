@@ -9,6 +9,8 @@ export const ROUTES = {
   FORGOT_PASSWORD: "/forgot-password",
   DASHBOARD: "/",
   POS: "/pos",
+  ORDERS: "/orders",
+  FULFILLMENT: "/fulfillment",
   PRODUCTS: "/products",
   CATEGORIES: "/categories",
   UNITS: "/units",

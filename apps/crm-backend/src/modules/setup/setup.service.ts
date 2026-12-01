@@ -3,6 +3,7 @@ import {
   isStoreInitialized,
   getActiveStoreSettings,
   initializeStore,
+  updateStoreBillingRules,
   restoreStoreFromBackup,
   getDatabaseCurrencies,
   getDatabaseCountries,
@@ -96,6 +97,13 @@ export class SetupService {
 
   async getConfig() {
     return await getActiveStoreSettings();
+  }
+
+  async updateBillingRules(input: {
+    invoiceNumberFormat: "SERIAL" | "DATE_BASED";
+    customerUniquenessRule: "PHONE_OR_CNIC" | "CNIC_REQUIRED" | "PHONE_REQUIRED";
+  }) {
+    return await updateStoreBillingRules(input);
   }
 }
 

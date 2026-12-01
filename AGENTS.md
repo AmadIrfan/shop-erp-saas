@@ -203,3 +203,9 @@ features/<feature-name>/
 ## 22. Mandatory Automated Rule-Gate & Documentation Sync
 - **Run `npm run verify:rules`**: Before concluding any feature or bugfix, run `npm run verify:rules` alongside `typecheck` to verify `<= 200` lines per file, `<Button>` usage (no raw `<button>`), zero `any` types, and zero hardcoded store names.
 - **Sync Docs on Every Feature**: Update `docs/component-library.md`, `docs/architecture.md`, and `docs/database-schema.md` whenever components, routes, caching, or tables are added or changed.
+
+---
+
+## 23. Strict English-Only Terminology Rule
+- **Standard English Everywhere**: All UI labels, button text, table headers, database seed display names, and documentation must use clear, standard English terminology exclusively (e.g., `Store`, `Warehouse`, `Customer Credit`, `Account Credit`).
+- **No Regional/Non-English Terms**: Never use non-English or colloquial terms such as `Khata`, `Udhaar`, or `Godown` in user-facing text or seed display names.

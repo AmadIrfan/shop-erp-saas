@@ -164,3 +164,20 @@ export async function initializeStore(payload: SetupPayload) {
     return { success: true, store: createdSettings, owner };
   });
 }
+
+export async function updateStoreBillingRules(input: {
+  invoiceNumberFormat: "SERIAL" | "DATE_BASED";
+  customerUniquenessRule: "PHONE_OR_CNIC" | "CNIC_REQUIRED" | "PHONE_REQUIRED";
+}) {
+  await ensureDatabaseAndTablesExist();
+  const [updated] = await db
+    .update(storeSettings)
+    .set({
+      invoiceNumberFormat: input.invoiceNumberFormat,
+      customerUniquenessRule: input.customerUniquenessRule,
+      updatedAt: new Date(),
+    })
+    .where(eq(storeSettings.isActive, true))
+    .returning();
+  return updated || null;
+}

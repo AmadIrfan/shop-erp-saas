@@ -1,0 +1,77 @@
+"use server";
+
+import { apiClient } from "@/lib/api-client";
+import { handleServerError, type ServerActionResult } from "@/lib/error-handler";
+import { resolveAuditActor } from "@/features/products/actions/bulk-import-actions";
+import type { PosCustomerRecord, PosOrderRecord } from "../types";
+
+export async function savePosDraftSilentAction(input: {
+  heldOrderId?: string;
+  storeLocationId: string;
+  customerId?: string;
+  draftTitle?: string;
+  discount?: number;
+  notes?: string;
+  items: Array<{
+    productId: string;
+    productName: string;
+    quantity: number;
+    unitType: "PRIMARY" | "LOOSE";
+    unitSymbol: string;
+    unitPrice: number;
+    taxRate?: number;
+  }>;
+}): Promise<ServerActionResult<PosOrderRecord>> {
+  try {
+    const performedBy = await resolveAuditActor();
+    const res = await apiClient.graphql<{ createPosOrder: PosOrderRecord }>(
+      `mutation CreatePosOrder($input: JSON!) { createPosOrder(input: $input) }`,
+      { input: { ...input, status: "HOLD", payments: [], performedBy } },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.createPosOrder) {
+      return { success: false, error: !res.success ? res.error : "Failed to save draft" };
+    }
+    return { success: true, data: res.data.createPosOrder };
+  } catch (error) {
+    return handleServerError(error, "Failed to save draft");
+  }
+}
+
+export async function searchPosCustomersAction(query?: string): Promise<ServerActionResult<PosCustomerRecord[]>> {
+  try {
+    const res = await apiClient.graphql<{ posCustomers: PosCustomerRecord[] }>(
+      `query PosCustomers($query: String) { posCustomers(query: $query) }`,
+      { query },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.posCustomers) {
+      return { success: false, error: !res.success ? res.error : "Failed to load customers" };
+    }
+    return { success: true, data: res.data.posCustomers };
+  } catch (error) {
+    return handleServerError(error, "Failed to load customers");
+  }
+}
+
+export async function upsertPosCustomerAction(input: {
+  id?: string;
+  name: string;
+  phone?: string;
+  cnic?: string;
+  email?: string;
+}): Promise<ServerActionResult<PosCustomerRecord>> {
+  try {
+    const res = await apiClient.graphql<{ upsertPosCustomer: PosCustomerRecord }>(
+      `mutation UpsertPosCustomer($input: JSON!) { upsertPosCustomer(input: $input) }`,
+      { input },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.upsertPosCustomer) {
+      return { success: false, error: !res.success ? res.error : "Failed to save customer" };
+    }
+    return { success: true, data: res.data.upsertPosCustomer };
+  } catch (error) {
+    return handleServerError(error, "Failed to save customer");
+  }
+}
