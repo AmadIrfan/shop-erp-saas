@@ -20,6 +20,14 @@ const envSchema = z.object({
       "FATAL: DATABASE_URL must be a valid PostgreSQL connection string starting with 'postgresql://' or 'postgres://'."
     ),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().optional(),
+  SMS_GATEWAY_URL: z.string().optional(),
+  SMS_GATEWAY_API_KEY: z.string().optional(),
+  WHATSAPP_AUTH_DIR: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

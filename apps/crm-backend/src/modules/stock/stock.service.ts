@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { asc } from "drizzle-orm";
-import { db, stockLocations, transferStock, eq } from "@/database";
+import { db, stockLocations, transferStock, restockProduct, getLowStockReport, eq } from "@/database";
 
 @Injectable()
 export class StockService {
@@ -78,5 +78,20 @@ export class StockService {
     performedBy: { id?: string; name: string; email?: string };
   }) {
     return await transferStock(params);
+  }
+
+  async restock(params: {
+    productId: string;
+    locationId: string;
+    quantity: number;
+    reason: string;
+    notes?: string;
+    performedBy: { id?: string; name: string; email?: string };
+  }) {
+    return await restockProduct(params);
+  }
+
+  async getLowStock(locationId?: string, includeZeroOnly?: boolean) {
+    return await getLowStockReport({ locationId, includeZeroOnly });
   }
 }

@@ -1,4 +1,5 @@
 export * from "./store";
+export * from "./email";
 export * from "./users";
 export * from "./catalog";
 export * from "./activities";

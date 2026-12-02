@@ -32,14 +32,25 @@ export interface PosStoreInfo {
   currencySymbol?: string;
   invoiceNumberFormat?: string | null;
   customerUniquenessRule?: string | null;
+  defaultCountryCode?: string | null;
+  defaultPrintFormat?: string | null;
+  invoiceCodeType?: string | null;
+  printCopies?: number | null;
+  showStorePhone?: boolean | null;
+  showTaxNumber?: boolean | null;
+  showCashierName?: boolean | null;
+  showInvoiceNotes?: boolean | null;
+  thermalPaperWidth?: string | null;
 }
 
 export interface PosCustomerRecord {
   id: string;
   name: string;
   phone?: string | null;
+  whatsappNumber?: string | null;
   cnic?: string | null;
   email?: string | null;
+  address?: string | null;
 }
 
 export interface PosMetadataPayload {

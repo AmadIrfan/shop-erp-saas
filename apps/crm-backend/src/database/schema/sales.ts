@@ -6,11 +6,13 @@ import {
   numeric,
   integer,
   boolean,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { registers } from "./store";
 import { products } from "./catalog";
 import { stockLocations } from "./locations";
+import { provenanceColumns } from "./provenance";
 
 // ==========================================
 // 1. CUSTOMERS CRM (UUID)
@@ -18,9 +20,14 @@ import { stockLocations } from "./locations";
 export const customers = pgTable("customers", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull(),
+  imageUrl: text("image_url"),
   email: text("email"),
+  secondaryEmails: jsonb("secondary_emails").$type<string[]>().default([]),
   phone: text("phone"),
+  secondaryPhones: jsonb("secondary_phones").$type<string[]>().default([]),
+  whatsappNumber: text("whatsapp_number"),
   cnic: text("cnic"),
+  address: text("address"),
   tier: text("tier").notNull().default("Regular"),
   loyaltyPoints: integer("loyalty_points").notNull().default(0),
   creditLimit: numeric("credit_limit", { precision: 12, scale: 2 }).default("0.00"),
@@ -28,6 +35,7 @@ export const customers = pgTable("customers", {
   allowCredit: boolean("allow_credit").default(false),
   notes: text("notes"),
   isActive: boolean("is_active").notNull().default(true),
+  ...provenanceColumns,
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -84,6 +92,7 @@ export const orders = pgTable("orders", {
   draftTitle: text("draft_title"),
   notes: text("notes"),
   isActive: boolean("is_active").notNull().default(true),
+  ...provenanceColumns,
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

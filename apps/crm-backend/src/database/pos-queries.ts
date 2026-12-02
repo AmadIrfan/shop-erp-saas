@@ -48,3 +48,28 @@ export async function getOrdersList(status?: string) {
     payments: allPayments.filter((p) => p.orderId === o.id),
   }));
 }
+
+export async function getOrderDetails(id: string) {
+  await ensureDatabaseAndTablesExist();
+  const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+  if (!order) throw new Error("Invoice not found");
+
+  const [items, payments, storeRow, customerRow] = await Promise.all([
+    db.select().from(orderItems).where(eq(orderItems.orderId, id)),
+    db.select().from(orderPayments).where(eq(orderPayments.orderId, id)),
+    order.storeLocationId
+      ? db.select().from(stockLocations).where(eq(stockLocations.id, order.storeLocationId)).limit(1)
+      : Promise.resolve([]),
+    order.customerId
+      ? db.select().from(customers).where(eq(customers.id, order.customerId)).limit(1)
+      : Promise.resolve([]),
+  ]);
+
+  return {
+    ...order,
+    storeName: storeRow[0]?.name || "Store",
+    customer: customerRow[0] || null,
+    items,
+    payments,
+  };
+}

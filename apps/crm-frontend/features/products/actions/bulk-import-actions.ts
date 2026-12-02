@@ -27,13 +27,14 @@ export async function createUnitAction(input: {
   }
 }
 
-export async function resolveAuditActor(): Promise<{ id?: string; name: string; email?: string }> {
+export async function resolveAuditActor(): Promise<{ id?: string; name: string; email?: string; role?: string }> {
   const session = await getCurrentSessionAction();
-  if (!session) return { name: "Authenticated User" };
+  if (!session) return { name: "Admin", role: "ADMIN" };
   return {
     id: session.id,
-    name: session.name || session.email || "Authenticated User",
+    name: session.name || session.email || "Admin",
     email: session.email,
+    role: session.role || "ADMIN",
   };
 }
 

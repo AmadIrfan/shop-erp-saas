@@ -209,3 +209,9 @@ features/<feature-name>/
 ## 23. Strict English-Only Terminology Rule
 - **Standard English Everywhere**: All UI labels, button text, table headers, database seed display names, and documentation must use clear, standard English terminology exclusively (e.g., `Store`, `Warehouse`, `Customer Credit`, `Account Credit`).
 - **No Regional/Non-English Terms**: Never use non-English or colloquial terms such as `Khata`, `Udhaar`, or `Godown` in user-facing text or seed display names.
+
+---
+
+## 24. Dedicated Settings Sub-Page Rule
+- **Dedicated Page per Configuration Domain**: Every system or application configuration (My Profile, Store Settings, WhatsApp, Email Accounts, SMS Gateway, Keyboard Shortcuts, Theme, Print Settings, Devices, System Diagnostics) must have its own dedicated sub-route under `/settings/*` inside the shared Settings sidebar.
+- **No Operational Routes in Settings**: Operational screens (POS, Customers, Products, Orders) must not be placed inside the Settings navigation sidebar.

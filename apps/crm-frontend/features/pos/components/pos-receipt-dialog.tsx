@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "@/components/ui/button";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
 import { GoogleIcon } from "@/components/ui/google-icon";
+import { formatLocalDateTime } from "@/lib/date-utils";
+import { PosInvoiceCode } from "./pos-invoice-code";
 import type { PosOrderRecord, PosStoreInfo } from "../types";
 
 export interface PosReceiptDialogProps {
@@ -15,12 +17,13 @@ export interface PosReceiptDialogProps {
 }
 
 const PRINT_FORMAT_OPTIONS = [
-  { value: "THERMAL" as const, label: "80mm Thermal", icon: "receipt" },
-  { value: "STANDARD" as const, label: "Standard Invoice", icon: "description" },
+  { value: "THERMAL" as const, label: "Thermal Roll", icon: "receipt" },
+  { value: "STANDARD" as const, label: "Standard A4", icon: "description" },
 ];
 
 export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceiptDialogProps) {
-  const [state, setState] = React.useState<{ format: "THERMAL" | "STANDARD" }>({ format: "THERMAL" });
+  const defaultFmt = store?.defaultPrintFormat === "STANDARD_A4" ? "STANDARD" : "THERMAL";
+  const [state, setState] = React.useState<{ format: "THERMAL" | "STANDARD" }>({ format: defaultFmt });
 
   React.useEffect(() => {
     if (order && autoPrint) {
@@ -31,6 +34,11 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
 
   if (!order) return null;
   const sym = store?.currencySymbol || "Rs";
+  const widthLabel = store?.thermalPaperWidth || "84mm";
+  const showPhone = store?.showStorePhone ?? true;
+  const showTax = store?.showTaxNumber ?? true;
+  const showCashier = store?.showCashierName ?? true;
+  const showNotes = store?.showInvoiceNotes ?? true;
 
   return (
     <Dialog open={Boolean(order)} onOpenChange={(open) => !open && onClose()}>
@@ -38,27 +46,26 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GoogleIcon name="receipt_long" className="text-primary text-lg" />
-            Print Preview &amp; Invoice
+            Print Preview ({state.format === "THERMAL" ? widthLabel : "A4"})
           </DialogTitle>
         </DialogHeader>
 
         <OptionButtonGroup value={state.format} options={PRINT_FORMAT_OPTIONS} onChange={(v) => setState({ format: v })} />
 
         <div className={`p-4 bg-white text-zinc-900 rounded-md border border-border space-y-2 ${state.format === "THERMAL" ? "font-mono text-[11px]" : "font-sans text-xs"}`}>
-          <div className="text-center border-b border-dashed border-zinc-400 pb-2">
+          <div className="text-center border-b border-dashed border-zinc-400 pb-2 space-y-1">
             <p className="font-bold text-sm">{store?.storeName || "Store POS"}</p>
-            {store?.phone && <p>Tel: {store.phone}</p>}
-            {store?.taxRegistrationNumber && <p>Tax #: {store.taxRegistrationNumber}</p>}
-            <p className="mt-1 font-bold">Invoice #: {order.orderNumber}</p>
-            <p>{new Date(order.createdAt).toLocaleString()}</p>
+            {showPhone && store?.phone && <p>Tel: {store.phone}</p>}
+            {showTax && store?.taxRegistrationNumber && <p>Tax #: {store.taxRegistrationNumber}</p>}
+            <PosInvoiceCode value={order.orderNumber} mode={store?.invoiceCodeType} />
+            <p>{formatLocalDateTime(order.createdAt)}</p>
           </div>
 
           {order.customer && (
             <div className="border-b border-dashed border-zinc-400 pb-1.5 text-[10px]">
               <p className="font-bold">Customer: {order.customer.name}</p>
+              <p>Customer ID: {order.customer.id.slice(0, 8).toUpperCase()}</p>
               {order.customer.phone && <p>Phone: {order.customer.phone}</p>}
-              {order.customer.cnic && <p>CNIC: {order.customer.cnic}</p>}
-              {order.customer.email && <p>Email: {order.customer.email}</p>}
             </div>
           )}
 
@@ -86,8 +93,8 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
               </div>
             ))}
             <div className="flex justify-between font-bold"><span>Change</span><span>{sym} {Number(order.changeGiven).toFixed(2)}</span></div>
-            {order.notes && <p className="pt-1 text-[10px] italic">Note: {order.notes}</p>}
-            <p className="text-center pt-2 text-[10px]">Cashier: {order.cashierName || "Staff"} • Thank you!</p>
+            {showNotes && order.notes && <p className="pt-1 text-[10px] italic">Note: {order.notes}</p>}
+            <p className="text-center pt-2 text-[10px]">{showCashier ? `Cashier: ${order.cashierName || "Staff"} • ` : ""}Thank you!</p>
           </div>
         </div>
 

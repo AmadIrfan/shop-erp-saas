@@ -3,6 +3,7 @@ import { RedisCacheService } from "@/common/redis-cache.service";
 import {
   getPosMetadata,
   getOrdersList,
+  getOrderDetails,
   createPosOrder,
   voidPosOrder,
   toggleOrderItemCollected,
@@ -10,8 +11,14 @@ import {
   collectOrderPayment,
   searchPosCustomers,
   upsertPosCustomer,
+  getCustomersDirectory,
+  getCustomerDetails,
+  saveCustomerProfile,
+  softDeleteCustomer,
+  getGlobalActivityFeed,
   type CreatePosOrderInput,
   type UpsertPosCustomerInput,
+  type SaveCustomerProfileInput,
 } from "@/database";
 
 @Injectable()
@@ -29,6 +36,10 @@ export class PosService {
 
   async getOrders(status?: string) {
     return await getOrdersList(status);
+  }
+
+  async getOrderDetails(id: string) {
+    return await getOrderDetails(id);
   }
 
   async createOrder(input: CreatePosOrderInput) {
@@ -73,5 +84,25 @@ export class PosService {
 
   async upsertCustomer(input: UpsertPosCustomerInput) {
     return await upsertPosCustomer(input);
+  }
+
+  async getCustomersDirectory(search?: string, tier?: string) {
+    return await getCustomersDirectory(search, tier);
+  }
+
+  async getCustomerDetails(id: string) {
+    return await getCustomerDetails(id);
+  }
+
+  async saveCustomerProfile(input: SaveCustomerProfileInput) {
+    return await saveCustomerProfile(input);
+  }
+
+  async softDeleteCustomer(id: string) {
+    return await softDeleteCustomer(id);
+  }
+
+  async getGlobalActivities(moduleFilter?: string) {
+    return await getGlobalActivityFeed(moduleFilter);
   }
 }

@@ -38,6 +38,22 @@ export async function fetchOrdersAction(status = "ALL"): Promise<ServerActionRes
   }
 }
 
+export async function fetchOrderDetailsAction(id: string): Promise<ServerActionResult<PosOrderRecord>> {
+  try {
+    const res = await apiClient.graphql<{ orderDetails: PosOrderRecord }>(
+      `query OrderDetails($id: String!) { orderDetails(id: $id) }`,
+      { id },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.orderDetails) {
+      return { success: false, error: !res.success ? res.error : "Invoice not found" };
+    }
+    return { success: true, data: res.data.orderDetails };
+  } catch (error) {
+    return handleServerError(error, "Failed to load invoice");
+  }
+}
+
 export async function createPosOrderAction(input: {
   heldOrderId?: string;
   storeLocationId: string;

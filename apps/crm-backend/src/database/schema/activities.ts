@@ -1,5 +1,6 @@
 import { pgTable, uuid, text, timestamp, index } from "drizzle-orm/pg-core";
 import { categories, products } from "./catalog";
+import { customers, orders } from "./sales";
 import { users } from "./users";
 
 export const productActivities = pgTable(
@@ -17,7 +18,9 @@ export const productActivities = pgTable(
     notes: text("notes"),
     performedById: uuid("performed_by_id").references(() => users.id, { onDelete: "set null" }),
     performedByName: text("performed_by_name").notNull(),
+    performedByRole: text("performed_by_role"),
     performedByEmail: text("performed_by_email"),
+    source: text("source").notNull().default("MANUAL"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -41,7 +44,10 @@ export const categoryActivities = pgTable(
     oldValue: text("old_value"),
     newValue: text("new_value"),
     description: text("description"),
+    performedById: uuid("performed_by_id").references(() => users.id, { onDelete: "set null" }),
     performedByName: text("performed_by_name").notNull().default("Admin"),
+    performedByRole: text("performed_by_role"),
+    source: text("source").notNull().default("MANUAL"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -52,3 +58,58 @@ export const categoryActivities = pgTable(
 
 export type CategoryActivity = typeof categoryActivities.$inferSelect;
 export type NewCategoryActivity = typeof categoryActivities.$inferInsert;
+
+export const customerActivities = pgTable(
+  "customer_activities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    actionType: text("action_type").notNull(),
+    fieldName: text("field_name"),
+    oldValue: text("old_value"),
+    newValue: text("new_value"),
+    notes: text("notes"),
+    performedById: uuid("performed_by_id").references(() => users.id, { onDelete: "set null" }),
+    performedByName: text("performed_by_name").notNull().default("Admin"),
+    performedByRole: text("performed_by_role"),
+    performedByEmail: text("performed_by_email"),
+    source: text("source").notNull().default("MANUAL"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_customer_activities_cust_created").on(table.customerId, table.createdAt),
+    index("idx_customer_activities_action").on(table.actionType),
+  ]
+);
+
+export type CustomerActivity = typeof customerActivities.$inferSelect;
+export type NewCustomerActivity = typeof customerActivities.$inferInsert;
+
+export const messageLogs = pgTable(
+  "message_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    channel: text("channel").notNull(),
+    recipient: text("recipient").notNull(),
+    subject: text("subject"),
+    messageBody: text("message_body").notNull(),
+    status: text("status").notNull().default("SENT"),
+    externalId: text("external_id"),
+    errorMessage: text("error_message"),
+    sentById: uuid("sent_by_id").references(() => users.id, { onDelete: "set null" }),
+    sentByName: text("sent_by_name").notNull().default("Admin"),
+    sentByRole: text("sent_by_role"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_message_logs_customer_created").on(table.customerId, table.createdAt),
+    index("idx_message_logs_channel").on(table.channel),
+  ]
+);
+
+export type MessageLog = typeof messageLogs.$inferSelect;
+export type NewMessageLog = typeof messageLogs.$inferInsert;

@@ -1,4 +1,5 @@
-import { Resolver, Mutation, Args } from "@nestjs/graphql";
+import { Resolver, Query, Mutation, Args } from "@nestjs/graphql";
+import GraphQLJSON from "graphql-type-json";
 import { AuthService } from "./auth.service";
 import { AuthUserResult, CheckIdentifierResult, ResetPinResult } from "./auth.types";
 
@@ -30,5 +31,35 @@ export class AuthResolver {
       pinCode,
       newPassword,
     });
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async updateUserProfile(
+    @Args("userId") userId: string,
+    @Args("name") name: string,
+    @Args("pinCode", { nullable: true }) pinCode?: string
+  ) {
+    return await this.authService.updateUserProfile(userId, name, pinCode);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async storeUsers() {
+    return await this.authService.getStoreUsers();
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async createStoreUser(
+    @Args("input", { type: () => GraphQLJSON })
+    input: { name: string; email: string; password: string; role: string; pinCode?: string }
+  ) {
+    return await this.authService.createStoreUser(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async toggleStoreUserStatus(
+    @Args("id") id: string,
+    @Args("isActive") isActive: boolean
+  ) {
+    return await this.authService.toggleStoreUserStatus(id, isActive);
   }
 }

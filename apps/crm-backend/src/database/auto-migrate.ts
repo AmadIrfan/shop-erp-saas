@@ -5,6 +5,7 @@ import { env } from "./env";
 import { ensureCatalogTablesAndSeeds } from "./catalog-migration";
 import { ensureTilesAndReasonsTablesAndSeeds } from "./tiles-and-reasons-migration";
 import { ensurePosTablesAndColumns } from "./pos-migration";
+import { ensureProvenanceColumns } from "./provenance-migration";
 import {
   INITIAL_CURRENCIES,
   INITIAL_COUNTRIES,
@@ -166,6 +167,7 @@ export async function ensureDatabaseAndTablesExist(connectionString?: string): P
       await ensureCatalogTablesAndSeeds(client);
       await ensureTilesAndReasonsTablesAndSeeds(client);
       await ensurePosTablesAndColumns(client);
+      await ensureProvenanceColumns(client);
       console.log("[AutoMigrate] Baseline metadata, catalog, tiles & reasons synchronized successfully.");
 
       isDbReady = true;

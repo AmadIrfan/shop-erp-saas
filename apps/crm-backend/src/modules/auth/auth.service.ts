@@ -1,5 +1,9 @@
 import { Injectable, BadRequestException } from "@nestjs/common";
+import { desc, eq } from "drizzle-orm";
 import {
+  db,
+  users,
+  hashPassword,
   getUserByEmail,
   authenticateUser,
   resetPasswordWithPin,
@@ -65,5 +69,61 @@ export class AuthService {
     this.rateLimiter.reset(rateKey);
     await logAuditEvent("PASSWORD_RESET_PIN", trimmed, "Owner password reset via master PIN");
     return { reset: true };
+  }
+
+  async updateUserProfile(userId: string, name: string, pinCode?: string) {
+    const trimmedName = name.trim();
+    if (!trimmedName) throw new BadRequestException("Full name is required.");
+    const updates: { name: string; pinCode?: string; updatedAt: Date } = {
+      name: trimmedName,
+      updatedAt: new Date(),
+    };
+    if (pinCode !== undefined && pinCode.trim()) updates.pinCode = hashPassword(pinCode.trim());
+    const [updated] = await db.update(users).set(updates).where(eq(users.id, userId)).returning();
+    if (!updated) throw new BadRequestException("User account not found.");
+    return { id: updated.id, name: updated.name, email: updated.email, role: updated.role };
+  }
+
+  async getStoreUsers() {
+    return await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        isActive: users.isActive,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .orderBy(desc(users.createdAt));
+  }
+
+  async createStoreUser(input: { name: string; email: string; password: string; role: string; pinCode?: string }) {
+    const email = input.email.trim().toLowerCase();
+    const name = input.name.trim();
+    if (!name || !email || !input.password) throw new BadRequestException("Name, email, and password are required.");
+    const existing = await getUserByEmail(email);
+    if (existing) throw new BadRequestException(`An account with email "${email}" already exists.`);
+    const [created] = await db
+      .insert(users)
+      .values({
+        name,
+        email,
+        passwordHash: hashPassword(input.password),
+        pinCode: input.pinCode?.trim() ? hashPassword(input.pinCode.trim()) : null,
+        role: input.role || "CASHIER",
+      })
+      .returning({ id: users.id, name: users.name, email: users.email, role: users.role, isActive: users.isActive, createdAt: users.createdAt });
+    return created;
+  }
+
+  async toggleStoreUserStatus(id: string, isActive: boolean) {
+    const [updated] = await db
+      .update(users)
+      .set({ isActive, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning({ id: users.id, name: users.name, email: users.email, role: users.role, isActive: users.isActive });
+    if (!updated) throw new BadRequestException("User not found.");
+    return updated;
   }
 }

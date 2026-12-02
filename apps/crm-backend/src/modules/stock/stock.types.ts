@@ -59,6 +59,9 @@ export class PerformedByInput {
 
   @Field({ nullable: true })
   email?: string;
+
+  @Field({ nullable: true })
+  role?: string;
 }
 
 @InputType()
@@ -92,4 +95,46 @@ export class TransferStockResult {
 
   @Field(() => GraphQLJSON, { nullable: true })
   data?: unknown;
+}
+
+@InputType()
+export class RestockProductInput {
+  @Field()
+  productId!: string;
+
+  @Field()
+  locationId!: string;
+
+  @Field(() => Int)
+  quantity!: number;
+
+  @Field()
+  reason!: string;
+
+  @Field({ nullable: true })
+  notes?: string;
+
+  @Field(() => PerformedByInput)
+  performedBy!: PerformedByInput;
+}
+
+@ObjectType()
+export class RestockProductResult {
+  @Field()
+  success!: boolean;
+
+  @Field(() => Int, { nullable: true })
+  newTotalStock?: number;
+}
+
+@ObjectType()
+export class LowStockReportResult {
+  @Field(() => GraphQLJSON)
+  locations!: unknown;
+
+  @Field(() => GraphQLJSON)
+  products!: unknown;
+
+  @Field(() => GraphQLJSON)
+  summary!: unknown;
 }

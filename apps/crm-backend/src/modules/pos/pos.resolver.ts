@@ -1,6 +1,6 @@
 import { Resolver, Query, Mutation, Args } from "@nestjs/graphql";
 import GraphQLJSON from "graphql-type-json";
-import type { CreatePosOrderInput, UpsertPosCustomerInput } from "@/database";
+import type { CreatePosOrderInput, SaveCustomerProfileInput, UpsertPosCustomerInput } from "@/database";
 import { PosService } from "./pos.service";
 
 @Resolver()
@@ -17,6 +17,11 @@ export class PosResolver {
     return await this.posService.getOrders(status);
   }
 
+  @Query(() => GraphQLJSON)
+  async orderDetails(@Args("id") id: string) {
+    return await this.posService.getOrderDetails(id);
+  }
+
   @Query(() => [GraphQLJSON])
   async posCustomers(@Args("query", { nullable: true }) query?: string) {
     return await this.posService.searchCustomers(query);
@@ -30,6 +35,34 @@ export class PosResolver {
   @Mutation(() => GraphQLJSON)
   async upsertPosCustomer(@Args("input", { type: () => GraphQLJSON }) input: UpsertPosCustomerInput) {
     return await this.posService.upsertCustomer(input);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async customersDirectory(
+    @Args("search", { nullable: true }) search?: string,
+    @Args("tier", { nullable: true }) tier?: string
+  ) {
+    return await this.posService.getCustomersDirectory(search, tier);
+  }
+
+  @Query(() => GraphQLJSON)
+  async customerDetails(@Args("id") id: string) {
+    return await this.posService.getCustomerDetails(id);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async saveCustomerProfile(@Args("input", { type: () => GraphQLJSON }) input: SaveCustomerProfileInput) {
+    return await this.posService.saveCustomerProfile(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async softDeleteCustomer(@Args("id") id: string) {
+    return await this.posService.softDeleteCustomer(id);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async globalActivities(@Args("module", { nullable: true }) module?: string) {
+    return await this.posService.getGlobalActivities(module);
   }
 
   @Mutation(() => GraphQLJSON)

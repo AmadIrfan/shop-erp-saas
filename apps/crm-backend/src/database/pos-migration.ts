@@ -4,6 +4,80 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
   await client.query(`
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "invoice_number_format" text NOT NULL DEFAULT 'SERIAL';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "customer_uniqueness_rule" text NOT NULL DEFAULT 'PHONE_OR_CNIC';
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "default_country_code" text NOT NULL DEFAULT 'PK';
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "smtp_host" text;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "smtp_port" integer DEFAULT 587;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "smtp_user" text;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "smtp_from" text;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "sms_gateway_url" text;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "default_print_format" text NOT NULL DEFAULT 'THERMAL_80MM';
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "invoice_code_type" text NOT NULL DEFAULT 'QR_CODE';
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "print_copies" integer NOT NULL DEFAULT 1;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "show_store_phone" boolean NOT NULL DEFAULT true;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "show_tax_number" boolean NOT NULL DEFAULT true;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "show_cashier_name" boolean NOT NULL DEFAULT true;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "show_invoice_notes" boolean NOT NULL DEFAULT true;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "auto_print_receipt" boolean NOT NULL DEFAULT false;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "barcode_prefix" text;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "barcode_suffix" text NOT NULL DEFAULT 'ENTER';
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "thermal_printer_name" text;
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "thermal_paper_width" text NOT NULL DEFAULT '80mm';
+    ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "a4_printer_name" text;
+    ALTER TABLE "store_settings" DROP COLUMN IF EXISTS "smtp_pass";
+    ALTER TABLE "store_settings" DROP COLUMN IF EXISTS "sms_gateway_api_key";
+
+    CREATE TABLE IF NOT EXISTS "email_accounts" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      "label" text NOT NULL,
+      "provider" text NOT NULL DEFAULT 'GOOGLE_SMTP',
+      "email_address" text NOT NULL,
+      "smtp_host" text NOT NULL DEFAULT 'smtp.gmail.com',
+      "smtp_port" integer NOT NULL DEFAULT 587,
+      "imap_host" text,
+      "imap_port" integer DEFAULT 993,
+      "env_password_key" text NOT NULL DEFAULT 'SMTP_PASS',
+      "is_default" boolean NOT NULL DEFAULT false,
+      "is_enabled" boolean NOT NULL DEFAULT true,
+      "is_active" boolean NOT NULL DEFAULT true,
+      "created_at" timestamp NOT NULL DEFAULT now(),
+      "updated_at" timestamp NOT NULL DEFAULT now()
+    );
+
+    CREATE TABLE IF NOT EXISTS "customer_activities" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      "customer_id" uuid NOT NULL REFERENCES "customers"("id") ON DELETE CASCADE,
+      "action_type" text NOT NULL,
+      "field_name" text,
+      "old_value" text,
+      "new_value" text,
+      "notes" text,
+      "performed_by_name" text NOT NULL DEFAULT 'System',
+      "performed_by_email" text,
+      "created_at" timestamp NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS "idx_customer_activities_cust_created" ON "customer_activities"("customer_id", "created_at");
+
+    CREATE TABLE IF NOT EXISTS "message_logs" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      "customer_id" uuid REFERENCES "customers"("id") ON DELETE SET NULL,
+      "order_id" uuid REFERENCES "orders"("id") ON DELETE SET NULL,
+      "channel" text NOT NULL,
+      "recipient" text NOT NULL,
+      "subject" text,
+      "message_body" text NOT NULL,
+      "status" text NOT NULL DEFAULT 'SENT',
+      "external_id" text,
+      "error_message" text,
+      "sent_by_name" text NOT NULL DEFAULT 'Staff',
+      "created_at" timestamp NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS "idx_message_logs_customer_created" ON "message_logs"("customer_id", "created_at");
+
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "image_url" text;
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "whatsapp_number" text;
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "secondary_phones" jsonb DEFAULT '[]'::jsonb;
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "secondary_emails" jsonb DEFAULT '[]'::jsonb;
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "address" text;
 
     ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "draft_title" text;
     ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "cashier_name" text;
@@ -37,6 +111,6 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
 
     UPDATE "payment_methods" SET "display_name" = 'Customer Credit' WHERE "code" = 'STORE_CREDIT' AND "display_name" ILIKE '%khata%';
     UPDATE "stock_locations" SET "name" = REPLACE("name", 'Godown', 'Warehouse') WHERE "name" ILIKE '%godown%';
-    UPDATE "dashboard_tiles" SET "title" = 'Customer Credit', "subtitle" = 'Credit Accounts & Balances' WHERE "tile_code" = 'khata' AND ("title" ILIKE '%khata%' OR "subtitle" ILIKE '%udhaar%');
+    UPDATE "dashboard_tiles" SET "title" = 'Customers', "subtitle" = 'Directory & Linked Invoices', "icon" = 'group', "route" = '/customers', "metric_key" = 'totalCustomers', "badge_type" = 'counter', "is_active" = true WHERE "tile_code" = 'khata';
   `);
 }

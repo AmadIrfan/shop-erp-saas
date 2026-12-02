@@ -102,6 +102,7 @@ export class SetupService {
   async updateBillingRules(input: {
     invoiceNumberFormat: "SERIAL" | "DATE_BASED";
     customerUniquenessRule: "PHONE_OR_CNIC" | "CNIC_REQUIRED" | "PHONE_REQUIRED";
+    defaultCountryCode?: string;
   }) {
     return await updateStoreBillingRules(input);
   }

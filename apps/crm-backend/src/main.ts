@@ -38,6 +38,13 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
 
+  process.on("unhandledRejection", (reason) => {
+    console.error("[Backend UnhandledRejection]", reason);
+  });
+  process.on("uncaughtException", (err) => {
+    console.error("[Backend UncaughtException]", err);
+  });
+
   const host = process.env.HOST || "127.0.0.1";
   const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 4000;
   await app.listen(port, host);

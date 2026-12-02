@@ -1,7 +1,9 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool, type PoolConfig } from "pg";
+import { Pool, types, type PoolConfig } from "pg";
 import * as schema from "./schema/index";
 import { env } from "./env";
+
+types.setTypeParser(1114, (val: string) => new Date(val.replace(" ", "T")));
 
 export function parseDbConfig(rawUrl: string): PoolConfig {
   if (!rawUrl || typeof rawUrl !== "string") {
@@ -70,7 +72,10 @@ export * from "./unit-operations";
 export * from "./pos-queries";
 export * from "./pos-operations";
 export * from "./pos-customer-operations";
+export * from "./customer-operations";
+export * from "./activity-queries";
 export * from "./pos-fulfillment";
+export * from "./reports-queries";
 export * from "./industry-taxonomy-seeds";
 export * from "./tiles-and-reasons-migration";
 export * from "./tiles-and-reasons-queries";

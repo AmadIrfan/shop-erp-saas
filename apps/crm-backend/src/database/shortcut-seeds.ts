@@ -5,7 +5,7 @@
 export const INITIAL_KEYBOARD_SHORTCUTS = [
   { actionCode: "SAVE_AND_PRINT", actionName: "Complete Sale & Print Thermal Receipt", keyCombination: "Ctrl+S", category: "BILLING", isEnabled: true, displayOrder: 1 },
   { actionCode: "SEARCH_PRODUCT", actionName: "Focus Barcode / Product Search", keyCombination: "Alt+S", category: "NAVIGATION", isEnabled: true, displayOrder: 2 },
-  { actionCode: "CUSTOMER_KHATA", actionName: "Select Customer Credit Account", keyCombination: "Alt+K", category: "BILLING", isEnabled: true, displayOrder: 3 },
+  { actionCode: "NAV_CUSTOMERS", actionName: "Open Customers Directory", keyCombination: "Alt+K", category: "NAVIGATION", isEnabled: true, displayOrder: 3 },
   { actionCode: "TENDER_CASH", actionName: "Quick Cash Payment Tender", keyCombination: "F1", category: "TENDERS", isEnabled: true, displayOrder: 4 },
   { actionCode: "TENDER_DIGITAL", actionName: "Card / Raast QR Payment Tender", keyCombination: "F2", category: "TENDERS", isEnabled: true, displayOrder: 5 },
   { actionCode: "CLEAR_CART", actionName: "Clear / Cancel Current Bill", keyCombination: "Escape", category: "BILLING", isEnabled: true, displayOrder: 6 },
@@ -27,6 +27,8 @@ export const INITIAL_KEYBOARD_SHORTCUTS = [
   { actionCode: "NAV_SYSTEM", actionName: "Open System & Diagnostics", keyCombination: "F9", category: "NAVIGATION", isEnabled: true, displayOrder: 18 },
   { actionCode: "NAV_SHORTCUTS", actionName: "Open Shortcut & Key Customization", keyCombination: "F10", category: "NAVIGATION", isEnabled: true, displayOrder: 22 },
   { actionCode: "NAV_FULFILLMENT", actionName: "Open Order Collection & Delivery Queue", keyCombination: "F11", category: "NAVIGATION", isEnabled: true, displayOrder: 23 },
+  { actionCode: "NAV_LOW_STOCK", actionName: "Open Low Stock Alerts & Restock", keyCombination: "Alt+L", category: "NAVIGATION", isEnabled: true, displayOrder: 24 },
+  { actionCode: "NAV_REPORTS", actionName: "Open Daily Sales & Z-Report", keyCombination: "Alt+Z", category: "NAVIGATION", isEnabled: true, displayOrder: 25 },
   { actionCode: "POS_TAB_PRODUCTS", actionName: "POS: Switch to Products Tab", keyCombination: "Alt+1", category: "BILLING", isEnabled: true, displayOrder: 24 },
   { actionCode: "POS_TAB_CATEGORIES", actionName: "POS: Switch to Categories Tab", keyCombination: "Alt+2", category: "BILLING", isEnabled: true, displayOrder: 25 },
   { actionCode: "POS_HOLD_ORDER", actionName: "POS: Hold / Park Current Bill", keyCombination: "Alt+H", category: "BILLING", isEnabled: true, displayOrder: 26 },

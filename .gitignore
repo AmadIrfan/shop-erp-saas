@@ -41,3 +41,6 @@ dist-electron/
 *.exe
 backups/
 .eslintcache
+
+*/.whatsapp-auth/
+.whatsapp-auth/

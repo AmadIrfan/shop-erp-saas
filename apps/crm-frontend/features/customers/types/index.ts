@@ -1,0 +1,84 @@
+import type { PosOrderRecord } from "@/features/pos/types";
+
+export interface CustomerDirectoryItem {
+  id: string;
+  name: string;
+  imageUrl?: string | null;
+  phone?: string | null;
+  secondaryPhones?: string[];
+  whatsappNumber?: string | null;
+  cnic?: string | null;
+  email?: string | null;
+  secondaryEmails?: string[];
+  address?: string | null;
+  tier: string;
+  allowCredit?: boolean;
+  creditLimit?: string | null;
+  notes?: string | null;
+  invoiceCount: number;
+  totalSpent: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerActivityRecord {
+  id: string;
+  customerId: string;
+  actionType: string;
+  fieldName?: string | null;
+  oldValue?: string | null;
+  newValue?: string | null;
+  notes?: string | null;
+  performedByName: string;
+  createdAt: string;
+}
+
+export interface CustomerMessageLogRecord {
+  id: string;
+  customerId?: string | null;
+  orderId?: string | null;
+  channel: string;
+  recipient: string;
+  subject?: string | null;
+  messageBody: string;
+  status: string;
+  externalId?: string | null;
+  errorMessage?: string | null;
+  sentByName: string;
+  createdAt: string;
+}
+
+export interface CustomerDetailsPayload {
+  customer: CustomerDirectoryItem;
+  invoices: PosOrderRecord[];
+  activities?: CustomerActivityRecord[];
+  messageLogs?: CustomerMessageLogRecord[];
+}
+
+export interface CustomerFormValues {
+  name: string;
+  imageUrl: string;
+  phone: string;
+  secondaryPhones: string[];
+  whatsappNumber: string;
+  cnic: string;
+  email: string;
+  secondaryEmails: string[];
+  address: string;
+  tier: "Regular" | "VIP" | "Wholesale";
+  allowCredit: boolean;
+  creditLimit: string;
+  notes: string;
+}
+
+export interface CustomersPageState {
+  customers: CustomerDirectoryItem[];
+  search: string;
+  filters: {
+    tier: string;
+    contact: string;
+    activity: string;
+  };
+  isLoading: boolean;
+  deleteTarget: CustomerDirectoryItem | null;
+}

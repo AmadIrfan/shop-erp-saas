@@ -29,7 +29,8 @@ export interface CreateProductInput {
   specifications?: Omit<NewProductSpecification, "id" | "productId" | "createdAt" | "updatedAt">;
   measurements?: ProductMeasurementItem[];
   locationStocks?: Array<{ locationId: string; quantity: number }>;
-  performedBy: { id?: string; name: string; email?: string };
+  source?: string;
+  performedBy: { id?: string; name: string; email?: string; role?: string };
 }
 
 export async function createProduct(input: CreateProductInput) {
@@ -41,7 +42,17 @@ export async function createProduct(input: CreateProductInput) {
 
   const [createdProduct] = await db
     .insert(products)
-    .values({ ...input.product, stockQuantity: totalStock })
+    .values({
+      ...input.product,
+      stockQuantity: totalStock,
+      createdById: input.performedBy.id || null,
+      createdByName: input.performedBy.name,
+      createdByRole: input.performedBy.role || "ADMIN",
+      createdVia: input.source || "MANUAL",
+      updatedById: input.performedBy.id || null,
+      updatedByName: input.performedBy.name,
+      updatedByRole: input.performedBy.role || "ADMIN",
+    })
     .returning();
 
   if (input.categoryIds?.length) {
@@ -53,61 +64,34 @@ export async function createProduct(input: CreateProductInput) {
   }
 
   if (input.images?.length) {
-    await db.insert(productImages).values(
-      input.images.map((img, idx) => ({
-        productId: createdProduct.id, url: img.url, alt: img.alt || createdProduct.name,
-        isPrimary: Boolean(img.isPrimary ?? idx === 0), displayOrder: idx,
-      }))
-    );
+    await db.insert(productImages).values(input.images.map((img, idx) => ({ productId: createdProduct.id, url: img.url, alt: img.alt || createdProduct.name, isPrimary: Boolean(img.isPrimary ?? idx === 0), displayOrder: idx })));
   }
-
-  if (input.specifications) {
-    await db.insert(productSpecifications).values({ ...input.specifications, productId: createdProduct.id });
-  }
-
+  if (input.specifications) await db.insert(productSpecifications).values({ ...input.specifications, productId: createdProduct.id });
   if (input.measurements?.length) {
-    await db.insert(productMeasurements).values(
-      input.measurements.map((m, idx) => ({
-        productId: createdProduct.id, attribute: m.attribute, value: m.value,
-        unitCode: m.unitCode, unitSymbol: m.unitSymbol, displayOrder: idx,
-      }))
-    );
+    await db.insert(productMeasurements).values(input.measurements.map((m, idx) => ({ productId: createdProduct.id, attribute: m.attribute, value: m.value, unitCode: m.unitCode, unitSymbol: m.unitSymbol, displayOrder: idx })));
   }
-
   if (input.locationStocks?.length) {
-    await db.insert(productLocationStock).values(
-      input.locationStocks.map((ls) => ({
-        productId: createdProduct.id, locationId: ls.locationId, quantity: Number(ls.quantity) || 0,
-      }))
-    );
+    await db.insert(productLocationStock).values(input.locationStocks.map((ls) => ({ productId: createdProduct.id, locationId: ls.locationId, quantity: Number(ls.quantity) || 0 })));
   }
 
   await db.insert(productActivities).values({
-    productId: createdProduct.id,
-    actionType: "CREATION",
-    fieldName: "product",
+    productId: createdProduct.id, actionType: "CREATION", fieldName: "product",
     newValue: `${createdProduct.name} (SKU: ${createdProduct.sku}, Price: ${createdProduct.price})`,
-    reason: "Initial product creation",
-    notes: `Created with ${totalStock} units across ${input.locationStocks?.length || 0} store(s)`,
-    performedById: input.performedBy.id,
-    performedByName: input.performedBy.name,
-    performedByEmail: input.performedBy.email,
+    reason: "Initial product creation", notes: `Created with ${totalStock} units across ${input.locationStocks?.length || 0} store(s)`,
+    performedById: input.performedBy.id, performedByName: input.performedBy.name, performedByRole: input.performedBy.role || "ADMIN",
+    performedByEmail: input.performedBy.email, source: input.source || "MANUAL",
   });
-
   return createdProduct;
 }
 
 export interface UpdateProductInput {
   productId: string;
   data: Partial<Omit<NewProduct, "id" | "createdAt" | "updatedAt">>;
-  categoryIds?: string[];
-  primaryCategoryId?: string;
-  images?: ProductImageItem[];
+  categoryIds?: string[]; primaryCategoryId?: string; images?: ProductImageItem[];
   specifications?: Partial<Omit<NewProductSpecification, "id" | "productId" | "createdAt" | "updatedAt">>;
-  measurements?: ProductMeasurementItem[];
-  locationStocks?: Array<{ locationId: string; quantity: number }>;
-  reason: string;
-  performedBy: { id?: string; name: string; email?: string };
+  measurements?: ProductMeasurementItem[]; locationStocks?: Array<{ locationId: string; quantity: number }>;
+  reason: string; source?: string;
+  performedBy: { id?: string; name: string; email?: string; role?: string };
 }
 
 export async function updateProduct(input: UpdateProductInput) {
@@ -191,7 +175,8 @@ export async function updateProduct(input: UpdateProductInput) {
       auditEntries.map((e) => ({
         productId: input.productId, actionType: e.actionType, fieldName: e.fieldName,
         oldValue: e.oldValue, newValue: e.newValue, reason: input.reason || "Product updated",
-        performedById: input.performedBy.id, performedByName: input.performedBy.name, performedByEmail: input.performedBy.email,
+        performedById: input.performedBy.id, performedByName: input.performedBy.name, performedByRole: input.performedBy.role || "ADMIN",
+        performedByEmail: input.performedBy.email, source: input.source || "MANUAL",
       }))
     );
   }

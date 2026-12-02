@@ -5,6 +5,9 @@ import {
   SaveStockLocationInput,
   TransferStockInput,
   TransferStockResult,
+  RestockProductInput,
+  RestockProductResult,
+  LowStockReportResult,
 } from "./stock.types";
 
 @Resolver()
@@ -34,8 +37,21 @@ export class StockResolver {
     return await this.stockService.toggleLocationStatus(id, isActive);
   }
 
+  @Query(() => LowStockReportResult)
+  async lowStockReport(
+    @Args("locationId", { nullable: true }) locationId?: string,
+    @Args("includeZeroOnly", { nullable: true }) includeZeroOnly?: boolean
+  ) {
+    return await this.stockService.getLowStock(locationId, includeZeroOnly);
+  }
+
   @Mutation(() => TransferStockResult)
   async transferStock(@Args("input") input: TransferStockInput) {
     return await this.stockService.transfer(input);
+  }
+
+  @Mutation(() => RestockProductResult)
+  async restockProduct(@Args("input") input: RestockProductInput) {
+    return await this.stockService.restock(input);
   }
 }

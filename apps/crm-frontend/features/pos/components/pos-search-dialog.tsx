@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { AppSearchBar } from "@/components/ui/app-search-bar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GoogleIcon } from "@/components/ui/google-icon";
@@ -78,17 +78,13 @@ export function PosSearchDialog({
         </DialogHeader>
 
         <div className="p-3 border-b border-border bg-muted/20">
-          <div className="relative">
-            <GoogleIcon name="search" className="text-primary text-base absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <Input
-              autoFocus
-              value={state.query}
-              onChange={(e) => setState({ query: e.target.value, activeIdx: 0 })}
-              onKeyDown={handleKeyDown}
-              placeholder="Type product name, SKU, brand, or category..."
-              className="h-9 pl-9 text-xs"
-            />
-          </div>
+          <AppSearchBar
+            autoFocus
+            value={state.query}
+            onChange={(q) => setState({ query: q, activeIdx: 0 })}
+            onKeyDown={handleKeyDown}
+            placeholder="Type product name, SKU, brand, or category..."
+          />
         </div>
 
         <div className="max-h-80 overflow-y-auto divide-y divide-border">

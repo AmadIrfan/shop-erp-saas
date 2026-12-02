@@ -1,0 +1,116 @@
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { GoogleIcon } from "@/components/ui/google-icon";
+import { PageBackButton } from "@/components/page-back-button";
+import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
+import { MessageComposerDialog, type MessageChannel } from "@/features/messaging/components/message-composer-dialog";
+import { formatLocalDateTime } from "@/lib/date-utils";
+import { ROUTES } from "@/lib/routes";
+import { InvoiceItemsTable } from "./invoice-items-table";
+import type { PosOrderRecord, PosStoreInfo } from "@/features/pos/types";
+
+export interface InvoiceDetailViewProps {
+  order: PosOrderRecord;
+  store: PosStoreInfo | null;
+}
+
+export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
+  const router = useRouter();
+  const [state, setState] = React.useState<{ isPrintOpen: boolean; composerChannel: MessageChannel | null }>({
+    isPrintOpen: false, composerChannel: null,
+  });
+  const sym = store?.currencySymbol || "Rs";
+
+  const summaryText = `Invoice #${order.orderNumber} from ${store?.storeName || "Store"}\nDate: ${formatLocalDateTime(order.createdAt)}\nItems: ${order.items.map((i) => `${i.productName} x${i.quantity}`).join(", ")}\nTotal: ${sym} ${Number(order.total).toFixed(2)}`;
+
+  return (
+    <div className="w-full space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3.5 py-2.5">
+        <div className="flex items-center gap-3">
+          <PageBackButton href={ROUTES.ORDERS} label="Orders" />
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-bold font-mono text-foreground">Invoice #{order.orderNumber}</h1>
+              <Badge variant="secondary" className="text-[10px]">{order.status}</Badge>
+              {order.fulfillmentStatus && <Badge variant="outline" className="text-[10px]">{order.fulfillmentStatus}</Badge>}
+            </div>
+            <p className="text-xs text-muted-foreground">{formatLocalDateTime(order.createdAt)} • Store: {order.storeName}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP" }))}><GoogleIcon name="chat" className="text-sm text-emerald-600" /><span>WhatsApp</span></Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "SMS" }))}><GoogleIcon name="sms" className="text-sm text-primary" /><span>SMS</span></Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "EMAIL" }))}><GoogleIcon name="mail" className="text-sm text-primary" /><span>Email</span></Button>
+          <Button type="button" size="sm" onClick={() => setState((p) => ({ ...p, isPrintOpen: true }))}><GoogleIcon name="print" className="text-sm" /><span>Print View</span></Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <Card className="lg:col-span-4 p-3.5 bg-card border-border rounded-md space-y-2">
+          <div className="flex items-center justify-between border-b border-border/60 pb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Customer Details</span>
+            {order.customer && <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(order.customer!.id))}>View Profile</Button>}
+          </div>
+          {order.customer ? (
+            <div className="space-y-1 text-xs">
+              <p className="font-bold text-sm text-foreground">{order.customer.name}</p>
+              {order.customer.phone && <p className="font-mono text-muted-foreground">Phone: {order.customer.phone}</p>}
+              {order.customer.whatsappNumber && <p className="font-mono text-emerald-600 dark:text-emerald-400">WhatsApp: {order.customer.whatsappNumber}</p>}
+              {order.customer.cnic && <p className="font-mono text-muted-foreground">CNIC: {order.customer.cnic}</p>}
+              {order.customer.email && <p className="text-muted-foreground">Email: {order.customer.email}</p>}
+              {order.customer.address && <p className="text-muted-foreground pt-1">{order.customer.address}</p>}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">Walk-in Customer</p>
+          )}
+        </Card>
+
+        <Card className="lg:col-span-8 p-3.5 bg-card border-border rounded-md space-y-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">Product Line Items ({order.items.length})</span>
+          <InvoiceItemsTable items={order.items} currencySymbol={sym} />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60 text-xs">
+            <div className="space-y-1">
+              <p className="font-bold uppercase text-[10px] text-muted-foreground">Payments</p>
+              {order.payments.length === 0 ? (
+                <p className="text-muted-foreground">{order.paymentMethod}</p>
+              ) : (
+                order.payments.map((p, idx) => (
+                  <div key={idx} className="flex justify-between font-mono"><span>{p.paymentMethodCode}{p.reference ? ` (${p.reference})` : ""}</span><span>{sym} {Number(p.amount).toFixed(2)}</span></div>
+                ))
+              )}
+              {order.notes && <p className="pt-1 text-muted-foreground italic">Note: {order.notes}</p>}
+            </div>
+            <div className="space-y-1 font-mono">
+              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{sym} {Number(order.subtotal).toFixed(2)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{sym} {Number(order.tax).toFixed(2)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>-{sym} {Number(order.discount).toFixed(2)}</span></div>
+              <div className="flex justify-between font-bold text-sm pt-1 border-t border-border"><span>Total</span><span className="text-primary">{sym} {Number(order.total).toFixed(2)}</span></div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <PosReceiptDialog order={state.isPrintOpen ? order : null} store={store} onClose={() => setState((p) => ({ ...p, isPrintOpen: false }))} />
+      <MessageComposerDialog
+        isOpen={Boolean(state.composerChannel)}
+        initialChannel={state.composerChannel || "WHATSAPP"}
+        customerId={order.customer?.id}
+        orderId={order.id}
+        customerName={order.customer?.name || "Customer"}
+        phone={order.customer?.phone}
+        whatsappNumber={order.customer?.whatsappNumber}
+        email={order.customer?.email}
+        storeName={store?.storeName}
+        invoiceNumber={order.orderNumber}
+        invoiceSummary={summaryText}
+        onClose={() => setState((p) => ({ ...p, composerChannel: null }))}
+      />
+    </div>
+  );
+}

@@ -55,6 +55,23 @@ export interface StoreMetadataSummary {
   taxRegistrationNumber?: string | null;
   invoiceNumberFormat?: string | null;
   customerUniquenessRule?: string | null;
+  defaultCountryCode?: string | null;
+  receiptHeader?: string | null;
+  receiptFooter?: string | null;
+  defaultPrintFormat?: string | null;
+  invoiceCodeType?: string | null;
+  printCopies?: number | null;
+  showStorePhone?: boolean | null;
+  showTaxNumber?: boolean | null;
+  showCashierName?: boolean | null;
+  showInvoiceNotes?: boolean | null;
+  autoPrintReceipt?: boolean | null;
+  barcodePrefix?: string | null;
+  barcodeSuffix?: string | null;
+  thermalPrinterName?: string | null;
+  thermalPaperWidth?: string | null;
+  a4PrinterName?: string | null;
+  smsGatewayUrl?: string | null;
 }
 
 export interface DashboardComponentState {

@@ -10,6 +10,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
 import { SettingsBillingRulesCard } from "./settings-billing-rules-card";
+import { SettingsMessagingCard } from "./settings-messaging-card";
 import type { StoreMetadataSummary } from "@/features/dashboard/types";
 
 export interface SettingsPageViewProps {
@@ -17,15 +18,17 @@ export interface SettingsPageViewProps {
   locations: Array<{ id: string; name: string; code: string; type: string }>;
 }
 
-type SettingsTab = "billing" | "identity" | "stores";
+type SettingsTab = "billing" | "messaging" | "identity" | "stores";
 
 const SIDEBAR_ITEMS: Array<{ id: SettingsTab; label: string; icon: string }> = [
   { id: "billing", label: "Invoice & Customer Rules", icon: "receipt_long" },
+  { id: "messaging", label: "WhatsApp, Email & SMS", icon: "chat" },
   { id: "identity", label: "Store Identity", icon: "storefront" },
   { id: "stores", label: "Configured Stores", icon: "warehouse" },
 ];
 
 const QUICK_PAGES = [
+  { label: "Customers Directory", route: ROUTES.CUSTOMERS, icon: "group" },
   { label: "Keyboard Shortcuts", route: ROUTES.SHORTCUTS, icon: "keyboard" },
   { label: "Stores & Locations", route: ROUTES.STORES, icon: "storefront" },
   { label: "System & Diagnostics", route: ROUTES.SYSTEM, icon: "dns" },
@@ -77,6 +80,8 @@ export function SettingsPageView({ store, locations }: SettingsPageViewProps) {
 
         <div className="lg:col-span-9 space-y-3">
           {state.activeTab === "billing" && <SettingsBillingRulesCard store={store} />}
+
+          {state.activeTab === "messaging" && <SettingsMessagingCard />}
 
           {state.activeTab === "identity" && (
             <Card className="p-4 bg-card border-border rounded-md space-y-3">

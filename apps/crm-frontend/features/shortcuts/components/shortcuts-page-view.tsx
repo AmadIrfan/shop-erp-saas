@@ -4,7 +4,7 @@ import React from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SearchInput } from "@/components/ui/search-input";
+import { AppSearchBar } from "@/components/ui/app-search-bar";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
@@ -18,7 +18,7 @@ interface ShortcutsPageState {
   recordedCombo: string;
 }
 
-export function ShortcutsPageView() {
+export function ShortcutsPageView({ embedded = false }: { embedded?: boolean }) {
   const { shortcuts, updateShortcut, resetShortcuts, isLoading } = useShortcutsContext();
   const [state, setState] = React.useState<ShortcutsPageState>({
     search: "",
@@ -70,35 +70,39 @@ export function ShortcutsPageView() {
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border rounded-md px-4 py-3">
-        <div className="flex items-center gap-3">
-          <PageBackButton href={ROUTES.DASHBOARD} label="Dashboard" />
-          <div>
-            <h1 className="text-base font-bold text-foreground flex items-center gap-2">
-              <GoogleIcon name="keyboard" className="text-primary text-lg" />
-              Keyboard Shortcuts &amp; Key Customization
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              All hotkeys are stored in PostgreSQL. Click any shortcut to record a custom key combination.
-            </p>
+      {!embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border rounded-md px-4 py-3">
+          <div className="flex items-center gap-3">
+            <PageBackButton href={ROUTES.DASHBOARD} label="Dashboard" />
+            <div>
+              <h1 className="text-base font-bold text-foreground flex items-center gap-2">
+                <GoogleIcon name="keyboard" className="text-primary text-lg" />
+                Keyboard Shortcuts &amp; Key Customization
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                All hotkeys are stored in PostgreSQL. Click any shortcut to record a custom key combination.
+              </p>
+            </div>
           </div>
         </div>
-        <Button type="button" variant="outline" size="sm" disabled={isLoading} onClick={() => void resetShortcuts()}>
-          <GoogleIcon name="restart_alt" className="text-sm" />
-          <span>Reset All to Defaults</span>
-        </Button>
-      </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md p-2.5">
         <span className="text-xs font-semibold text-muted-foreground px-1">
           All Application Shortcuts ({filtered.length})
         </span>
-        <div className="w-full sm:w-72">
-          <SearchInput
-            value={state.search}
-            onChange={(val) => setState((prev) => ({ ...prev, search: val }))}
-            placeholder="Search shortcut, action, or key..."
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full sm:w-64">
+            <AppSearchBar
+              value={state.search}
+              onChange={(val) => setState((prev) => ({ ...prev, search: val }))}
+              placeholder="Search shortcut, action, or key..."
+            />
+          </div>
+          <Button type="button" variant="outline" size="sm" disabled={isLoading} onClick={() => void resetShortcuts()}>
+            <GoogleIcon name="restart_alt" className="text-sm" />
+            <span>Reset Defaults</span>
+          </Button>
         </div>
       </div>
 

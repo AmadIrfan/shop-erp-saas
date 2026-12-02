@@ -45,6 +45,12 @@ export async function getDatabaseStockLocations(storeId?: string): Promise<Stock
  */
 export async function getDatabaseKeyboardShortcuts(storeId?: string): Promise<KeyboardShortcut[]> {
   try {
+    for (const sc of INITIAL_KEYBOARD_SHORTCUTS) {
+      await db
+        .insert(keyboardShortcuts)
+        .values({ ...sc, storeId: storeId || null })
+        .onConflictDoNothing({ target: keyboardShortcuts.actionCode });
+    }
     const query = storeId
       ? db
           .select()

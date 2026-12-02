@@ -5,15 +5,16 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SearchInput } from "@/components/ui/search-input";
+import { AppSearchBar } from "@/components/ui/app-search-bar";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { GoogleIcon } from "@/components/ui/google-icon";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { PageBackButton } from "@/components/page-back-button";
 import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
-import { fetchOrdersAction, voidPosOrderAction } from "@/features/pos/actions";
-import { apiClient } from "@/lib/api-client";
+import { fetchOrdersAction } from "@/features/pos/actions";
+import { formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
+import { useInvoiceDetailHandlers } from "../handlers/use-invoice-detail-handlers";
 import type { PosOrderRecord, PosStoreInfo } from "@/features/pos/types";
 
 interface OrdersViewState {
@@ -23,22 +24,18 @@ interface OrdersViewState {
   receiptOrder: PosOrderRecord | null;
 }
 
-const STATUS_TABS = ["ALL", "COMPLETED", "HOLD", "VOID"];
+const ORDER_STATUS_OPTIONS = [
+  { value: "COMPLETED", label: "Completed" },
+  { value: "PENDING_PAYMENT", label: "Pay on Delivery" },
+  { value: "HOLD", label: "Draft / Hold" },
+  { value: "VOID", label: "Void" },
+];
 
-export function OrdersPageView({
-  initialOrders,
-  store,
-}: {
-  initialOrders: PosOrderRecord[];
-  store: PosStoreInfo | null;
-}) {
+export function OrdersPageView({ initialOrders, store }: { initialOrders: PosOrderRecord[]; store: PosStoreInfo | null }) {
   const router = useRouter();
-  const [state, setState] = React.useState<OrdersViewState>({
-    orders: initialOrders,
-    statusFilter: "ALL",
-    search: "",
-    receiptOrder: null,
-  });
+  const [state, setState] = React.useState<OrdersViewState>({ orders: initialOrders, statusFilter: "", search: "", receiptOrder: null });
+  const { handleVoidOrder } = useInvoiceDetailHandlers();
+  const sym = store?.currencySymbol || "Rs";
 
   const refresh = async () => {
     const res = await fetchOrdersAction("ALL");
@@ -48,119 +45,87 @@ export function OrdersPageView({
   const filtered = React.useMemo(() => {
     const q = state.search.trim().toLowerCase();
     return state.orders.filter((o) => {
-      if (state.statusFilter !== "ALL" && o.status !== state.statusFilter) return false;
+      if (state.statusFilter && o.status !== state.statusFilter) return false;
       if (!q) return true;
-      return (
-        o.orderNumber.toLowerCase().includes(q) ||
-        (o.cashierName && o.cashierName.toLowerCase().includes(q)) ||
-        o.storeName.toLowerCase().includes(q)
-      );
+      return o.orderNumber.toLowerCase().includes(q) || (o.cashierName || "").toLowerCase().includes(q) || o.paymentMethod.toLowerCase().includes(q);
     });
   }, [state.orders, state.statusFilter, state.search]);
 
-  const sym = store?.currencySymbol || "Rs";
+  const columns: Array<DataTableColumn<PosOrderRecord>> = [
+    {
+      key: "orderNumber",
+      header: "Invoice #",
+      render: (o) => (
+        <Button type="button" variant="ghost" size="sm" onClick={() => router.push(ROUTES.ORDER_DETAILS(o.id))} className="h-auto p-0 font-mono font-bold text-primary">
+          {o.orderNumber}
+        </Button>
+      ),
+    },
+    { key: "date", header: "Date & Time", render: (o) => <span className="text-muted-foreground whitespace-nowrap">{formatLocalDateTime(o.createdAt)}</span> },
+    { key: "store", header: "Store", render: (o) => o.storeName.replace(/Godown/gi, "Warehouse") },
+    { key: "cashier", header: "Cashier", render: (o) => o.cashierName || "Staff" },
+    { key: "items", header: "Items", align: "right", render: (o) => <span className="font-mono">{o.items.length}</span> },
+    { key: "payment", header: "Payment", render: (o) => <Badge variant="outline" className="text-[10px] font-mono">{o.paymentMethod}</Badge> },
+    { key: "total", header: "Total", align: "right", render: (o) => <span className="font-mono font-bold">{sym} {Number(o.total).toFixed(2)}</span> },
+    { key: "fulfillment", header: "Fulfillment", render: (o) => <Badge variant="outline" className="text-[10px]">{o.fulfillmentStatus || "TO_COLLECT"}</Badge> },
+    {
+      key: "status",
+      header: "Status",
+      headerFilter: { value: state.statusFilter, options: ORDER_STATUS_OPTIONS, onChange: (v) => setState((p) => ({ ...p, statusFilter: v })) },
+      render: (o) => <Badge variant={o.status === "VOID" ? "destructive" : o.status === "HOLD" || o.status === "PENDING_PAYMENT" ? "outline" : "secondary"} className="text-[10px]">{o.status}</Badge>,
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      render: (o) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon"><GoogleIcon name="more_vert" className="text-base" /></Button></DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => router.push(ROUTES.ORDER_DETAILS(o.id))} className="gap-2 cursor-pointer"><GoogleIcon name="open_in_new" className="text-sm text-primary" /><span>Full Invoice View</span></DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setState((p) => ({ ...p, receiptOrder: o }))} className="gap-2 cursor-pointer"><GoogleIcon name="receipt_long" className="text-sm text-primary" /><span>View / Print Receipt</span></DropdownMenuItem>
+            {o.status !== "VOID" && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => void handleVoidOrder(o.id, refresh)} className="gap-2 cursor-pointer text-destructive focus:text-destructive">
+                  <GoogleIcon name="cancel" className="text-sm" /><span>Void Order &amp; Restore Stock</span>
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
+  ];
 
   return (
-    <div className="max-w-7xl mx-auto w-full space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border rounded-md px-4 py-3">
+    <div className="w-full space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3.5 py-2.5">
         <div className="flex items-center gap-3">
           <PageBackButton href={ROUTES.DASHBOARD} label="Dashboard" />
           <div>
-            <h1 className="text-base font-bold text-foreground flex items-center gap-2">
-              <GoogleIcon name="receipt_long" className="text-primary text-lg" />
-              Orders &amp; POS Invoices
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Completed bills, held carts, split payments, and void/stock-restore audit trail.
-            </p>
+            <h1 className="text-base font-bold text-foreground flex items-center gap-2"><GoogleIcon name="receipt_long" className="text-primary text-lg" />Orders &amp; Invoices ({filtered.length})</h1>
+            <p className="text-xs text-muted-foreground">View completed receipts, held drafts, and void orders with automatic stock restoration.</p>
           </div>
         </div>
-        <Button type="button" size="sm" onClick={() => router.push(ROUTES.POS)}>
-          <GoogleIcon name="point_of_sale" className="text-sm" />
-          <span>New POS Sale (F1)</span>
-        </Button>
+        <Button type="button" size="sm" onClick={() => router.push(ROUTES.POS)}><GoogleIcon name="point_of_sale" className="text-sm" /><span>Open POS (F1)</span></Button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md p-2.5">
+      <Card className="p-2.5 bg-card border-border rounded-md flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1">
-          {STATUS_TABS.map((s) => (
-            <Button key={s} type="button" variant={state.statusFilter === s ? "default" : "ghost"} size="sm" onClick={() => setState((p) => ({ ...p, statusFilter: s }))}>
-              {s}
+          {["", ...ORDER_STATUS_OPTIONS.map((o) => o.value)].map((s) => (
+            <Button key={s || "ALL"} type="button" variant={state.statusFilter === s ? "default" : "ghost"} size="sm" onClick={() => setState((p) => ({ ...p, statusFilter: s }))}>
+              {s || "ALL"}
             </Button>
           ))}
         </div>
         <div className="w-full sm:w-64">
-          <SearchInput value={state.search} onChange={(val) => setState((p) => ({ ...p, search: val }))} placeholder="Search invoice # or cashier..." />
+          <AppSearchBar value={state.search} onChange={(val) => setState((p) => ({ ...p, search: val }))} placeholder="Search invoice #, cashier..." />
         </div>
-      </div>
+      </Card>
 
-      <Card className="border-border bg-card rounded-md overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="h-9 hover:bg-transparent">
-              <TableHead className="text-xs font-bold">Invoice #</TableHead>
-              <TableHead className="text-xs font-bold">Date</TableHead>
-              <TableHead className="text-xs font-bold">Store</TableHead>
-              <TableHead className="text-xs font-bold">Cashier</TableHead>
-              <TableHead className="text-right text-xs font-bold">Items</TableHead>
-              <TableHead className="text-xs font-bold">Payment</TableHead>
-              <TableHead className="text-right text-xs font-bold">Total</TableHead>
-              <TableHead className="text-xs font-bold">Fulfillment</TableHead>
-              <TableHead className="text-xs font-bold">Status</TableHead>
-              <TableHead className="w-12 text-right text-xs font-bold">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.length === 0 ? (
-              <tr><td colSpan={10} className="py-10 text-center text-xs text-muted-foreground">No orders found.</td></tr>
-            ) : (
-              filtered.map((o) => (
-                <TableRow key={o.id} className="h-10 hover:bg-muted/30">
-                  <TableCell className="py-1.5 font-mono text-xs font-bold text-primary whitespace-nowrap">{o.orderNumber}</TableCell>
-                  <TableCell className="py-1.5 text-xs text-muted-foreground whitespace-nowrap">{new Date(o.createdAt).toLocaleString()}</TableCell>
-                  <TableCell className="py-1.5 text-xs whitespace-nowrap">{o.storeName.replace(/Godown/gi, "Store")}</TableCell>
-                  <TableCell className="py-1.5 text-xs whitespace-nowrap">{o.cashierName || "Staff"}</TableCell>
-                  <TableCell className="py-1.5 text-right font-mono text-xs">{o.items.length}</TableCell>
-                  <TableCell className="py-1.5"><Badge variant="outline" className="text-[10px] font-mono">{o.paymentMethod}</Badge></TableCell>
-                  <TableCell className="py-1.5 text-right font-mono text-xs font-bold">{sym} {Number(o.total).toFixed(2)}</TableCell>
-                  <TableCell className="py-1.5"><Badge variant="outline" className="text-[10px]">{o.fulfillmentStatus || "TO_COLLECT"}</Badge></TableCell>
-                  <TableCell className="py-1.5">
-                    <Badge variant={o.status === "VOID" ? "destructive" : o.status === "HOLD" || o.status === "PENDING_PAYMENT" ? "outline" : "secondary"} className="text-[10px]">{o.status}</Badge>
-                  </TableCell>
-                  <TableCell className="py-1.5 text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon"><GoogleIcon name="more_vert" className="text-base" /></Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => setState((p) => ({ ...p, receiptOrder: o }))} className="gap-2 cursor-pointer">
-                          <GoogleIcon name="receipt_long" className="text-sm text-primary" /><span>View / Print Receipt</span>
-                        </DropdownMenuItem>
-                        {o.status !== "VOID" && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              onClick={async () => {
-                                const res = await apiClient.execute(() => voidPosOrderAction(o.id, "Voided from Orders"), {
-                                  loadingMessage: "Voiding order...",
-                                  successMessage: "Order voided and stock restored",
-                                });
-                                if (res.success) await refresh();
-                              }}
-                              className="gap-2 cursor-pointer text-destructive focus:text-destructive"
-                            >
-                              <GoogleIcon name="delete" className="text-sm" /><span>Void &amp; Restore Stock</span>
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+      <Card className="bg-card border-border rounded-md overflow-hidden">
+        <DataTable columns={columns} data={filtered} keyExtractor={(o) => o.id} emptyState={{ icon: "receipt_long", title: "No orders found" }} />
       </Card>
 
       <PosReceiptDialog order={state.receiptOrder} store={store} onClose={() => setState((p) => ({ ...p, receiptOrder: null }))} />

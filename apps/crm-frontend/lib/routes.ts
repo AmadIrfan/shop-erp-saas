@@ -12,6 +12,9 @@ export const ROUTES = {
   ORDERS: "/orders",
   FULFILLMENT: "/fulfillment",
   PRODUCTS: "/products",
+  LOW_STOCK: "/inventory/low-stock",
+  REPORTS: "/reports",
+  CUSTOMERS: "/customers",
   CATEGORIES: "/categories",
   UNITS: "/units",
   STORES: "/stores",
@@ -20,6 +23,8 @@ export const ROUTES = {
   SYSTEM: "/system",
   CATEGORY_DETAILS: (id: string) => `/categories/${id}`,
   PRODUCT_DETAILS: (id: string) => `/products/${id}`,
+  CUSTOMER_DETAILS: (id: string) => `/customers/${id}`,
+  ORDER_DETAILS: (id: string) => `/orders/${id}`,
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

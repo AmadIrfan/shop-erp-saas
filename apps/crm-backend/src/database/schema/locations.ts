@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { storeSettings } from "./store";
 import { products } from "./catalog";
+import { provenanceColumns } from "./provenance";
 
 // ==========================================
 // 1. INVENTORY STOCK LOCATIONS
@@ -26,6 +27,7 @@ export const stockLocations = pgTable(
     description: text("description"),
     displayOrder: integer("display_order").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
+    ...provenanceColumns,
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },

@@ -70,6 +70,7 @@ export class SetupResolver {
     input: {
       invoiceNumberFormat: "SERIAL" | "DATE_BASED";
       customerUniquenessRule: "PHONE_OR_CNIC" | "CNIC_REQUIRED" | "PHONE_REQUIRED";
+      defaultCountryCode?: string;
     }
   ) {
     return await this.setupService.updateBillingRules(input);

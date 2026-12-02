@@ -38,3 +38,6 @@ export * from "./components/activity-timeline";
 export * from "./components/multi-select-popover";
 export * from "./components/labeled-field";
 export * from "./components/option-button-group";
+export * from "./components/data-table";
+export * from "./components/app-search-bar";
+export * from "./components/phone-input";

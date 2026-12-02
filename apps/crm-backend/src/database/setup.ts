@@ -168,6 +168,7 @@ export async function initializeStore(payload: SetupPayload) {
 export async function updateStoreBillingRules(input: {
   invoiceNumberFormat: "SERIAL" | "DATE_BASED";
   customerUniquenessRule: "PHONE_OR_CNIC" | "CNIC_REQUIRED" | "PHONE_REQUIRED";
+  defaultCountryCode?: string;
 }) {
   await ensureDatabaseAndTablesExist();
   const [updated] = await db
@@ -175,6 +176,7 @@ export async function updateStoreBillingRules(input: {
     .set({
       invoiceNumberFormat: input.invoiceNumberFormat,
       customerUniquenessRule: input.customerUniquenessRule,
+      defaultCountryCode: input.defaultCountryCode || "PK",
       updatedAt: new Date(),
     })
     .where(eq(storeSettings.isActive, true))

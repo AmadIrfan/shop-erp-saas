@@ -11,6 +11,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { unitsOfMeasure } from "./units";
+import { provenanceColumns } from "./provenance";
 
 // ==========================================
 // 1. CATEGORIES & SUB-CATEGORIES (UUID)
@@ -32,6 +33,7 @@ export const categories = pgTable("categories", {
   isActive: boolean("is_active").notNull().default(true),
   isDeleted: boolean("is_deleted").notNull().default(false),
   deletedAt: timestamp("deleted_at"),
+  ...provenanceColumns,
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -72,6 +74,7 @@ export const products = pgTable("products", {
   minStockThreshold: integer("min_stock_threshold").notNull().default(5),
   isAvailable: boolean("is_available").notNull().default(true),
   isActive: boolean("is_active").notNull().default(true),
+  ...provenanceColumns,
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

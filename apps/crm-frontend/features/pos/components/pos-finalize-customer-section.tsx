@@ -4,7 +4,9 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AppSearchBar } from "@/components/ui/app-search-bar";
 import { LabeledField } from "@/components/ui/labeled-field";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { PosCustomerRecord } from "../types";
 
@@ -48,16 +50,12 @@ export function PosFinalizeCustomerSection({
           ) : undefined
         }
       >
-        <div className="relative">
-          <GoogleIcon name="search" className="text-muted-foreground text-sm absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <Input
-            value={customerSearch}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Type phone, CNIC, or name..."
-            className="h-8 pl-8 text-xs"
-          />
-          {isSearching && <span className="text-[10px] text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2">Searching...</span>}
-        </div>
+        <AppSearchBar
+          value={customerSearch}
+          onChange={onSearchChange}
+          isLoading={isSearching}
+          placeholder="Type phone, CNIC, or name..."
+        />
       </LabeledField>
 
       {linkedCustomerId && (
@@ -85,9 +83,7 @@ export function PosFinalizeCustomerSection({
         <LabeledField label="Customer Name" required={isCustomerRequired} optional={!isCustomerRequired}>
           <Input value={customerName} onChange={(e) => onFieldChange("customerName", e.target.value)} placeholder="Full name" className="h-8 text-xs" />
         </LabeledField>
-        <LabeledField label="Phone Number" required={phoneReq} optional={!phoneReq}>
-          <Input value={customerPhone} onChange={(e) => onFieldChange("customerPhone", e.target.value)} placeholder="03XX-XXXXXXX" className="h-8 text-xs font-mono" />
-        </LabeledField>
+        <PhoneInput label="Phone Number" required={phoneReq} optional={!phoneReq} value={customerPhone} onChange={(v) => onFieldChange("customerPhone", v)} />
         <LabeledField label="National ID (CNIC)" required={cnicReq} optional={!cnicReq}>
           <Input value={customerCnic} onChange={(e) => onFieldChange("customerCnic", e.target.value)} placeholder="XXXXX-XXXXXXX-X" className="h-8 text-xs font-mono" />
         </LabeledField>

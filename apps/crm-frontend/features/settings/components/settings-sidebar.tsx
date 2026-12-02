@@ -1,0 +1,75 @@
+"use client";
+
+import React from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { GoogleIcon } from "@/components/ui/google-icon";
+
+const SETTINGS_GROUPS = [
+  {
+    title: "Account & Access",
+    items: [
+      { href: "/settings/profile", label: "My Profile", icon: "person" },
+      { href: "/settings/users", label: "Users & Staff", icon: "manage_accounts" },
+      { href: "/settings/permissions", label: "Roles & Permissions", icon: "admin_panel_settings" },
+    ],
+  },
+  {
+    title: "Store & Hardware",
+    items: [
+      { href: "/settings/store", label: "Store Settings", icon: "storefront" },
+      { href: "/settings/print", label: "Print Settings", icon: "print" },
+      { href: "/settings/devices", label: "Devices & Hardware", icon: "barcode_scanner" },
+    ],
+  },
+  {
+    title: "Messaging",
+    items: [
+      { href: "/settings/whatsapp", label: "WhatsApp", icon: "chat" },
+      { href: "/settings/email", label: "Email Accounts", icon: "mail" },
+      { href: "/settings/sms", label: "SMS Gateway", icon: "sms" },
+    ],
+  },
+  {
+    title: "Workspace & System",
+    items: [
+      { href: "/settings/shortcuts", label: "Keyboard Shortcuts", icon: "keyboard" },
+      { href: "/settings/theme", label: "Theme & Appearance", icon: "palette" },
+      { href: "/settings/activity", label: "Global Activity Log", icon: "history" },
+      { href: "/settings/system", label: "System & Diagnostics", icon: "dns" },
+    ],
+  },
+];
+
+export function SettingsSidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (
+    <nav className="space-y-4">
+      {SETTINGS_GROUPS.map((grp) => (
+        <div key={grp.title} className="space-y-1">
+          <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {grp.title}
+          </p>
+          {grp.items.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Button
+                key={item.href}
+                type="button"
+                variant={isActive ? "default" : "ghost"}
+                size="sm"
+                onClick={() => router.push(item.href)}
+                className="w-full justify-start text-xs"
+              >
+                <GoogleIcon name={item.icon} className="text-sm shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </Button>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}
