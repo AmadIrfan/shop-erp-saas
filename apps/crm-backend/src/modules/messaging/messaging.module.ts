@@ -3,9 +3,10 @@ import { RedisCacheService } from "@/common/redis-cache.service";
 import { WhatsAppService } from "./whatsapp.service";
 import { MessagingService } from "./messaging.service";
 import { MessagingResolver } from "./messaging.resolver";
+import { InvoicePdfService } from "./invoice-pdf.service";
 
 @Module({
-  providers: [RedisCacheService, WhatsAppService, MessagingService, MessagingResolver],
-  exports: [WhatsAppService, MessagingService],
+  providers: [RedisCacheService, WhatsAppService, MessagingService, InvoicePdfService, MessagingResolver],
+  exports: [WhatsAppService, MessagingService, InvoicePdfService],
 })
 export class MessagingModule {}

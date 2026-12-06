@@ -18,6 +18,8 @@ const SETTINGS_GROUPS = [
     title: "Store & Hardware",
     items: [
       { href: "/settings/store", label: "Store Settings", icon: "storefront" },
+      { href: "/settings/taxes", label: "Taxes & Currencies", icon: "calculate" },
+      { href: "/settings/payments", label: "Payment Methods", icon: "payments" },
       { href: "/settings/print", label: "Print Settings", icon: "print" },
       { href: "/settings/devices", label: "Devices & Hardware", icon: "barcode_scanner" },
     ],
@@ -25,6 +27,7 @@ const SETTINGS_GROUPS = [
   {
     title: "Messaging",
     items: [
+      { href: "/settings/templates", label: "Message Templates", icon: "description" },
       { href: "/settings/whatsapp", label: "WhatsApp", icon: "chat" },
       { href: "/settings/email", label: "Email Accounts", icon: "mail" },
       { href: "/settings/sms", label: "SMS Gateway", icon: "sms" },

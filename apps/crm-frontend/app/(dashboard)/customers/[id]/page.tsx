@@ -20,5 +20,11 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     notFound();
   }
 
-  return <CustomerDetailView initialData={detailRes.data} store={metaRes.success && metaRes.data ? metaRes.data.store : null} />;
+  return (
+    <CustomerDetailView
+      initialData={detailRes.data}
+      store={metaRes.success && metaRes.data ? metaRes.data.store : null}
+      paymentMethods={metaRes.success && metaRes.data ? metaRes.data.paymentMethods : []}
+    />
+  );
 }

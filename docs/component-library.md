@@ -120,6 +120,11 @@ All components strictly comply with:
 | **`CreateUnitDialog`** | `features/products/components/create-unit-dialog.tsx` | Formik modal for creating custom database units (`MM`, `CM`, `ROLL`, `KG`, etc.) inline via GraphQL `createUnit`. |
 | **`LowStockPageView`** | `features/inventory/components/low-stock-page-view.tsx` | Low Stock Alerts & Warehouse Restock (`/inventory/low-stock`, `Alt+L`) with KPI strip, `FilterPopover`, store/warehouse stock breakdown, quick `Restock`, and inter-warehouse `Transfer`. |
 | **`ReportsPageView`** | `features/reports/components/reports-page-view.tsx` | Daily Sales & End-of-Day Z-Report (`/reports`, `Alt+Z`) with date presets, tender breakdown, Recharts revenue chart, CSV export, and printable Z-Report sheet. |
+| **`SettingsTaxesView`** | `features/settings/components/settings-taxes-view.tsx` | `/settings/taxes` (`Alt+T`) Tax Rules (VAT/GST inclusive/exclusive) and Store Currencies manager. |
+| **`SettingsPaymentsView`** | `features/settings/components/settings-payments-view.tsx` | `/settings/payments` (`Alt+P`) Payment Methods registry with enable/disable, Transaction ID requirement, cash change, and icon configuration. |
+| **`CustomerPendingBillDialog`** | `features/customers/components/customer-pending-bill-dialog.tsx` | Formik modal to record previous/opening pending bills (`DEBIT`) into `customer_ledger` and `customers.current_balance`. |
+| **`CustomerPaymentDialog`** | `features/customers/components/customer-payment-dialog.tsx` | Formik modal to collect full/partial account payments (`CREDIT`) and settle `PENDING_PAYMENT` POS invoices. |
+| **`SettingsTemplatesView`** | `features/messaging/components/settings-templates-view.tsx` | `/settings/templates` (`Alt+M`) DB Message Templates manager with variable token picker and live preview. |
 
 ---
 

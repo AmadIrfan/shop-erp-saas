@@ -51,6 +51,7 @@ export interface PosCustomerRecord {
   cnic?: string | null;
   email?: string | null;
   address?: string | null;
+  currentBalance?: string | null;
 }
 
 export interface PosMetadataPayload {

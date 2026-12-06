@@ -1,0 +1,87 @@
+import { Injectable } from "@nestjs/common";
+import PDFDocument from "pdfkit";
+import { eq } from "drizzle-orm";
+import { db, customers, orderItems, orderPayments, orders, storeSettings } from "@/database";
+
+@Injectable()
+export class InvoicePdfService {
+  async generateInvoicePdf(orderId: string): Promise<{ buffer: Buffer; fileName: string }> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+    if (!order) throw new Error("Invoice not found for PDF generation.");
+
+    const [items, payments, storeRows, custRows] = await Promise.all([
+      db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
+      db.select().from(orderPayments).where(eq(orderPayments.orderId, order.id)),
+      db.select().from(storeSettings).where(eq(storeSettings.isActive, true)).limit(1),
+      order.customerId ? db.select().from(customers).where(eq(customers.id, order.customerId)).limit(1) : Promise.resolve([]),
+    ]);
+
+    const store = storeRows[0];
+    const customer = custRows[0];
+    const sym = store?.currencySymbol || "Rs";
+
+    const buffer = await new Promise<Buffer>((resolve, reject) => {
+      const doc = new PDFDocument({ size: "A4", margin: 40 });
+      const chunks: Buffer[] = [];
+      doc.on("data", (c: Buffer) => chunks.push(c));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
+
+      doc.fontSize(18).font("Helvetica-Bold").text(store?.storeName || "Store Invoice", { align: "left" });
+      if (store?.phone) doc.fontSize(9).font("Helvetica").text(`Tel: ${store.phone}`);
+      if (store?.taxRegistrationNumber) doc.fontSize(9).text(`Tax ID: ${store.taxRegistrationNumber}`);
+
+      doc.moveDown(0.8);
+      doc.fontSize(12).font("Helvetica-Bold").text(`INVOICE #${order.orderNumber}`);
+      doc.fontSize(9).font("Helvetica").text(`Date: ${order.createdAt.toLocaleString()}   |   Status: ${order.paymentStatus}`);
+      if (customer) {
+        doc.text(`Customer: ${customer.name}${customer.phone ? ` (${customer.phone})` : ""}`);
+      }
+
+      doc.moveDown(1);
+      doc.font("Helvetica-Bold").fontSize(9);
+      doc.text("Item", 40, doc.y, { continued: true, width: 240 });
+      doc.text("Qty", 290, doc.y, { continued: true, width: 70, align: "right" });
+      doc.text("Rate", 370, doc.y, { continued: true, width: 70, align: "right" });
+      doc.text("Total", 450, doc.y, { width: 100, align: "right" });
+      doc.moveTo(40, doc.y + 4).lineTo(555, doc.y + 4).stroke();
+      doc.moveDown(0.6);
+
+      doc.font("Helvetica").fontSize(9);
+      for (const item of items) {
+        const y = doc.y;
+        doc.text(item.productName, 40, y, { width: 240 });
+        doc.text(`${Number(item.quantity)} ${item.unitSymbol}`, 290, y, { width: 70, align: "right" });
+        doc.text(`${sym} ${Number(item.unitPrice).toFixed(2)}`, 370, y, { width: 70, align: "right" });
+        doc.text(`${sym} ${Number(item.lineTotal).toFixed(2)}`, 450, y, { width: 100, align: "right" });
+        doc.moveDown(0.5);
+      }
+
+      doc.moveDown(0.6);
+      doc.moveTo(40, doc.y).lineTo(555, doc.y).stroke();
+      doc.moveDown(0.5);
+
+      doc.fontSize(9).text(`Subtotal: ${sym} ${Number(order.subtotal).toFixed(2)}`, { align: "right" });
+      if (Number(order.discount) > 0) doc.text(`Discount: -${sym} ${Number(order.discount).toFixed(2)}`, { align: "right" });
+      if (Number(order.tax) > 0) doc.text(`Tax: ${sym} ${Number(order.tax).toFixed(2)}`, { align: "right" });
+      doc.fontSize(12).font("Helvetica-Bold").text(`TOTAL: ${sym} ${Number(order.total).toFixed(2)}`, { align: "right" });
+
+      if (payments.length > 0) {
+        doc.moveDown(0.6);
+        doc.fontSize(9).font("Helvetica-Bold").text("Payments:");
+        doc.font("Helvetica");
+        for (const p of payments) {
+          doc.text(`• ${p.paymentMethodCode}: ${sym} ${Number(p.amount).toFixed(2)}${p.reference ? ` (Ref: ${p.reference})` : ""}`);
+        }
+      }
+
+      if (store?.receiptFooter) {
+        doc.moveDown(1.5);
+        doc.fontSize(9).font("Helvetica-Oblique").text(store.receiptFooter, { align: "center" });
+      }
+      doc.end();
+    });
+
+    return { buffer, fileName: `Invoice-${order.orderNumber}.pdf` };
+  }
+}

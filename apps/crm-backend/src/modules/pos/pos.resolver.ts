@@ -100,4 +100,18 @@ export class PosResolver {
   ) {
     return await this.posService.collectPayment(orderId, payments, performedBy);
   }
+
+  @Mutation(() => GraphQLJSON)
+  async addCustomerPendingBill(
+    @Args("input", { type: () => GraphQLJSON }) input: Parameters<PosService["addPendingBill"]>[0]
+  ) {
+    return await this.posService.addPendingBill(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async recordCustomerPayment(
+    @Args("input", { type: () => GraphQLJSON }) input: Parameters<PosService["recordPayment"]>[0]
+  ) {
+    return await this.posService.recordPayment(input);
+  }
 }

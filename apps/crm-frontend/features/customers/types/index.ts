@@ -14,6 +14,7 @@ export interface CustomerDirectoryItem {
   tier: string;
   allowCredit?: boolean;
   creditLimit?: string | null;
+  currentBalance?: string | null;
   notes?: string | null;
   invoiceCount: number;
   totalSpent: string;
@@ -48,11 +49,38 @@ export interface CustomerMessageLogRecord {
   createdAt: string;
 }
 
+export interface CustomerLedgerEntryRecord {
+  id: string;
+  customerId: string;
+  orderId?: string | null;
+  transactionType: "DEBIT" | "CREDIT" | string;
+  amount: string;
+  runningBalance: string;
+  paymentMethod?: string | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface PendingBillFormValues {
+  amount: string;
+  referenceNumber: string;
+  notes: string;
+}
+
+export interface CustomerPaymentFormValues {
+  amount: string;
+  paymentMethod: string;
+  reference: string;
+  orderId: string;
+  notes: string;
+}
+
 export interface CustomerDetailsPayload {
   customer: CustomerDirectoryItem;
   invoices: PosOrderRecord[];
   activities?: CustomerActivityRecord[];
   messageLogs?: CustomerMessageLogRecord[];
+  ledgerEntries?: CustomerLedgerEntryRecord[];
 }
 
 export interface CustomerFormValues {

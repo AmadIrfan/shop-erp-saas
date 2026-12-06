@@ -16,6 +16,8 @@ import {
   saveCustomerProfile,
   softDeleteCustomer,
   getGlobalActivityFeed,
+  addCustomerPendingBill,
+  recordCustomerPayment,
   type CreatePosOrderInput,
   type UpsertPosCustomerInput,
   type SaveCustomerProfileInput,
@@ -74,6 +76,18 @@ export class PosService {
     performedBy: { id?: string; name: string }
   ) {
     const res = await collectOrderPayment(orderId, payments, performedBy);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
+
+  async addPendingBill(input: Parameters<typeof addCustomerPendingBill>[0]) {
+    const res = await addCustomerPendingBill(input);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
+
+  async recordPayment(input: Parameters<typeof recordCustomerPayment>[0]) {
+    const res = await recordCustomerPayment(input);
     await this.cache.invalidatePrefix("pos:");
     return res;
   }

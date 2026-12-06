@@ -117,6 +117,15 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
       render: (c) => <span className="font-mono font-semibold tabular-nums">{currencySymbol} {Number(c.totalSpent).toFixed(2)}</span>,
     },
     {
+      key: "pending",
+      header: "Pending Bill",
+      align: "right",
+      render: (c) => {
+        const bal = Number(c.currentBalance) || 0;
+        return <span className={`font-mono font-semibold tabular-nums ${bal > 0 ? "text-amber-600" : "text-muted-foreground"}`}>{currencySymbol} {bal.toFixed(2)}</span>;
+      },
+    },
+    {
       key: "actions",
       header: "Actions",
       align: "right",

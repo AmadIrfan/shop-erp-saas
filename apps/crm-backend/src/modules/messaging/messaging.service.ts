@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import * as nodemailer from "nodemailer";
 import { and, desc, eq } from "drizzle-orm";
-import { db, env, emailAccounts, logMessageDispatch, storeSettings, ensureDatabaseAndTablesExist } from "@/database";
+import { db, env, emailAccounts, logMessageDispatch, storeSettings, ensureDatabaseAndTablesExist, getMessageTemplates, saveMessageTemplate, deleteMessageTemplate } from "@/database";
 import { RedisCacheService } from "@/common/redis-cache.service";
 
 export interface UpdateMessagingSettingsInput {
@@ -121,7 +121,13 @@ export class MessagingService {
     return deleted || null;
   }
 
-  async sendEmail(to: string, subject: string, text: string, accountId?: string, meta?: { customerId?: string; orderId?: string }) {
+  async sendEmail(
+    to: string,
+    subject: string,
+    text: string,
+    accountId?: string,
+    meta?: { customerId?: string; orderId?: string; attachment?: { buffer: Buffer; fileName: string } }
+  ) {
     await ensureDatabaseAndTablesExist();
     const accounts = await db.select().from(emailAccounts).where(and(eq(emailAccounts.isActive, true), eq(emailAccounts.isEnabled, true)));
     const account = (accountId ? accounts.find((a) => a.id === accountId) : accounts.find((a) => a.isDefault)) || accounts[0];
@@ -139,8 +145,11 @@ export class MessagingService {
       throw new Error(`SMTP config missing: set ${envKey} in apps/crm-backend/.env and configure an email account.`);
     }
     const transporter = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
-    const info = await transporter.sendMail({ from, to, subject, text });
-    await logMessageDispatch({ customerId: meta?.customerId, orderId: meta?.orderId, channel: "EMAIL", recipient: to, subject, messageBody: text, status: "SENT", externalId: info.messageId });
+    const attachments = meta?.attachment
+      ? [{ filename: meta.attachment.fileName, content: meta.attachment.buffer, contentType: "application/pdf" }]
+      : undefined;
+    const info = await transporter.sendMail({ from, to, subject, text, attachments });
+    await logMessageDispatch({ customerId: meta?.customerId, orderId: meta?.orderId, channel: "EMAIL", recipient: to, subject, messageBody: meta?.attachment ? `${text} [PDF: ${meta.attachment.fileName}]` : text, status: "SENT", externalId: info.messageId });
     return { success: true, messageId: info.messageId };
   }
 
@@ -161,5 +170,17 @@ export class MessagingService {
     }
     await logMessageDispatch({ customerId: meta?.customerId, orderId: meta?.orderId, channel: "SMS", recipient: phone, messageBody: message, status: "SENT" });
     return { sentViaGateway: true };
+  }
+
+  async getTemplates(channel?: string) {
+    return await getMessageTemplates(channel);
+  }
+
+  async saveTemplate(input: Parameters<typeof saveMessageTemplate>[0]) {
+    return await saveMessageTemplate(input);
+  }
+
+  async removeTemplate(id: string, performedBy?: { id?: string; name?: string; role?: string }) {
+    return await deleteMessageTemplate(id, performedBy);
   }
 }

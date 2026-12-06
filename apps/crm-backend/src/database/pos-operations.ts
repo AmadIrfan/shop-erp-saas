@@ -2,6 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
 import {
+  customerLedger,
+  customers,
   orderItems,
   orderPayments,
   orders,
@@ -120,12 +122,14 @@ export async function createPosOrder(input: CreatePosOrderInput) {
 
     if (!isHold) {
       if (isPaid && input.payments.length > 0) {
-        await tx.insert(orderPayments).values(
-          input.payments.map((p) => ({
-            orderId: savedOrder.id, paymentMethodCode: p.paymentMethodCode,
-            amount: Number(p.amount).toFixed(2), reference: p.reference || null,
-          }))
-        );
+        await tx.insert(orderPayments).values(input.payments.map((p) => ({ orderId: savedOrder.id, paymentMethodCode: p.paymentMethodCode, amount: Number(p.amount).toFixed(2), reference: p.reference || null })));
+      } else if (!isPaid && input.customerId) {
+        const [cust] = await tx.select().from(customers).where(eq(customers.id, input.customerId)).limit(1);
+        if (cust) {
+          const nextBal = (Number(cust.currentBalance) || 0) + total;
+          await tx.update(customers).set({ currentBalance: nextBal.toFixed(2), allowCredit: true, updatedAt: new Date() }).where(eq(customers.id, cust.id));
+          await tx.insert(customerLedger).values({ customerId: cust.id, orderId: savedOrder.id, transactionType: "DEBIT", amount: total.toFixed(2), runningBalance: nextBal.toFixed(2), paymentMethod: primaryMethod, notes: `Invoice ${savedOrder.orderNumber}` });
+        }
       }
 
       for (const ci of computedItems) {

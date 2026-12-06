@@ -1,6 +1,7 @@
 import { Resolver, Query, Mutation, Args } from "@nestjs/graphql";
 import GraphQLJSON from "graphql-type-json";
 import { WhatsAppService } from "./whatsapp.service";
+import { InvoicePdfService } from "./invoice-pdf.service";
 import {
   MessagingService,
   type SaveEmailAccountInput,
@@ -12,7 +13,8 @@ import {
 export class MessagingResolver {
   constructor(
     private readonly whatsapp: WhatsAppService,
-    private readonly messaging: MessagingService
+    private readonly messaging: MessagingService,
+    private readonly invoicePdf: InvoicePdfService
   ) {}
 
   @Query(() => GraphQLJSON)
@@ -35,9 +37,13 @@ export class MessagingResolver {
     @Args("phone") phone: string,
     @Args("message") message: string,
     @Args("customerId", { nullable: true }) customerId?: string,
-    @Args("orderId", { nullable: true }) orderId?: string
+    @Args("orderId", { nullable: true }) orderId?: string,
+    @Args("attachInvoicePdf", { nullable: true }) attachInvoicePdf?: boolean
   ) {
-    return await this.whatsapp.sendMessage(phone, message, { customerId, orderId });
+    const attachment = attachInvoicePdf && orderId
+      ? { ...(await this.invoicePdf.generateInvoicePdf(orderId)), mimetype: "application/pdf" }
+      : undefined;
+    return await this.whatsapp.sendMessage(phone, message, { customerId, orderId, attachment });
   }
 
   @Mutation(() => GraphQLJSON)
@@ -46,9 +52,11 @@ export class MessagingResolver {
     @Args("subject") subject: string,
     @Args("message") message: string,
     @Args("customerId", { nullable: true }) customerId?: string,
-    @Args("orderId", { nullable: true }) orderId?: string
+    @Args("orderId", { nullable: true }) orderId?: string,
+    @Args("attachInvoicePdf", { nullable: true }) attachInvoicePdf?: boolean
   ) {
-    return await this.messaging.sendEmail(to, subject, message, undefined, { customerId, orderId });
+    const attachment = attachInvoicePdf && orderId ? await this.invoicePdf.generateInvoicePdf(orderId) : undefined;
+    return await this.messaging.sendEmail(to, subject, message, undefined, { customerId, orderId, attachment });
   }
 
   @Mutation(() => GraphQLJSON)
@@ -88,5 +96,23 @@ export class MessagingResolver {
   @Mutation(() => GraphQLJSON)
   async deleteEmailAccount(@Args("id") id: string) {
     return await this.messaging.deleteEmailAccount(id);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async messageTemplates(@Args("channel", { nullable: true }) channel?: string) {
+    return await this.messaging.getTemplates(channel);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async saveMessageTemplate(@Args("input", { type: () => GraphQLJSON }) input: Parameters<MessagingService["saveTemplate"]>[0]) {
+    return await this.messaging.saveTemplate(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async deleteMessageTemplate(
+    @Args("id") id: string,
+    @Args("performedBy", { type: () => GraphQLJSON, nullable: true }) performedBy?: { id?: string; name?: string; role?: string }
+  ) {
+    return await this.messaging.removeTemplate(id, performedBy);
   }
 }

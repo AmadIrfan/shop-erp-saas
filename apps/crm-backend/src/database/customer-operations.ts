@@ -3,6 +3,7 @@ import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
 import { customers, orderItems, orderPayments, orders, stockLocations, storeSettings } from "./schema";
 import { getCustomerActivitiesList, getCustomerMessageLogs, logCustomerActivity } from "./activity-queries";
+import { getCustomerLedgerEntries } from "./customer-ledger-operations";
 
 export interface SaveCustomerProfileInput {
   id?: string;
@@ -76,12 +77,13 @@ export async function getCustomerDetails(id: string) {
     .orderBy(desc(orders.createdAt));
 
   const orderIds = customerOrders.map((o) => o.id);
-  const [items, payments, stores, activities, msgLogs] = await Promise.all([
+  const [items, payments, stores, activities, msgLogs, ledgerEntries] = await Promise.all([
     orderIds.length ? db.select().from(orderItems).where(inArray(orderItems.orderId, orderIds)) : Promise.resolve([]),
     orderIds.length ? db.select().from(orderPayments).where(inArray(orderPayments.orderId, orderIds)) : Promise.resolve([]),
     orderIds.length ? db.select().from(stockLocations) : Promise.resolve([]),
     getCustomerActivitiesList(id),
     getCustomerMessageLogs(id),
+    getCustomerLedgerEntries(id),
   ]);
 
   const storeMap = new Map(stores.map((s) => [s.id, s.name]));
@@ -93,7 +95,7 @@ export async function getCustomerDetails(id: string) {
     payments: payments.filter((p) => p.orderId === o.id),
   }));
 
-  return { customer, invoices, activities, messageLogs: msgLogs };
+  return { customer, invoices, activities, messageLogs: msgLogs, ledgerEntries };
 }
 
 export async function saveCustomerProfile(input: SaveCustomerProfileInput) {

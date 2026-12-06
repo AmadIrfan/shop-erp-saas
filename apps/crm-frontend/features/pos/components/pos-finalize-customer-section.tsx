@@ -73,7 +73,10 @@ export function PosFinalizeCustomerSection({
           {searchResults.map((c) => (
             <Button key={c.id} type="button" variant="ghost" size="sm" onClick={() => onSelectCustomer(c)} className="w-full justify-between h-8 text-xs">
               <span className="truncate font-medium">{c.name}</span>
-              <span className="font-mono text-[11px] text-muted-foreground">{c.phone || c.cnic || c.email || ""}</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {Number(c.currentBalance) > 0 ? `Due: ${Number(c.currentBalance).toFixed(2)} • ` : ""}
+                {c.phone || c.cnic || c.email || ""}
+              </span>
             </Button>
           ))}
         </div>

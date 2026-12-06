@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
-import { orderItems, orderPayments, orders } from "./schema";
+import { customerLedger, customers, orderItems, orderPayments, orders } from "./schema";
 
 export async function toggleOrderItemCollected(
   itemId: string,
@@ -84,6 +84,14 @@ export async function collectOrderPayment(
       })
       .where(eq(orders.id, orderId))
       .returning();
+    if (order.customerId && order.paymentStatus !== "PAID") {
+      const [cust] = await tx.select().from(customers).where(eq(customers.id, order.customerId)).limit(1);
+      if (cust) {
+        const nextBal = Math.max(0, (Number(cust.currentBalance) || 0) - total);
+        await tx.update(customers).set({ currentBalance: nextBal.toFixed(2), updatedAt: new Date() }).where(eq(customers.id, cust.id));
+        await tx.insert(customerLedger).values({ customerId: cust.id, orderId, transactionType: "CREDIT", amount: total.toFixed(2), runningBalance: nextBal.toFixed(2), paymentMethod: primaryMethod, notes: `Collected Invoice ${order.orderNumber}` });
+      }
+    }
     return updated;
   });
 }

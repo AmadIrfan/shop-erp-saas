@@ -107,7 +107,10 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
         whatsappNumber={order.customer?.whatsappNumber}
         email={order.customer?.email}
         storeName={store?.storeName}
+        storePhone={store?.phone}
         invoiceNumber={order.orderNumber}
+        totalAmount={`${sym} ${Number(order.total).toFixed(2)}`}
+        paymentStatus={order.paymentStatus}
         invoiceSummary={summaryText}
         onClose={() => setState((p) => ({ ...p, composerChannel: null }))}
       />

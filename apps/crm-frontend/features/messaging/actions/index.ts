@@ -65,12 +65,14 @@ export async function disconnectWhatsappAction(): Promise<ServerActionResult<Wha
 export async function sendWhatsappMessageAction(
   phone: string,
   message: string,
-  meta?: { customerId?: string; orderId?: string }
+  meta?: { customerId?: string; orderId?: string; attachInvoicePdf?: boolean }
 ): Promise<ServerActionResult<{ success: boolean }>> {
   try {
     const res = await apiClient.graphql<{ sendWhatsappMessage: { success: boolean } }>(
-      `mutation SendWhatsappMessage($phone: String!, $message: String!, $customerId: String, $orderId: String) { sendWhatsappMessage(phone: $phone, message: $message, customerId: $customerId, orderId: $orderId) }`,
-      { phone, message, customerId: meta?.customerId, orderId: meta?.orderId },
+      `mutation SendWhatsappMessage($phone: String!, $message: String!, $customerId: String, $orderId: String, $attachInvoicePdf: Boolean) {
+        sendWhatsappMessage(phone: $phone, message: $message, customerId: $customerId, orderId: $orderId, attachInvoicePdf: $attachInvoicePdf)
+      }`,
+      { phone, message, customerId: meta?.customerId, orderId: meta?.orderId, attachInvoicePdf: meta?.attachInvoicePdf },
       { silent: true }
     );
     if (!res.success) return { success: false, error: res.error };
@@ -84,12 +86,14 @@ export async function sendEmailMessageAction(
   to: string,
   subject: string,
   message: string,
-  meta?: { customerId?: string; orderId?: string }
+  meta?: { customerId?: string; orderId?: string; attachInvoicePdf?: boolean }
 ): Promise<ServerActionResult<{ success: boolean }>> {
   try {
     const res = await apiClient.graphql<{ sendEmailMessage: { success: boolean } }>(
-      `mutation SendEmailMessage($to: String!, $subject: String!, $message: String!, $customerId: String, $orderId: String) { sendEmailMessage(to: $to, subject: $subject, message: $message, customerId: $customerId, orderId: $orderId) }`,
-      { to, subject, message, customerId: meta?.customerId, orderId: meta?.orderId },
+      `mutation SendEmailMessage($to: String!, $subject: String!, $message: String!, $customerId: String, $orderId: String, $attachInvoicePdf: Boolean) {
+        sendEmailMessage(to: $to, subject: $subject, message: $message, customerId: $customerId, orderId: $orderId, attachInvoicePdf: $attachInvoicePdf)
+      }`,
+      { to, subject, message, customerId: meta?.customerId, orderId: meta?.orderId, attachInvoicePdf: meta?.attachInvoicePdf },
       { silent: true }
     );
     if (!res.success) return { success: false, error: res.error };

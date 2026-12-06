@@ -1,7 +1,8 @@
-import { pgTable, uuid, text, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
 import { categories, products } from "./catalog";
 import { customers, orders } from "./sales";
 import { users } from "./users";
+import { provenanceColumns } from "./provenance";
 
 export const productActivities = pgTable(
   "product_activities",
@@ -113,3 +114,25 @@ export const messageLogs = pgTable(
 
 export type MessageLog = typeof messageLogs.$inferSelect;
 export type NewMessageLog = typeof messageLogs.$inferInsert;
+
+export const messageTemplates = pgTable(
+  "message_templates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull().unique(),
+    name: text("name").notNull(),
+    category: text("category").notNull().default("CUSTOM"),
+    channel: text("channel").notNull().default("ALL"),
+    subject: text("subject"),
+    body: text("body").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    isActive: boolean("is_active").notNull().default(true),
+    ...provenanceColumns,
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [index("idx_message_templates_cat_chan").on(table.category, table.channel)]
+);
+
+export type MessageTemplate = typeof messageTemplates.$inferSelect;
+export type NewMessageTemplate = typeof messageTemplates.$inferInsert;

@@ -93,3 +93,56 @@ export async function softDeleteCustomerAction(id: string): Promise<ServerAction
     return handleServerError(error, "Failed to disable customer");
   }
 }
+
+export async function addCustomerPendingBillAction(input: {
+  customerId: string;
+  amount: number;
+  referenceNumber?: string;
+  notes?: string;
+}): Promise<ServerActionResult<{ currentBalance: string }>> {
+  try {
+    const performedBy = await resolveAuditActor();
+    const res = await apiClient.graphql<{ addCustomerPendingBill: { currentBalance: string } }>(
+      `mutation AddCustomerPendingBill($input: JSON!) { addCustomerPendingBill(input: $input) }`,
+      { input: { ...input, performedBy } },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.addCustomerPendingBill) {
+      return { success: false, error: !res.success ? res.error : "Failed to add pending bill" };
+    }
+    revalidatePath("/customers");
+    revalidatePath(`/customers/${input.customerId}`);
+    revalidatePath("/pos");
+    return { success: true, data: res.data.addCustomerPendingBill };
+  } catch (error) {
+    return handleServerError(error, "Failed to add pending bill");
+  }
+}
+
+export async function recordCustomerPaymentAction(input: {
+  customerId: string;
+  amount: number;
+  paymentMethod: string;
+  reference?: string;
+  orderId?: string;
+  notes?: string;
+}): Promise<ServerActionResult<{ currentBalance: string }>> {
+  try {
+    const performedBy = await resolveAuditActor();
+    const res = await apiClient.graphql<{ recordCustomerPayment: { currentBalance: string } }>(
+      `mutation RecordCustomerPayment($input: JSON!) { recordCustomerPayment(input: $input) }`,
+      { input: { ...input, performedBy } },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.recordCustomerPayment) {
+      return { success: false, error: !res.success ? res.error : "Failed to record payment" };
+    }
+    revalidatePath("/customers");
+    revalidatePath(`/customers/${input.customerId}`);
+    revalidatePath("/orders");
+    revalidatePath("/pos");
+    return { success: true, data: res.data.recordCustomerPayment };
+  } catch (error) {
+    return handleServerError(error, "Failed to record payment");
+  }
+}

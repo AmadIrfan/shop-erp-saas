@@ -9,7 +9,7 @@ export type WhatsAppConnectionState = "DISCONNECTED" | "CONNECTING" | "QR_READY"
 
 interface BaileysSocketLike {
   ev: { on: (event: string, cb: (arg: Record<string, unknown>) => void) => void };
-  sendMessage: (jid: string, content: { text: string }) => Promise<unknown>;
+  sendMessage: (jid: string, content: { text: string } | { document: Buffer; mimetype: string; fileName: string; caption: string }) => Promise<unknown>;
   onWhatsApp?: (jid: string) => Promise<Array<{ exists?: boolean; jid?: string }>>;
   logout: () => Promise<void>;
   end: (err?: Error) => void;
@@ -154,7 +154,11 @@ export class WhatsAppService implements OnModuleInit {
     return this.getStatus();
   }
 
-  async sendMessage(phone: string, text: string, meta?: { customerId?: string; orderId?: string }) {
+  async sendMessage(
+    phone: string,
+    text: string,
+    meta?: { customerId?: string; orderId?: string; attachment?: { buffer: Buffer; fileName: string; mimetype: string } }
+  ) {
     if (this.status !== "CONNECTED" || !this.socket) {
       await logMessageDispatch({ customerId: meta?.customerId, orderId: meta?.orderId, channel: "WHATSAPP", recipient: phone, messageBody: text, status: "FAILED", errorMessage: "WhatsApp not connected" });
       throw new Error("WhatsApp is not connected. Pair your WhatsApp account in Settings > WhatsApp first.");
@@ -183,8 +187,11 @@ export class WhatsAppService implements OnModuleInit {
       }
     }
 
-    await withTimeout(this.socket.sendMessage(targetJid, { text }), 15000, "WhatsApp sendMessage");
-    await logMessageDispatch({ customerId: meta?.customerId, orderId: meta?.orderId, channel: "WHATSAPP", recipient: `+${digits}`, messageBody: text, status: "SENT", externalId: targetJid });
+    const payload = meta?.attachment
+      ? { document: meta.attachment.buffer, mimetype: meta.attachment.mimetype, fileName: meta.attachment.fileName, caption: text }
+      : { text };
+    await withTimeout(this.socket.sendMessage(targetJid, payload), 20000, "WhatsApp sendMessage");
+    await logMessageDispatch({ customerId: meta?.customerId, orderId: meta?.orderId, channel: "WHATSAPP", recipient: `+${digits}`, messageBody: meta?.attachment ? `${text} [PDF: ${meta.attachment.fileName}]` : text, status: "SENT", externalId: targetJid });
     return { success: true, jid: targetJid };
   }
 }
