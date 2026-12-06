@@ -11,8 +11,10 @@ import { DashboardModule } from "./modules/dashboard/dashboard.module";
 import { PosModule } from "./modules/pos/pos.module";
 import { MessagingModule } from "./modules/messaging/messaging.module";
 import { ReportsModule } from "./modules/reports/reports.module";
+import { HealthController } from "./common/health.controller";
 
 @Module({
+  controllers: [HealthController],
   imports: [
     GraphQLModule.forRoot<MercuriusDriverConfig>({
       driver: MercuriusDriver,

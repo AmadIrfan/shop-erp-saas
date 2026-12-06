@@ -10,7 +10,10 @@
     "dev": "npm run api:build && npm run electron:start --workspace=crm-frontend",
     "build": "turbo build",
     "lint": "turbo lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "verify:rules": "node scripts/verify-rules.mjs",
+    "check:all": "npm run verify:rules && npm run typecheck --workspace=crm-backend && npm test && npm run api:build",
     "db:generate": "npm run db:generate --workspace=crm-backend",
     "db:push": "npm run db:push --workspace=crm-backend",
     "db:studio": "npm run db:studio --workspace=crm-backend",
@@ -24,6 +27,8 @@
   },
   "devDependencies": {
     "turbo": "^2.4.4",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2"
   }
 }
