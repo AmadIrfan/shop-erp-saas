@@ -97,6 +97,8 @@ export interface PosOrderRecord {
   tax: string;
   discount: string;
   total: string;
+  paidAmount?: string | null;
+  balanceDue?: string | null;
   amountTendered: string;
   changeGiven: string;
   status: string;
@@ -125,5 +127,8 @@ export interface PosOrderRecord {
     paymentMethodCode: string;
     amount: string | number;
     reference?: string | null;
+    collectedByName?: string | null;
+    notes?: string | null;
+    createdAt?: string;
   }>;
 }

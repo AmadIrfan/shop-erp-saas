@@ -93,8 +93,14 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
               </div>
             ))}
             <div className="flex justify-between font-bold"><span>Change</span><span>{sym} {Number(order.changeGiven).toFixed(2)}</span></div>
+            {Number(order.balanceDue) > 0.01 && (
+              <div className="flex justify-between font-bold border-t border-dashed border-zinc-400 pt-1">
+                <span>REMAINING BALANCE DUE</span>
+                <span>{sym} {Number(order.balanceDue).toFixed(2)}</span>
+              </div>
+            )}
             {showNotes && order.notes && <p className="pt-1 text-[10px] italic">Note: {order.notes}</p>}
-            <p className="text-center pt-2 text-[10px]">{showCashier ? `Cashier: ${order.cashierName || "Staff"} • ` : ""}Thank you!</p>
+            <p className="text-center pt-2 text-[10px]">{showCashier ? `Cashier: ${order.cashierName || "Admin"} • ` : ""}Thank you!</p>
           </div>
         </div>
 

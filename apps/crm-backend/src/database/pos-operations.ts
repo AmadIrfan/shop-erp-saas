@@ -2,17 +2,11 @@ import { and, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
 import {
-  customerLedger,
-  customers,
-  orderItems,
-  orderPayments,
-  orders,
-  productActivities,
-  productLocationStock,
-  products,
-  storeSettings,
+  orderItems, orderPayments, orders, productActivities,
+  productLocationStock, products, storeSettings,
 } from "./schema";
 import { generate10DigitInvoiceNumber } from "./pos-customer-operations";
+import { syncInvoiceBalanceAndActivityTx } from "./pos-partial-ledger";
 
 export interface PosOrderItemInput {
   productId: string;
@@ -40,7 +34,7 @@ export interface CreatePosOrderInput {
   notes?: string;
   items: PosOrderItemInput[];
   payments: PosOrderPaymentInput[];
-  performedBy: { id?: string; name: string; email?: string };
+  performedBy: { id?: string; name: string; email?: string; role?: string };
 }
 
 export async function createPosOrder(input: CreatePosOrderInput) {
@@ -63,10 +57,16 @@ export async function createPosOrder(input: CreatePosOrderInput) {
   const total = Math.max(0, subtotal + taxTotal - discount);
   const tendered = input.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const isPaid = input.status === "COMPLETED";
+  const isPartial = !isHold && !isPaid && tendered > 0;
+  const paidAmount = isHold ? 0 : isPaid ? total : Math.min(total, tendered);
+  const balanceDue = isHold ? 0 : Math.max(0, total - paidAmount);
   const changeGiven = isPaid ? Math.max(0, tendered - total) : 0;
 
   if (isPaid && tendered + 0.01 < total) {
     throw new Error(`Insufficient payment: total is ${total.toFixed(2)}, tendered ${tendered.toFixed(2)}`);
+  }
+  if (isPartial && !input.customerId) {
+    throw new Error("A customer profile is required when leaving a remaining balance on an invoice.");
   }
 
   const [storeRow] = await db.select().from(storeSettings).where(eq(storeSettings.isActive, true)).limit(1);
@@ -75,8 +75,8 @@ export async function createPosOrder(input: CreatePosOrderInput) {
   const resolvedDraftTitle = input.draftTitle?.trim() || (isHold ? `Untitled No. ${existingHoldsCount + 1}` : null);
 
   return await db.transaction(async (tx) => {
-    const primaryMethod = !isPaid ? (isHold ? "HOLD" : "PAY_ON_DELIVERY") : input.payments.length > 1 ? "SPLIT" : input.payments[0]?.paymentMethodCode || "CASH";
-    const paymentStatus = isPaid ? "PAID" : "UNPAID";
+    const primaryMethod = isHold ? "HOLD" : input.payments.length > 1 ? "SPLIT" : input.payments[0]?.paymentMethodCode || "PAY_ON_DELIVERY";
+    const paymentStatus = isPaid ? "PAID" : isPartial ? "PARTIALLY_PAID" : "UNPAID";
     const fulfillmentStatus = isHold ? "HOLD" : "TO_COLLECT";
 
     let savedOrder;
@@ -88,7 +88,8 @@ export async function createPosOrder(input: CreatePosOrderInput) {
         .set({
           storeLocationId: input.storeLocationId, customerId: input.customerId || null,
           draftTitle: resolvedDraftTitle, subtotal: subtotal.toFixed(2), tax: taxTotal.toFixed(2),
-          discount: discount.toFixed(2), total: total.toFixed(2), amountTendered: tendered.toFixed(2),
+          discount: discount.toFixed(2), total: total.toFixed(2), paidAmount: paidAmount.toFixed(2),
+          balanceDue: balanceDue.toFixed(2), amountTendered: tendered.toFixed(2),
           changeGiven: changeGiven.toFixed(2), status: input.status, paymentStatus, fulfillmentStatus,
           paymentMethod: primaryMethod, notes: input.notes || null, cashierName: input.performedBy.name, updatedAt: new Date(),
         })
@@ -102,7 +103,8 @@ export async function createPosOrder(input: CreatePosOrderInput) {
           orderNumber: generatedNumber!, storeLocationId: input.storeLocationId, customerId: input.customerId || null,
           cashierId: input.performedBy.id || null, draftTitle: resolvedDraftTitle,
           cashierName: input.performedBy.name, subtotal: subtotal.toFixed(2), tax: taxTotal.toFixed(2),
-          discount: discount.toFixed(2), total: total.toFixed(2), amountTendered: tendered.toFixed(2),
+          discount: discount.toFixed(2), total: total.toFixed(2), paidAmount: paidAmount.toFixed(2),
+          balanceDue: balanceDue.toFixed(2), amountTendered: tendered.toFixed(2),
           changeGiven: changeGiven.toFixed(2), status: input.status, paymentStatus, fulfillmentStatus,
           paymentMethod: primaryMethod, notes: input.notes || null,
         })
@@ -121,15 +123,20 @@ export async function createPosOrder(input: CreatePosOrderInput) {
     }
 
     if (!isHold) {
-      if (isPaid && input.payments.length > 0) {
-        await tx.insert(orderPayments).values(input.payments.map((p) => ({ orderId: savedOrder.id, paymentMethodCode: p.paymentMethodCode, amount: Number(p.amount).toFixed(2), reference: p.reference || null })));
-      } else if (!isPaid && input.customerId) {
-        const [cust] = await tx.select().from(customers).where(eq(customers.id, input.customerId)).limit(1);
-        if (cust) {
-          const nextBal = (Number(cust.currentBalance) || 0) + total;
-          await tx.update(customers).set({ currentBalance: nextBal.toFixed(2), allowCredit: true, updatedAt: new Date() }).where(eq(customers.id, cust.id));
-          await tx.insert(customerLedger).values({ customerId: cust.id, orderId: savedOrder.id, transactionType: "DEBIT", amount: total.toFixed(2), runningBalance: nextBal.toFixed(2), paymentMethod: primaryMethod, notes: `Invoice ${savedOrder.orderNumber}` });
-        }
+      if ((isPaid || isPartial) && input.payments.length > 0) {
+        await tx.insert(orderPayments).values(input.payments.map((p) => ({
+          orderId: savedOrder.id, paymentMethodCode: p.paymentMethodCode, amount: Number(p.amount).toFixed(2),
+          reference: p.reference || null, collectedByName: input.performedBy.name, notes: isPartial ? "Upfront partial payment" : "Checkout payment",
+        })));
+      }
+      if (!isPaid && input.customerId && balanceDue > 0) {
+        await syncInvoiceBalanceAndActivityTx(tx, {
+          customerId: input.customerId, orderId: savedOrder.id, orderNumber: savedOrder.orderNumber,
+          transactionType: "DEBIT", amount: balanceDue, paymentMethod: primaryMethod,
+          actionType: isPartial ? "PARTIAL_SALE" : "CREDIT_SALE",
+          notes: isPartial ? `Invoice #${savedOrder.orderNumber} (Total ${total.toFixed(2)} • Paid ${paidAmount.toFixed(2)} • Due ${balanceDue.toFixed(2)})` : `Invoice #${savedOrder.orderNumber} (${total.toFixed(2)} due)`,
+          source: "POS", performedBy: input.performedBy,
+        });
       }
 
       for (const ci of computedItems) {
@@ -137,26 +144,15 @@ export async function createPosOrder(input: CreatePosOrderInput) {
         if (!prod) continue;
         const factor = ci.unitType === "LOOSE" && Number(prod.packConversionFactor) > 0 ? Number(prod.packConversionFactor) : 1;
         const deductUnits = Math.ceil(ci.qty / factor);
-
-        const [locStock] = await tx
-          .select()
-          .from(productLocationStock)
-          .where(and(eq(productLocationStock.productId, ci.productId), eq(productLocationStock.locationId, input.storeLocationId)));
-
+        const [locStock] = await tx.select().from(productLocationStock).where(and(eq(productLocationStock.productId, ci.productId), eq(productLocationStock.locationId, input.storeLocationId)));
         const available = locStock?.quantity ?? 0;
-        if (available < deductUnits) {
-          throw new Error(`Insufficient stock for "${prod.name}": available ${available}, requested ${deductUnits}`);
-        }
-
+        if (available < deductUnits) throw new Error(`Insufficient stock for "${prod.name}": available ${available}, requested ${deductUnits}`);
         await tx.update(productLocationStock).set({ quantity: available - deductUnits, updatedAt: new Date() }).where(eq(productLocationStock.id, locStock.id));
         await tx.update(products).set({ stockQuantity: Math.max(0, prod.stockQuantity - deductUnits), updatedAt: new Date() }).where(eq(products.id, prod.id));
-
         await tx.insert(productActivities).values({
-          productId: prod.id, actionType: "SALE", fieldName: "stockQuantity",
-          oldValue: String(available), newValue: String(available - deductUnits),
-          reason: `POS Sale ${savedOrder.orderNumber}`,
-          notes: `Sold ${ci.qty} ${ci.unitSymbol} (${ci.unitType})`,
-          performedById: input.performedBy.id, performedByName: input.performedBy.name, performedByEmail: input.performedBy.email,
+          productId: prod.id, actionType: "SALE", fieldName: "stockQuantity", oldValue: String(available), newValue: String(available - deductUnits),
+          reason: `POS Sale ${savedOrder.orderNumber}`, notes: `Sold ${ci.qty} ${ci.unitSymbol} (${ci.unitType})`,
+          performedById: input.performedBy.id, performedByName: input.performedBy.name, performedByRole: input.performedBy.role || "ADMIN", performedByEmail: input.performedBy.email, source: "POS",
         });
       }
     }

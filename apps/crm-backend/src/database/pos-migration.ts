@@ -89,6 +89,8 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
     ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "collected_by_name" text;
     ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "collected_at" timestamp;
     ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "delivered_at" timestamp;
+    ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "paid_amount" numeric(10, 2) NOT NULL DEFAULT '0.00';
+    ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "balance_due" numeric(10, 2) NOT NULL DEFAULT '0.00';
 
     ALTER TABLE "order_items" ALTER COLUMN "quantity" TYPE numeric(10, 3) USING "quantity"::numeric;
     ALTER TABLE "order_items" ADD COLUMN IF NOT EXISTS "unit_type" text NOT NULL DEFAULT 'PRIMARY';
@@ -102,9 +104,16 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
       "payment_method_code" text NOT NULL,
       "amount" numeric(10, 2) NOT NULL,
       "reference" text,
+      "collected_by_name" text,
+      "notes" text,
       "created_at" timestamp NOT NULL DEFAULT now()
     );
+    ALTER TABLE "order_payments" ADD COLUMN IF NOT EXISTS "collected_by_name" text;
+    ALTER TABLE "order_payments" ADD COLUMN IF NOT EXISTS "notes" text;
     CREATE INDEX IF NOT EXISTS "idx_order_payments_order" ON "order_payments"("order_id");
+
+    UPDATE "orders" SET "paid_amount" = "total", "balance_due" = '0.00' WHERE "payment_status" = 'PAID' AND "paid_amount" = '0.00' AND "total" <> '0.00';
+    UPDATE "orders" SET "balance_due" = "total" WHERE "payment_status" = 'UNPAID' AND "balance_due" = '0.00' AND "total" <> '0.00' AND "status" <> 'HOLD' AND "status" <> 'VOID';
 
     CREATE UNIQUE INDEX IF NOT EXISTS "idx_customers_phone_unique" ON "customers"("phone") WHERE "phone" IS NOT NULL AND "phone" <> '' AND "is_active" = true;
     CREATE UNIQUE INDEX IF NOT EXISTS "idx_customers_cnic_unique" ON "customers"("cnic") WHERE "cnic" IS NOT NULL AND "cnic" <> '' AND "is_active" = true;

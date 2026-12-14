@@ -80,6 +80,8 @@ export const orders = pgTable("orders", {
   tax: numeric("tax", { precision: 10, scale: 2 }).notNull().default("0.00"),
   discount: numeric("discount", { precision: 10, scale: 2 }).notNull().default("0.00"),
   total: numeric("total", { precision: 10, scale: 2 }).notNull(),
+  paidAmount: numeric("paid_amount", { precision: 10, scale: 2 }).notNull().default("0.00"),
+  balanceDue: numeric("balance_due", { precision: 10, scale: 2 }).notNull().default("0.00"),
   amountTendered: numeric("amount_tendered", { precision: 10, scale: 2 }).notNull().default("0.00"),
   changeGiven: numeric("change_given", { precision: 10, scale: 2 }).notNull().default("0.00"),
   status: text("status").notNull().default("COMPLETED"),
@@ -130,6 +132,8 @@ export const orderPayments = pgTable("order_payments", {
   paymentMethodCode: text("payment_method_code").notNull(),
   amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
   reference: text("reference"),
+  collectedByName: text("collected_by_name"),
+  notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

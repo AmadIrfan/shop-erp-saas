@@ -79,9 +79,12 @@ export function PosFinalizeDialog({
         return;
       }
       const totalCheck = state.payments.length > 0 ? paidTotal : Number(state.amountInput) || 0;
-      if (totalCheck + 0.01 < grandTotal) {
-        showToast.error("Payment amount cannot be less than Grand Total.");
+      if (totalCheck <= 0) {
+        showToast.error("Enter a payment amount or switch to Pay on Delivery.");
         return;
+      }
+      if (totalCheck + 0.01 < grandTotal) {
+        showToast.info(`Partial payment: ${currencySymbol} ${totalCheck.toFixed(2)} upfront, ${currencySymbol} ${(grandTotal - totalCheck).toFixed(2)} remaining on customer account.`);
       }
     }
     setState((p) => ({ ...p, step: 2 }));
@@ -92,19 +95,21 @@ export function PosFinalizeDialog({
     const finalPayments = isPayLater ? [] : state.payments.length > 0 ? state.payments : selectedMethod
       ? [{ id: `${selectedMethod.code}-${Date.now()}`, paymentMethodCode: selectedMethod.code, displayName: selectedMethod.displayName, amount: Number(state.amountInput) || grandTotal, reference: selectedMethod.requiresReference ? state.referenceInput.trim() : undefined }]
       : [];
+    const totalTendered = finalPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const isPartial = !isPayLater && totalTendered > 0 && totalTendered + 0.01 < grandTotal;
     const usesCredit = finalPayments.some((p) => p.paymentMethodCode === "STORE_CREDIT");
     const hasCustomerInput = Boolean(state.customerName.trim() || state.customerPhone.trim() || state.customerCnic.trim() || state.customerEmail.trim());
-    const mustSaveCustomer = usesCredit || hasCustomerInput || customerUniquenessRule === "CNIC_REQUIRED" || customerUniquenessRule === "PHONE_REQUIRED";
+    const mustSaveCustomer = isPartial || usesCredit || hasCustomerInput || customerUniquenessRule === "CNIC_REQUIRED" || customerUniquenessRule === "PHONE_REQUIRED";
     let resolvedCustomer: PosCustomerRecord | null = null;
     if (mustSaveCustomer) {
-      if (!state.customerName.trim()) { showToast.error("Customer Name is required."); return; }
+      if (!state.customerName.trim()) { showToast.error("Customer Name is required when leaving a remaining balance."); return; }
       setState((p) => ({ ...p, isSubmitting: true }));
       const custRes = await upsertPosCustomerAction({ id: state.customerId, name: state.customerName, phone: state.customerPhone || undefined, cnic: state.customerCnic || undefined, email: state.customerEmail || undefined });
       if (!custRes.success || !custRes.data) { showToast.error(!custRes.success ? custRes.error : "Failed to save customer"); setState((p) => ({ ...p, isSubmitting: false })); return; }
       resolvedCustomer = custRes.data;
     }
     setState((p) => ({ ...p, isSubmitting: true }));
-    await onConfirm(isPayLater ? "PENDING_PAYMENT" : "COMPLETED", { payments: finalPayments, customerId: resolvedCustomer?.id || state.customerId, customer: resolvedCustomer, notes: state.notes, autoPrint });
+    await onConfirm(isPayLater || isPartial ? "PENDING_PAYMENT" : "COMPLETED", { payments: finalPayments, customerId: resolvedCustomer?.id || state.customerId, customer: resolvedCustomer, notes: state.notes, autoPrint });
     setState((p) => ({ ...p, isSubmitting: false }));
   };
 
@@ -141,7 +146,13 @@ export function PosFinalizeDialog({
           <PosFinalizeCustomerSection
             customerSearch={state.customerSearch} searchResults={state.searchResults} isSearching={state.isSearching} linkedCustomerId={state.customerId}
             customerName={state.customerName} customerPhone={state.customerPhone} customerCnic={state.customerCnic} customerEmail={state.customerEmail} notes={state.notes}
-            isCustomerRequired={state.payments.some((p) => p.paymentMethodCode === "STORE_CREDIT") || state.selectedCode === "STORE_CREDIT" || customerUniquenessRule === "CNIC_REQUIRED" || customerUniquenessRule === "PHONE_REQUIRED"}
+            isCustomerRequired={
+              (state.billingMode === "PAY_NOW" && (state.payments.length > 0 ? paidTotal : Number(state.amountInput) || 0) + 0.01 < grandTotal) ||
+              state.payments.some((p) => p.paymentMethodCode === "STORE_CREDIT") ||
+              state.selectedCode === "STORE_CREDIT" ||
+              customerUniquenessRule === "CNIC_REQUIRED" ||
+              customerUniquenessRule === "PHONE_REQUIRED"
+            }
             uniquenessRule={customerUniquenessRule} onSearchChange={(q) => setState((p) => ({ ...p, customerSearch: q }))}
             onSelectCustomer={(c) => setState((p) => ({ ...p, customerId: c.id, customerName: c.name, customerPhone: c.phone || "", customerCnic: c.cnic || "", customerEmail: c.email || "", searchResults: [], customerSearch: "" }))}
             onClearLinked={() => setState((p) => ({ ...p, customerId: undefined }))} onFieldChange={(field, val) => setState((p) => ({ ...p, [field]: val }))}

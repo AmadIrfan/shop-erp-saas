@@ -125,6 +125,7 @@ All components strictly comply with:
 | **`CustomerPendingBillDialog`** | `features/customers/components/customer-pending-bill-dialog.tsx` | Formik modal to record previous/opening pending bills (`DEBIT`) into `customer_ledger` and `customers.current_balance`. |
 | **`CustomerPaymentDialog`** | `features/customers/components/customer-payment-dialog.tsx` | Formik modal to collect full/partial account payments (`CREDIT`) and settle `PENDING_PAYMENT` POS invoices. |
 | **`SettingsTemplatesView`** | `features/messaging/components/settings-templates-view.tsx` | `/settings/templates` (`Alt+M`) DB Message Templates manager with variable token picker and live preview. |
+| **`CollectInstallmentDialog`** | `features/orders/components/collect-installment-dialog.tsx` | Formik modal on `/orders/[id]` to collect partial or full remaining installments on `PARTIALLY_PAID` / `UNPAID` invoices. |
 
 ---
 

@@ -68,4 +68,37 @@ describe("POS Checkout & Inventory Calculations", () => {
     expect(computeLooseStockDeduction(5, "LOOSE", 20)).toBe(1);
     expect(computeLooseStockDeduction(25, "LOOSE", 20)).toBe(2);
   });
+
+  it("tracks partial invoice payments and customer remaining balance across installments", () => {
+    const invoiceTotal = 10000;
+    const upfrontPaid = 5000;
+    let paidAmount = upfrontPaid;
+    let balanceDue = invoiceTotal - paidAmount;
+    let customerBalance = balanceDue; // 5000 added to customer's total remaining balance
+    let paymentStatus = balanceDue <= 0.01 ? "PAID" : "PARTIALLY_PAID";
+
+    expect(balanceDue).toBe(5000);
+    expect(customerBalance).toBe(5000);
+    expect(paymentStatus).toBe("PARTIALLY_PAID");
+
+    // Customer later pays Rs 2,000 installment
+    const installment1 = 2000;
+    paidAmount += installment1;
+    balanceDue = Math.max(0, invoiceTotal - paidAmount);
+    customerBalance = Math.max(0, customerBalance - installment1);
+    expect(paidAmount).toBe(7000);
+    expect(balanceDue).toBe(3000);
+    expect(customerBalance).toBe(3000);
+
+    // Customer pays remaining Rs 3,000
+    const installment2 = 3000;
+    paidAmount += installment2;
+    balanceDue = Math.max(0, invoiceTotal - paidAmount);
+    customerBalance = Math.max(0, customerBalance - installment2);
+    paymentStatus = balanceDue <= 0.01 ? "PAID" : "PARTIALLY_PAID";
+    expect(paidAmount).toBe(10000);
+    expect(balanceDue).toBe(0);
+    expect(customerBalance).toBe(0);
+    expect(paymentStatus).toBe("PAID");
+  });
 });

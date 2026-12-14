@@ -124,20 +124,30 @@ export async function recordCustomerPayment(input: {
 
     if (input.orderId) {
       const [ord] = await tx.select().from(orders).where(eq(orders.id, input.orderId)).limit(1);
-      if (ord && ord.paymentStatus !== "PAID" && amt + 0.01 >= (Number(ord.total) || 0)) {
+      if (ord && ord.paymentStatus !== "PAID") {
+        const total = Number(ord.total) || 0;
+        const prevPaid = Number(ord.paidAmount) || 0;
+        const applied = Math.min(Math.max(0, total - prevPaid), amt);
+        const nextPaid = Math.min(total, prevPaid + applied);
+        const nextBalance = Math.max(0, total - nextPaid);
+        const fullyPaid = nextBalance <= 0.01;
         await tx.insert(orderPayments).values({
           orderId: ord.id,
           paymentMethodCode: input.paymentMethod || "CASH",
-          amount: amt.toFixed(2),
+          amount: applied.toFixed(2),
           reference: input.reference?.trim() || null,
+          collectedByName: actorName,
+          notes: fullyPaid ? "Final settlement" : "Partial installment",
         });
         await tx
           .update(orders)
           .set({
-            status: "COMPLETED",
-            paymentStatus: "PAID",
+            status: fullyPaid ? "COMPLETED" : "PENDING_PAYMENT",
+            paymentStatus: fullyPaid ? "PAID" : "PARTIALLY_PAID",
+            paidAmount: nextPaid.toFixed(2),
+            balanceDue: nextBalance.toFixed(2),
             paymentMethod: input.paymentMethod || "CASH",
-            amountTendered: amt.toFixed(2),
+            amountTendered: ((Number(ord.amountTendered) || 0) + amt).toFixed(2),
             updatedAt: new Date(),
           })
           .where(eq(orders.id, ord.id));

@@ -66,3 +66,4 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 * **`finance-config-queries.ts`**: CRUD and audit-logged configuration queries for `tax_rules`, `currencies` (syncing default currency to `store_settings`), and `payment_methods`.
 * **`customer-ledger-operations.ts`**: `addCustomerPendingBill` (`DEBIT`), `recordCustomerPayment` (`CREDIT`), and `getCustomerLedgerEntries`, synchronized with `pos-operations.ts` and `pos-fulfillment.ts`.
 * **`template-queries.ts` & `InvoicePdfService`**: PostgreSQL `message_templates` with variable tokens (`{{customer_name}}`, `{{invoice_number}}`, etc.) and `pdfkit` invoice PDF attachment generation for WhatsApp & Email.
+* **`pos-partial-ledger.ts`**: Tracks `orders.paid_amount`, `orders.balance_due`, `PARTIALLY_PAID` status, incremental `order_payments` installments (`collected_by_name`, `notes`), `customer_ledger` DEBIT/CREDIT sync, and `customer_activities` + `audit_logs`.

@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
-import { customerLedger, customers, orderItems, orderPayments, orders } from "./schema";
+import { orderItems, orderPayments, orders } from "./schema";
+import { syncInvoiceBalanceAndActivityTx } from "./pos-partial-ledger";
 
 export async function toggleOrderItemCollected(
   itemId: string,
@@ -50,47 +51,57 @@ export async function updateOrderFulfillmentStatus(
 export async function collectOrderPayment(
   orderId: string,
   payments: Array<{ paymentMethodCode: string; amount: number; reference?: string }>,
-  performedBy: { id?: string; name: string }
+  performedBy: { id?: string; name: string; role?: string }
 ) {
   await ensureDatabaseAndTablesExist();
   return await db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.id, orderId));
     if (!order) throw new Error("Order not found");
     const total = Number(order.total) || 0;
+    const prevPaid = Number(order.paidAmount) || 0;
+    const remainingDue = Math.max(0, total - prevPaid);
     const tendered = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-    if (tendered + 0.01 < total) {
-      throw new Error(`Insufficient payment: total is ${total.toFixed(2)}, received ${tendered.toFixed(2)}`);
-    }
+    if (tendered <= 0) throw new Error("Payment amount must be greater than zero.");
+
+    const applied = remainingDue > 0 ? Math.min(remainingDue, tendered) : tendered;
+    const nextPaid = Math.min(total, prevPaid + applied);
+    const nextBalance = Math.max(0, total - nextPaid);
+    const isFullyPaid = nextBalance <= 0.01;
     const primaryMethod = payments.length > 1 ? "SPLIT" : payments[0]?.paymentMethodCode || "CASH";
-    await tx.delete(orderPayments).where(eq(orderPayments.orderId, orderId));
+
     await tx.insert(orderPayments).values(
       payments.map((p) => ({
-        orderId,
-        paymentMethodCode: p.paymentMethodCode,
-        amount: Number(p.amount).toFixed(2),
-        reference: p.reference || null,
+        orderId, paymentMethodCode: p.paymentMethodCode,
+        amount: Math.min(Number(p.amount), applied).toFixed(2),
+        reference: p.reference || null, collectedByName: performedBy.name,
+        notes: isFullyPaid ? "Final settlement" : "Partial installment",
       }))
     );
+
     const [updated] = await tx
       .update(orders)
       .set({
-        status: "COMPLETED",
-        paymentStatus: "PAID",
+        status: isFullyPaid ? "COMPLETED" : "PENDING_PAYMENT",
+        paymentStatus: isFullyPaid ? "PAID" : "PARTIALLY_PAID",
+        paidAmount: nextPaid.toFixed(2),
+        balanceDue: nextBalance.toFixed(2),
         paymentMethod: primaryMethod,
-        amountTendered: tendered.toFixed(2),
-        changeGiven: Math.max(0, tendered - total).toFixed(2),
+        amountTendered: ((Number(order.amountTendered) || 0) + tendered).toFixed(2),
+        changeGiven: Math.max(0, tendered - remainingDue).toFixed(2),
         cashierName: order.cashierName || performedBy.name,
         updatedAt: new Date(),
       })
       .where(eq(orders.id, orderId))
       .returning();
-    if (order.customerId && order.paymentStatus !== "PAID") {
-      const [cust] = await tx.select().from(customers).where(eq(customers.id, order.customerId)).limit(1);
-      if (cust) {
-        const nextBal = Math.max(0, (Number(cust.currentBalance) || 0) - total);
-        await tx.update(customers).set({ currentBalance: nextBal.toFixed(2), updatedAt: new Date() }).where(eq(customers.id, cust.id));
-        await tx.insert(customerLedger).values({ customerId: cust.id, orderId, transactionType: "CREDIT", amount: total.toFixed(2), runningBalance: nextBal.toFixed(2), paymentMethod: primaryMethod, notes: `Collected Invoice ${order.orderNumber}` });
-      }
+
+    if (order.customerId && applied > 0) {
+      await syncInvoiceBalanceAndActivityTx(tx, {
+        customerId: order.customerId, orderId, orderNumber: order.orderNumber,
+        transactionType: "CREDIT", amount: applied, paymentMethod: primaryMethod,
+        actionType: "INSTALLMENT_COLLECTED",
+        notes: `Collected ${applied.toFixed(2)} on Invoice #${order.orderNumber} (Remaining: ${nextBalance.toFixed(2)})`,
+        source: "MANUAL", performedBy,
+      });
     }
     return updated;
   });
