@@ -9,7 +9,10 @@ export class KeyboardShortcutResult {
   actionCode?: string;
 
   @Field()
-  label!: string;
+  actionName!: string;
+
+  @Field({ nullable: true })
+  label?: string;
 
   @Field({ nullable: true })
   category?: string;
@@ -22,6 +25,9 @@ export class KeyboardShortcutResult {
 
   @Field()
   isEnabled!: boolean;
+
+  @Field({ nullable: true })
+  displayOrder?: number;
 }
 
 @InputType()

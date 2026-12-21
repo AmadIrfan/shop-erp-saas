@@ -16,22 +16,30 @@ shops-app/
 │   │   │   ├── setup/page.tsx       # Full-Page Multi-Step Store Setup Wizard
 │   │   │   ├── login/page.tsx       # Amazon-Style Two-Step Sign-In
 │   │   │   ├── forgot-password/     # Password Recovery & Assistance
-│   │   │   ├── pos/page.tsx         # POS Terminal: Search & Qty Builder, Loose Sale & Split Tenders (F1)
+│   │   │   ├── pos/page.tsx         # POS Terminal: Search & Qty Builder, Loose/Partial Sale & Split Tenders (F1)
 │   │   │   ├── fulfillment/page.tsx # Order Collection & Delivery Queue (F11)
-│   │   │   ├── orders/page.tsx      # Orders & Invoices History, Hold/Void & Receipts (F7)
+│   │   │   ├── orders/page.tsx      # Orders & Invoices History, Partial Installments & Receipts (F7)
 │   │   │   ├── products/page.tsx    # Inventory & Catalog Workspace (F2)
+│   │   │   ├── inventory/low-stock/ # Low Stock Alerts, Warehouse Comparison & Restock (Alt+L)
+│   │   │   ├── reports/page.tsx     # Daily Sales & End-of-Day Z-Report Analytics (Alt+Z)
+│   │   │   ├── customers/           # Customers Directory (Alt+K) & Customer 360° Ledger Workspace
 │   │   │   ├── categories/page.tsx  # Category Hierarchy & Activity View (F3)
 │   │   │   ├── units/page.tsx       # Stock Units & Migration Manager (F5)
 │   │   │   ├── stores/page.tsx      # Dynamic Store Locations Manager (F6)
-│   │   │   ├── settings/page.tsx    # Store Identity, Theme & Sections Directory (F8)
+│   │   │   ├── settings/            # Unified Settings Hub (/taxes, /payments, /templates, /backups, /whatsapp, /email, /sms, /print, /devices, /activity...) (F8)
 │   │   │   ├── shortcuts/page.tsx   # Keyboard Shortcut Customization (F10)
 │   │   │   └── system/page.tsx      # System Status (PostgreSQL) & Diagnostics (F9)
 │   │   │
 │   │   ├── features/                # Domain-driven feature modules
 │   │   │   ├── products/            # Catalog, 1-value table, bulk archive, detail & price graph
+│   │   │   ├── inventory/           # Low stock alerts, warehouse restock & inter-warehouse transfer
+│   │   │   ├── reports/             # Date-range Z-Report, tender breakdown, CSV export & print
+│   │   │   ├── customers/           # Customer 360°, previous pending bills, ledger & installment collection
+│   │   │   ├── messaging/           # WhatsApp/SMS/Email composer, DB templates & optional PDF
+│   │   │   ├── backups/             # Encrypted incremental backups, Google/Supabase OAuth & restore
 │   │   │   ├── units/               # Stock unit CRUD, deactivation & product migration
 │   │   │   ├── stores/              # Dynamic multi-store locations CRUD
-│   │   │   ├── settings/            # Store identity & sections shortcut directory
+│   │   │   ├── settings/            # Store identity, taxes, payments, print, devices & activity
 │   │   │   ├── shortcuts/           # PostgreSQL-backed custom hotkey management
 │   │   │   ├── dashboard/           # Windows 8 Metro live tiles & widget reordering
 │   │   │   ├── setup/               # Onboarding wizard, multi-store setup, backup
@@ -44,9 +52,10 @@ shops-app/
 │   │   └── package.json             # Workspace: crm-frontend
 │   │
 │   ├── crm-backend/                 # NestJS 11 Fastify + Mercurius GraphQL + PostgreSQL
-│   │   ├── src/database/            # Drizzle Schemas, Migrations, Seeds, Postgres Pool
-│   │   ├── src/modules/             # GraphQL Resolvers & Services (Catalog, Stock, Preferences, Setup, Auth, Dashboard)
-│   │   ├── src/common/              # HttpExceptionFilter & security utilities
+│   │   ├── src/database/            # Drizzle Schemas, Migrations, Provenance, Seeds, Postgres Pool
+│   │   ├── src/modules/             # GraphQL Resolvers & Services (Catalog, Stock, Pos, Messaging, Reports, Backups, Preferences, Setup, Auth, Dashboard)
+│   │   ├── src/common/              # HttpExceptionFilter, HealthController (/health) & security utilities
+│   │   ├── src/__tests__/           # Vitest unit tests (POS, Ledger, Backup Crypto, Env)
 │   │   ├── drizzle.config.ts        # Drizzle Kit configuration
 │   │   └── package.json             # Workspace: crm-backend
 │   │

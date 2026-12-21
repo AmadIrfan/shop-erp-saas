@@ -44,3 +44,6 @@ backups/
 
 */.whatsapp-auth/
 .whatsapp-auth/
+*/.backup-auth/
+.backup-auth/
+.gravitas/

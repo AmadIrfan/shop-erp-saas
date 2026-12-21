@@ -2,7 +2,6 @@
 
 import { apiClient } from "@/lib/api-client";
 import { handleServerError, type ServerActionResult } from "@/lib/error-handler";
-import { DEFAULT_KEYBOARD_SHORTCUTS } from "../constants";
 import type { KeyboardShortcutItem } from "../types";
 
 export async function fetchKeyboardShortcutsAction(): Promise<
@@ -11,15 +10,18 @@ export async function fetchKeyboardShortcutsAction(): Promise<
   try {
     const res = await apiClient.graphql<{ shortcuts: KeyboardShortcutItem[] }>(
       `query Shortcuts {
-        shortcuts { id actionCode label category keyCombination description isEnabled }
+        shortcuts { id actionCode actionName category keyCombination isEnabled displayOrder }
       }`,
       undefined,
       { silent: true }
     );
-    if (res.success && res.data?.shortcuts && res.data.shortcuts.length > 0) {
+    if (res.success && res.data?.shortcuts) {
       return { success: true, data: res.data.shortcuts };
     }
-    return { success: true, data: DEFAULT_KEYBOARD_SHORTCUTS };
+    return {
+      success: false,
+      error: !res.success ? res.error : "Failed to load keyboard shortcuts",
+    };
   } catch (error) {
     return handleServerError(error, "Failed to load keyboard shortcuts");
   }
@@ -33,7 +35,7 @@ export async function updateKeyboardShortcutAction(
     const res = await apiClient.graphql<{ updateShortcut: KeyboardShortcutItem }>(
       `mutation UpdateShortcut($id: String!, $input: UpdateShortcutInput!) {
         updateShortcut(id: $id, input: $input) {
-          id actionCode label category keyCombination description isEnabled
+          id actionCode actionName category keyCombination isEnabled displayOrder
         }
       }`,
       { id, input: updates },
@@ -57,7 +59,7 @@ export async function resetKeyboardShortcutsAction(): Promise<
   try {
     const res = await apiClient.graphql<{ resetShortcuts: KeyboardShortcutItem[] }>(
       `mutation ResetShortcuts {
-        resetShortcuts { id actionCode label category keyCombination description isEnabled }
+        resetShortcuts { id actionCode actionName category keyCombination isEnabled displayOrder }
       }`,
       undefined,
       { silent: true }
@@ -65,7 +67,7 @@ export async function resetKeyboardShortcutsAction(): Promise<
     if (res.success && res.data?.resetShortcuts) {
       return { success: true, data: res.data.resetShortcuts };
     }
-    return { success: true, data: DEFAULT_KEYBOARD_SHORTCUTS };
+    return { success: false, error: !res.success ? res.error : "Failed to reset keyboard shortcuts" };
   } catch (error) {
     return handleServerError(error, "Failed to reset keyboard shortcuts");
   }

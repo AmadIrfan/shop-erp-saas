@@ -1,5 +1,17 @@
 import type { CustomerFormValues } from "../types";
 
+export const CUSTOMER_DETAIL_SECTION_OPTIONS = [
+  { value: "INVOICES" as const, label: "Invoices", icon: "receipt_long" },
+  { value: "LEDGER" as const, label: "Ledger", icon: "account_balance_wallet" },
+  { value: "MESSAGES" as const, label: "Messages", icon: "chat" },
+  { value: "ACTIVITIES" as const, label: "Activities", icon: "history" },
+];
+
+export const CUSTOMER_CHART_PERIOD_OPTIONS = [
+  { value: "MONTHLY" as const, label: "Monthly" },
+  { value: "YEARLY" as const, label: "Yearly" },
+];
+
 export const INITIAL_CUSTOMER_FORM: CustomerFormValues = {
   name: "",
   imageUrl: "",

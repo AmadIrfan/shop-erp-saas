@@ -57,9 +57,19 @@ This document tracks **all implemented features** currently live in the codebase
   - **WhatsApp (`/settings/whatsapp`)**: QR pairing, live connection details, and Reset Session.
   - **Email Accounts (`/settings/email`)**: Multi-account SMTP/IMAP manager (`<FullScreenDialog>`).
   - **SMS Gateway (`/settings/sms`)**: Gateway URL & test SMS.
+  - **Message Templates (`/settings/templates`, `Alt+M`)**: DB-backed WhatsApp/SMS/Email templates with `{{variable}}` tokens, live preview, and optional `pdfkit` Invoice PDF attachment.
+  - **Tax & Currency Manager (`/settings/taxes`, `Alt+T`)**: Manage `tax_rules` (VAT/GST Inclusive/Exclusive) and enabled/default `currencies`.
+  - **Payment Methods Manager (`/settings/payments`, `Alt+P`)**: Manage `payment_methods` display order, Transaction ID requirement, and cash change rules.
+  - **Backups & Cloud Sync (`/settings/backups`, `Alt+B`)**: AES-256-GCM encrypted incremental/full backups, Google/Supabase OAuth redirect & email sign-up/in, daily scheduler, and snapshot restore.
+  - **Global Activity Log (`/settings/activity`)**: Unified cross-module audit trail with actor (`id`, `name`, `role`), source, and before/after values.
   - **Keyboard Shortcuts (`/settings/shortcuts`)**: All PostgreSQL shortcuts on one unified page.
   - **Theme & Appearance (`/settings/theme`)**: Light / Dark / System theme switcher.
-  - **System & Diagnostics (`/settings/system`)**: PostgreSQL & runtime status.
+  - **System & Diagnostics (`/settings/system`)**: PostgreSQL & `/health` runtime status.
+
+### 1.8 Analytics, Low-Stock & Partial Invoice Credit
+- **Low Stock Alerts & Warehouse Restock (`/inventory/low-stock`, `Alt+L`)**: Real-time alerts at or below `min_stock_threshold`, store vs. warehouse breakdown, 1-click Restock, and inter-warehouse Transfer.
+- **Daily Sales & Z-Report (`/reports`, `Alt+Z`)**: Date-range revenue KPIs, tender breakdown, Recharts trend, CSV export, and printable End-of-Day Z-Report.
+- **Partial Invoice Payments & Customer Ledger (`/pos`, `/orders/[id]`, `/customers/[id]`)**: Pay any partial upfront amount at POS checkout, track `paid_amount` & `balance_due`, add previous pending bills (`DEBIT`), collect installments (`CREDIT`), and send WhatsApp balance reminders.
 
 ---
 
@@ -68,13 +78,8 @@ This document tracks **all implemented features** currently live in the codebase
 ### Phase A — High-Priority Operational & Settings Modules
 | Feature | Target Route | Description |
 |---|---|---|
-| **Low Stock Alerts & Restock** | `/inventory/low-stock` | Real-time list of products at or below `min_stock_threshold`, warehouse comparison, and 1-click restock / transfer (tile already seeded). |
-| **Daily Sales & Z-Report Analytics** | `/reports` | Date-range revenue summary, Cash vs. Card vs. Wallet breakdown, tax/discount totals, top products, and printable Z-Report (tile already seeded). |
 | **1-Click Reorder / Clone to POS** | `/orders/[id]`, `/customers/[id]` | Load any historical invoice's items directly into a new `/pos` draft for repeat orders. |
-| **Tax & Currency Manager** | `/settings/taxes` | Manage `tax_rules` (VAT/GST rates, inclusive/exclusive) and enabled `currencies` from Settings. |
-| **Payment Methods Manager** | `/settings/payments` | Enable/disable `payment_methods`, edit display order, and toggle `requiresReference` (`Transaction ID`). |
-| **Backups & Restore Manager** | `/settings/backups` | UI for `backup_configurations`: scheduled snapshots, 1-click JSON/SQL export, and restore. |
-| **Audit Logs Viewer** | `/settings/audit` | Searchable security & activity trail from `audit_logs` (logins, voided orders, price/stock edits). |
+| **Audit Logs Security Viewer** | `/settings/audit` | Dedicated security filter view over `audit_logs` (logins, failed auth, role changes). |
 
 ### Phase B — Purchasing, Stock Control & Fine-Grained Access
 | Feature | Target Route | Description |

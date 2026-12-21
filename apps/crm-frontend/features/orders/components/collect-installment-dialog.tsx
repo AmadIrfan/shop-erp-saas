@@ -10,12 +10,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { apiClient } from "@/lib/api-client";
 import { collectOrderPaymentAction } from "@/features/pos/actions";
-
-const METHOD_OPTIONS = [
-  { value: "CASH", label: "Cash" },
-  { value: "CARD", label: "Card / POS" },
-  { value: "RAAST", label: "Raast / Bank Transfer" },
-];
+import { INSTALLMENT_METHOD_OPTIONS } from "../constants";
 
 const installmentSchema = Yup.object({
   amount: Yup.number().typeError("Enter a valid amount").positive("Must be > 0").required("Amount is required"),
@@ -80,7 +75,7 @@ export function CollectInstallmentDialog({
                 <strong className="font-mono text-amber-600">{currencySymbol} {balanceDue.toFixed(2)}</strong>
               </div>
               <FormikInput name="amount" type="number" label={`Payment Amount (${currencySymbol}) *`} className="font-mono" />
-              <CustomSelect label="Payment Method *" value={values.paymentMethodCode} options={METHOD_OPTIONS} onChange={(v) => setFieldValue("paymentMethodCode", v)} />
+              <CustomSelect label="Payment Method *" value={values.paymentMethodCode} options={INSTALLMENT_METHOD_OPTIONS} onChange={(v) => setFieldValue("paymentMethodCode", v)} />
               <FormikInput name="reference" label="Transaction / Receipt ID (Optional)" placeholder="Raast / Bank / Card ref" className="font-mono" />
               <DialogFooter className="gap-2 pt-2">
                 <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancel</Button>

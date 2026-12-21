@@ -55,7 +55,7 @@ export const INITIAL_TILES = [
   { code: "reports", title: "Daily Reports", subtitle: "Z-Report & Sales Ledger", icon: "analytics", color: "indigo", size: "wide", route: "/reports", hotkey: "Alt+Z", order: 12, active: true },
   { code: "messages", title: "Messages & Alerts", subtitle: "System Notices & Shifts", icon: "notifications", color: "cyan", size: "standard", route: "/messages", metricKey: "unreadMessagesCount", badgeType: "counter", order: 13, active: false },
   { code: "printer", title: "Thermal Printer", subtitle: "80mm ESC/POS Active", icon: "print", color: "teal", size: "standard", route: "/settings/printer", metricKey: "isPrinterConnected", badgeType: "status", order: 14, active: false },
-  { code: "backups", title: "Offline Backup", subtitle: "Daily Snapshot Scheduled", icon: "backup", color: "emerald", size: "standard", route: "/settings/backups", metricKey: "isBackupConfigured", badgeType: "status", order: 15, active: false },
+  { code: "backups", title: "Cloud & Local Backup", subtitle: "Encrypted Daily & Delta Sync", icon: "backup", color: "emerald", size: "standard", route: "/settings/backups", metricKey: "isBackupConfigured", badgeType: "status", hotkey: "Alt+B", order: 15, active: true },
 ];
 
 export const INITIAL_AUDIT_REASONS = [

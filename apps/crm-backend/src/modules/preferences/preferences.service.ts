@@ -26,18 +26,21 @@ export class PreferencesService {
   }
 
   async getShortcuts(storeId?: string) {
-    return await getDatabaseKeyboardShortcuts(storeId);
+    const rows = await getDatabaseKeyboardShortcuts(storeId);
+    return rows.map((r) => ({ ...r, label: r.actionName }));
   }
 
   async updateShortcut(
     id: string,
     updates: { keyCombination?: string; isEnabled?: boolean }
   ) {
-    return await updateDatabaseKeyboardShortcut(id, updates);
+    const updated = await updateDatabaseKeyboardShortcut(id, updates);
+    return updated ? { ...updated, label: updated.actionName } : null;
   }
 
   async resetShortcuts(storeId?: string) {
-    return await resetDatabaseKeyboardShortcuts(storeId);
+    const rows = await resetDatabaseKeyboardShortcuts(storeId);
+    return rows.map((r) => ({ ...r, label: r.actionName }));
   }
 
   async getTaxRules() { return await getAllTaxRules(); }

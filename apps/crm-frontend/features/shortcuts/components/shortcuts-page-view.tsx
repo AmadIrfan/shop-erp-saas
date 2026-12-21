@@ -88,9 +88,19 @@ export function ShortcutsPageView({ embedded = false }: { embedded?: boolean }) 
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md p-2.5">
-        <span className="text-xs font-semibold text-muted-foreground px-1">
-          All Application Shortcuts ({filtered.length})
-        </span>
+        <div className="flex flex-wrap items-center gap-1">
+          {(["ALL", "NAVIGATION", "BILLING", "TENDERS", "GENERAL", "FORMS"] as const).map((cat) => (
+            <Button
+              key={cat}
+              type="button"
+              size="sm"
+              variant={state.category === cat ? "default" : "outline"}
+              onClick={() => setState((prev) => ({ ...prev, category: cat }))}
+            >
+              {cat === "ALL" ? `All (${shortcuts.length})` : cat}
+            </Button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="w-full sm:w-64">
             <AppSearchBar

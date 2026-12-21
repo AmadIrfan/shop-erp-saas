@@ -36,6 +36,7 @@ const SETTINGS_GROUPS = [
   {
     title: "Workspace & System",
     items: [
+      { href: "/settings/backups", label: "Backups & Cloud Sync", icon: "backup" },
       { href: "/settings/shortcuts", label: "Keyboard Shortcuts", icon: "keyboard" },
       { href: "/settings/theme", label: "Theme & Appearance", icon: "palette" },
       { href: "/settings/activity", label: "Global Activity Log", icon: "history" },

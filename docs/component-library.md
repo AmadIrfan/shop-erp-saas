@@ -126,6 +126,7 @@ All components strictly comply with:
 | **`CustomerPaymentDialog`** | `features/customers/components/customer-payment-dialog.tsx` | Formik modal to collect full/partial account payments (`CREDIT`) and settle `PENDING_PAYMENT` POS invoices. |
 | **`SettingsTemplatesView`** | `features/messaging/components/settings-templates-view.tsx` | `/settings/templates` (`Alt+M`) DB Message Templates manager with variable token picker and live preview. |
 | **`CollectInstallmentDialog`** | `features/orders/components/collect-installment-dialog.tsx` | Formik modal on `/orders/[id]` to collect partial or full remaining installments on `PARTIALLY_PAID` / `UNPAID` invoices. |
+| **`SettingsBackupsView`** | `features/backups/components/settings-backups-view.tsx` | `/settings/backups` (`Alt+B`) Cloud & Local Backup console with Google/Supabase OAuth redirect, Email Sign-Up/Sign-In, daily incremental delta scheduler, AES-256 encryption, and snapshot restore. |
 
 ---
 

@@ -5,12 +5,8 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGri
 import { Card } from "@/components/ui/card";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
 import { GoogleIcon } from "@/components/ui/google-icon";
+import { CUSTOMER_CHART_PERIOD_OPTIONS } from "../constants";
 import type { PosOrderRecord } from "@/features/pos/types";
-
-const PERIOD_OPTIONS = [
-  { value: "MONTHLY" as const, label: "Monthly" },
-  { value: "YEARLY" as const, label: "Yearly" },
-];
 
 export interface CustomerSalesChartProps {
   invoices: PosOrderRecord[];
@@ -70,7 +66,7 @@ export function CustomerSalesChart({ invoices, currencySymbol }: CustomerSalesCh
           </div>
         </div>
         <div className="w-36">
-          <OptionButtonGroup value={state.period} options={PERIOD_OPTIONS} columns={2} onChange={(v) => setState({ period: v })} />
+          <OptionButtonGroup value={state.period} options={CUSTOMER_CHART_PERIOD_OPTIONS} columns={2} onChange={(v) => setState({ period: v })} />
         </div>
       </div>
 

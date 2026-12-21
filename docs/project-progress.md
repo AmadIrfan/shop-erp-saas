@@ -449,3 +449,29 @@
   - Centered the dashboard (`max-w-5xl mx-auto`), added `<ThemeToggle />` with cross-tab `storage` sync, and moved `PostgreSQL 18` status & hotkeys to `/system` (`F9`).
   - Added **Rule 20: Mandatory Keyboard Shortcut Coverage** to `AGENTS.md` and completed `icon-map.ts` Tabler mappings.
 
+### Milestone 31: Unified Settings Hub, Multi-Channel Messaging & Customer 360° Workspace
+- **Status**: Completed
+- **Achievements**:
+  - Built `/settings/*` sub-pages (`profile`, `users`, `permissions`, `store`, `print`, `devices`, `whatsapp`, `email`, `sms`, `shortcuts`, `theme`, `activity`, `system`).
+  - Integrated WhatsApp (`@whiskeysockets/baileys`), Email (`nodemailer`), SMS Gateway, `libphonenumber-js` `<PhoneInput />` with smart paste & leading-zero stripping, and `message_logs`.
+  - Built 2-column Customer 360° Workspace (`/customers/[id]`) with `CustomerSalesChart`, tabbed `Invoices` / `Messages` / `Activities` / `Ledger`, and `provenanceColumns` across core tables.
+
+### Milestone 32: Low Stock Alerts (`/inventory/low-stock`), Daily Z-Report (`/reports`) & Finance Settings
+- **Status**: Completed
+- **Achievements**:
+  - Built `/inventory/low-stock` (`Alt+L`) with store/warehouse comparison, 1-click Restock, and inter-warehouse Transfer.
+  - Built `/reports` (`Alt+Z`) with date presets, tender breakdown, Recharts trend, CSV export, and printable End-of-Day Z-Report.
+  - Built Tax & Currency Manager (`/settings/taxes`, `Alt+T`) and Payment Methods Manager (`/settings/payments`, `Alt+P`).
+
+### Milestone 33: Partial Invoice Payments, Account Credit Ledger, Message Templates & Invoice PDF
+- **Status**: Completed
+- **Achievements**:
+  - Added partial/random invoice payments (`PARTIALLY_PAID`, `paid_amount`, `balance_due`) at POS checkout and incremental installment collection on `/orders/[id]`, synced with `customer_ledger`, `customer_activities`, and `audit_logs`.
+  - Built `/settings/templates` (`Alt+M`) for DB-backed `message_templates` with `{{variable}}` tokens + live preview, and `InvoicePdfService` (`pdfkit`) for optional PDF invoice attachments on WhatsApp & Email.
+
+### Milestone 34: Vitest Suite, `/health`, & Encrypted Incremental Cloud Backups (`/settings/backups`)
+- **Status**: Completed
+- **Achievements**:
+  - Configured Vitest (`npm test` & `npm run check:all`) with 15 unit tests across POS math, ledger/phone normalization, DB config parsing, template substitution, and AES-256-GCM backup crypto, plus `GET /health`.
+  - Built `/settings/backups` (`Alt+B`) with Google/Supabase OAuth redirect, Supabase email sign-up/in, daily/frequency-based incremental delta scheduler, AES-256-GCM encrypted `.enc.json` snapshots (including full store settings/config), and snapshot restore.
+

@@ -79,6 +79,7 @@ export * from "./reports-queries";
 export * from "./finance-config-queries";
 export * from "./customer-ledger-operations";
 export * from "./template-queries";
+export * from "./backup-operations";
 export * from "./industry-taxonomy-seeds";
 export * from "./tiles-and-reasons-migration";
 export * from "./tiles-and-reasons-queries";

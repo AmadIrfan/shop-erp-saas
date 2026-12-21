@@ -30,30 +30,39 @@ export const apiClient = {
   ): Promise<ApiResponse<T>> {
     const { loadingMessage, successMessage, toastId, silent } = options;
     const isClient = typeof window !== "undefined";
+    const activeToastId =
+      toastId ??
+      (isClient && loadingMessage && !silent
+        ? `api-toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+        : undefined);
 
     try {
       if (isClient && loadingMessage && !silent) {
-        showToast.loading(loadingMessage, { id: toastId });
+        showToast.loading(loadingMessage, { id: activeToastId });
       }
 
       const response = await actionFn();
 
       if (response.success) {
         const msg = successMessage || response.message;
-        if (isClient && msg && !silent) {
-          showToast.success(msg, { id: toastId });
+        if (isClient && !silent) {
+          if (msg) {
+            showToast.success(msg, { id: activeToastId });
+          } else if (activeToastId !== undefined) {
+            showToast.dismiss(activeToastId);
+          }
         }
         return response;
       }
 
       if (isClient && !silent) {
-        showToast.error(response.error, { id: toastId });
+        showToast.error(response.error, { id: activeToastId });
       }
       return response;
     } catch (err: unknown) {
       const errMsg = getErrorMessage(err, "Operation failed");
       if (isClient && !silent) {
-        handleClientError(err, errMsg, toastId);
+        handleClientError(err, errMsg, activeToastId);
       }
       return { success: false, error: errMsg };
     }
@@ -66,11 +75,16 @@ export const apiClient = {
   ): Promise<ApiResponse<T>> {
     const { loadingMessage, successMessage, toastId, silent } = options;
     const isClient = typeof window !== "undefined";
+    const activeToastId =
+      toastId ??
+      (isClient && loadingMessage && !silent
+        ? `api-toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+        : undefined);
     const url = path.startsWith("http") ? path : `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 
     try {
       if (isClient && loadingMessage && !silent) {
-        showToast.loading(loadingMessage, { id: toastId });
+        showToast.loading(loadingMessage, { id: activeToastId });
       }
 
       const res = await fetch(url, {
@@ -82,21 +96,25 @@ export const apiClient = {
 
       if (res.ok && body.success) {
         const msg = successMessage || body.message;
-        if (isClient && msg && !silent) {
-          showToast.success(msg, { id: toastId });
+        if (isClient && !silent) {
+          if (msg) {
+            showToast.success(msg, { id: activeToastId });
+          } else if (activeToastId !== undefined) {
+            showToast.dismiss(activeToastId);
+          }
         }
         return body;
       }
 
       const errorText = !body.success ? body.error : `HTTP ${res.status}`;
       if (isClient && !silent) {
-        showToast.error(errorText, { id: toastId });
+        showToast.error(errorText, { id: activeToastId });
       }
       return { success: false, error: errorText };
     } catch (err: unknown) {
       const errMsg = getErrorMessage(err, "Network request failed");
       if (isClient && !silent) {
-        handleClientError(err, errMsg, toastId);
+        handleClientError(err, errMsg, activeToastId);
       }
       return { success: false, error: errMsg };
     }

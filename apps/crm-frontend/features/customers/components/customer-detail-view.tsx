@@ -15,6 +15,7 @@ import { MessageComposerDialog, type MessageChannel } from "@/features/messaging
 import { formatLocalDate, formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
 import { fetchCustomerDetailsAction } from "../actions";
+import { CUSTOMER_DETAIL_SECTION_OPTIONS } from "../constants";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { CustomerSalesChart } from "./customer-sales-chart";
 import { CustomerPendingBillDialog } from "./customer-pending-bill-dialog";
@@ -27,13 +28,6 @@ export interface CustomerDetailViewProps {
   store: PosStoreInfo | null;
   paymentMethods?: PosPaymentMethod[];
 }
-
-const SECTION_OPTIONS = [
-  { value: "INVOICES" as const, label: "Invoices", icon: "receipt_long" },
-  { value: "LEDGER" as const, label: "Ledger", icon: "account_balance_wallet" },
-  { value: "MESSAGES" as const, label: "Messages", icon: "chat" },
-  { value: "ACTIVITIES" as const, label: "Activities", icon: "history" },
-];
 
 function buildPendingReminderText(name: string, balance: number, sym: string, store: PosStoreInfo | null, unpaid: PosOrderRecord[], ledger: CustomerLedgerEntryRecord[]) {
   const storeName = store?.storeName || "Our Store";
@@ -161,7 +155,7 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
           <CustomerSalesChart invoices={invoices} currencySymbol={sym} />
           <Card className="bg-card border-border rounded-md overflow-hidden">
             <div className="px-3 py-2 border-b border-border/60 flex flex-wrap items-center justify-between gap-2">
-              <div className="w-full sm:w-auto"><OptionButtonGroup value={state.tab} options={SECTION_OPTIONS} columns={4} onChange={(v) => setState((p) => ({ ...p, tab: v }))} /></div>
+              <div className="w-full sm:w-auto"><OptionButtonGroup value={state.tab} options={CUSTOMER_DETAIL_SECTION_OPTIONS} columns={4} onChange={(v) => setState((p) => ({ ...p, tab: v }))} /></div>
               <span className="text-[11px] font-mono text-muted-foreground">{state.tab === "INVOICES" ? `${invoices.length} invoice(s)` : state.tab === "LEDGER" ? `${ledgerEntries.length} entry(s)` : state.tab === "MESSAGES" ? `${messageLogs.length} message(s)` : `${activities.length} event(s)`}</span>
             </div>
             {state.tab === "INVOICES" && <DataTable columns={invoiceColumns} data={invoices} keyExtractor={(inv) => inv.id} emptyState={{ icon: "receipt_long", title: "No invoices linked yet" }} />}

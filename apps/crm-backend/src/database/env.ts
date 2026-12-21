@@ -28,6 +28,9 @@ const envSchema = z.object({
   SMS_GATEWAY_URL: z.string().optional(),
   SMS_GATEWAY_API_KEY: z.string().optional(),
   WHATSAPP_AUTH_DIR: z.string().optional(),
+  BACKUP_ENCRYPTION_KEY: z.string().optional(),
+  SUPABASE_URL: z.string().optional(),
+  SUPABASE_ANON_KEY: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

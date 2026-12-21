@@ -12,6 +12,11 @@
     "lint": "turbo lint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:unit": "vitest run pos-calculations customer-ledger env-and-db-config backup-crypto template-variables",
+    "test:component": "vitest run ui-toast-and-phone z-report-printable",
+    "test:integration": "vitest run integration-smoke api-client-regression system-e2e-flow",
+    "test:perf": "vitest run performance-load",
+    "test:all": "npm run check:all && npx tsc --noEmit -p apps/crm-frontend/tsconfig.json",
     "verify:rules": "node scripts/verify-rules.mjs",
     "check:all": "npm run verify:rules && npm run typecheck --workspace=crm-backend && npm test && npm run api:build",
     "db:generate": "npm run db:generate --workspace=crm-backend",
@@ -26,6 +31,10 @@
     "desktop:build": "npm run api:build && npm run electron:dist --workspace=crm-frontend"
   },
   "devDependencies": {
+    "@nestjs/testing": "^11.0.11",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^31.3.0",
     "turbo": "^2.4.4",
     "typescript": "^5.7.3",
     "vite-tsconfig-paths": "^6.1.1",
