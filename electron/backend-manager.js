@@ -2,6 +2,7 @@ const path = require("path");
 const net = require("net");
 const fs = require("fs");
 const { fork } = require("child_process");
+const { loadProtectedBackendEnv } = require("./secret-store");
 
 let backendProcess = null;
 let backendExitError = null;
@@ -79,12 +80,14 @@ async function ensureBackendRunning(app, port = 4000) {
     ? path.dirname(app.getPath("exe"))
     : app.getAppPath();
   const appDataDir = process.env.APP_DATA_DIR || path.join(installRoot, "ShopPOS_Data");
+  const protectedEnv = loadProtectedBackendEnv(app, backendDir, appDataDir);
 
   backendProcess = fork(backendEntry, [], {
     cwd: backendDir,
     execArgv,
     env: {
       ...process.env,
+      ...protectedEnv,
       PORT: String(port),
       NODE_ENV: "production",
       ELECTRON_RUN_AS_NODE: "1",

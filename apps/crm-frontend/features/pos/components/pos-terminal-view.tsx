@@ -6,6 +6,7 @@ import { fetchProductsAction } from "@/features/products/actions";
 import { buildCartItemFromProduct, POS_ACTIVE_DRAFT_STORAGE_KEY, usePosHandlers, type PosViewState } from "../handlers/use-pos-handlers";
 import { PosCartPanel } from "./pos-cart-panel";
 import { PosTopBar } from "./pos-top-bar";
+import { formatLocalIsoTimestamp } from "@/lib/date-utils";
 import { PosInvoicePanel } from "./pos-invoice-panel";
 import { PosFinalizeDialog } from "./pos-finalize-dialog";
 import { PosHeldOrdersDialog } from "./pos-held-orders-dialog";
@@ -132,7 +133,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
       storeName: defaultStore?.name || metadata.store?.storeName || "Store", subtotal: subtotal.toFixed(2),
       tax: taxTotal.toFixed(2), discount: state.discount.toFixed(2), total: grandTotal.toFixed(2),
       amountTendered: "0.00", changeGiven: "0.00", status: "HOLD", paymentMethod: "DRAFT",
-      draftTitle: state.draftTitle, customer: state.customer, notes: state.invoiceNotes, createdAt: new Date().toISOString(),
+      draftTitle: state.draftTitle, customer: state.customer, notes: state.invoiceNotes, createdAt: formatLocalIsoTimestamp(),
       items: state.cart.map((c) => ({ productId: c.productId, productName: c.productName, quantity: c.quantity, unitType: c.unitType, unitSymbol: c.unitSymbol, unitPrice: c.unitPrice, lineTotal: c.quantity * c.unitPrice })),
       payments: [],
     };

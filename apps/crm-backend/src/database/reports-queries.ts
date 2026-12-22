@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
 import { customers, orderItems, orderPayments, orders, paymentMethods, stockLocations } from "./schema";
+import { formatLocalIsoTimestamp, getLocalDateString } from "@/common/local-date";
 
 export async function getDailySalesReport(params: {
   startDate: string;
@@ -126,7 +127,7 @@ export async function getDailySalesReport(params: {
     const d = new Date(o.createdAt);
     const label = isSingleDay
       ? `${String(d.getHours()).padStart(2, "0")}:00`
-      : d.toISOString().slice(0, 10);
+      : getLocalDateString(d);
     const cur = trendMap.get(label) || { label, revenue: 0, orders: 0 };
     cur.revenue += Number(o.total) || 0;
     cur.orders += 1;
@@ -156,7 +157,7 @@ export async function getDailySalesReport(params: {
     trend: Array.from(trendMap.values()).sort((a, b) => a.label.localeCompare(b.label)).map((t) => ({ ...t, revenue: Number(t.revenue.toFixed(2)) })),
     orders: nonHold.map((o) => ({
       ...o,
-      createdAt: o.createdAt.toISOString(),
+      createdAt: formatLocalIsoTimestamp(o.createdAt),
       payments: (paymentsByOrder.get(o.id) || []).map((p) => ({
         id: p.id,
         paymentMethodCode: p.paymentMethodCode,

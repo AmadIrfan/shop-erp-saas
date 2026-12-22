@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
+import { formatLocalIsoTimestamp } from "@/common/local-date";
 import {
   auditLogs,
   categories,
@@ -81,7 +82,7 @@ export async function getGlobalActivityFeed(moduleFilter?: string): Promise<Glob
       newValue: a.newValue,
       notes: a.notes,
       performedByName: a.performedByName,
-      createdAt: a.createdAt.toISOString(),
+      createdAt: formatLocalIsoTimestamp(a.createdAt),
     })),
     ...prodActs.map((a) => ({
       id: `prod-${a.id}`,
@@ -93,7 +94,7 @@ export async function getGlobalActivityFeed(moduleFilter?: string): Promise<Glob
       newValue: a.newValue,
       notes: a.notes || a.reason,
       performedByName: a.performedByName,
-      createdAt: a.createdAt.toISOString(),
+      createdAt: formatLocalIsoTimestamp(a.createdAt),
     })),
     ...catActs.map((a) => ({
       id: `cat-${a.id}`,
@@ -105,7 +106,7 @@ export async function getGlobalActivityFeed(moduleFilter?: string): Promise<Glob
       newValue: a.newValue,
       notes: a.description,
       performedByName: a.performedByName,
-      createdAt: a.createdAt.toISOString(),
+      createdAt: formatLocalIsoTimestamp(a.createdAt),
     })),
     ...sysLogs.map((a) => ({
       id: `sys-${a.id}`,
@@ -117,7 +118,7 @@ export async function getGlobalActivityFeed(moduleFilter?: string): Promise<Glob
       newValue: null,
       notes: a.details,
       performedByName: a.performedBy || "System",
-      createdAt: a.createdAt.toISOString(),
+      createdAt: formatLocalIsoTimestamp(a.createdAt),
     })),
   ];
 

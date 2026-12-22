@@ -46,3 +46,20 @@ export function formatLocalTime(value?: string | Date | number | null): string {
     minute: "2-digit",
   }).format(d);
 }
+
+export function getLocalDateString(value?: Date | string | number): string {
+  const d = value !== undefined ? parseLocalSafe(value) : new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function formatLocalIsoTimestamp(value?: Date | string | number): string {
+  const d = value !== undefined ? parseLocalSafe(value) : new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const offsetMin = -d.getTimezoneOffset();
+  const sign = offsetMin >= 0 ? "+" : "-";
+  const absOffset = Math.abs(offsetMin);
+  return `${getLocalDateString(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${pad(Math.floor(absOffset / 60))}:${pad(absOffset % 60)}`;
+}

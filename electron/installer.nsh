@@ -44,3 +44,10 @@
     Abort
   ${EndIf}
 !macroend
+
+!macro customInstall
+  ; Create locked backup directory inside installation folder and deny Delete permission to standard Users (*S-1-5-32-545)
+  CreateDirectory "$INSTDIR\ShopPOS_Data\backups"
+  nsExec::Exec 'icacls "$INSTDIR\ShopPOS_Data\backups" /grant "*S-1-5-32-544:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F" /grant "*S-1-5-32-545:(OI)(CI)(RX,W)" /deny "*S-1-5-32-545:(OI)(CI)(DE,DC)"'
+  Pop $0
+!macroend

@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { getLogsDir } from "@/common/app-paths";
+import { getLocalDateString } from "@/common/local-date";
 
 const SENSITIVE_KEY_PATTERN = /(password|passphrase|token|secret|apikey|api_key|authorization|cookie|anonkey|service_role|privatekey)/i;
 const MAX_STRING_LEN = 1500;
@@ -32,7 +33,7 @@ export function sanitizeLogMetadata(metadata?: Record<string, unknown> | null): 
 
 export function appendLogToDisk(entry: Record<string, unknown>): void {
   try {
-    const dateStamp = new Date().toISOString().slice(0, 10);
+    const dateStamp = getLocalDateString();
     const filePath = path.join(getLogsDir(), `system-${dateStamp}.log`);
     fs.appendFileSync(filePath, `${JSON.stringify(entry)}\n`, "utf8");
   } catch {

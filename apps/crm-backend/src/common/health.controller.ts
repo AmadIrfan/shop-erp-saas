@@ -1,6 +1,7 @@
 import { Controller, Get } from "@nestjs/common";
 import { sql } from "drizzle-orm";
 import { db } from "@/database";
+import { formatLocalIsoTimestamp } from "./local-date";
 
 @Controller("health")
 export class HealthController {
@@ -17,7 +18,7 @@ export class HealthController {
 
     return {
       status: dbOk ? "ok" : "degraded",
-      timestamp: new Date().toISOString(),
+      timestamp: formatLocalIsoTimestamp(),
       uptimeSeconds: Math.round(process.uptime()),
       database: dbOk ? "connected" : "disconnected",
       ...(dbError ? { dbError } : {}),

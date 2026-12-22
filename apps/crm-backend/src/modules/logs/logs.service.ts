@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { and, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
 import { db, systemLogs, type SystemLogRecord } from "@/database";
 import { appendLogToDisk, sanitizeLogMetadata } from "./log-sanitizer";
+import { formatLocalIsoTimestamp } from "@/common/local-date";
 
 export type SystemLogLevel = "SUCCESS" | "INFO" | "WARN" | "ERROR" | "EXCEPTION";
 export type SystemLogSource = "BACKEND" | "FRONTEND" | "DATABASE" | "ELECTRON";
@@ -41,7 +42,7 @@ export async function persistSystemLog(input: CreateSystemLogInput): Promise<Sys
 
   if (level === "ERROR" || level === "EXCEPTION" || level === "WARN") {
     appendLogToDisk({
-      timestamp: new Date().toISOString(),
+      timestamp: formatLocalIsoTimestamp(),
       level,
       source,
       action: input.action,
@@ -150,7 +151,7 @@ export class LogsService {
     if (olderThanDays && olderThanDays > 0) {
       const cutoff = new Date(Date.now() - olderThanDays * 86_400_000);
       await db.delete(systemLogs).where(lte(systemLogs.createdAt, cutoff));
-      return { clearedBefore: cutoff.toISOString() };
+      return { clearedBefore: formatLocalIsoTimestamp(cutoff) };
     }
     await db.delete(systemLogs);
     return { clearedAll: true };
