@@ -11,6 +11,7 @@ import { LabeledField } from "@/components/ui/labeled-field";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { apiClient } from "@/lib/api-client";
+import { uploadLocalMediaDataUrl } from "@/lib/media-upload";
 import { INITIAL_CUSTOMER_FORM } from "../constants";
 import { customerValidationSchema } from "../validation/schema";
 import { saveCustomerProfileAction } from "../actions";
@@ -96,7 +97,12 @@ export function CustomerFormDialog({ isOpen, editingCustomer, onClose, onSaved }
                       const file = e.target.files?.[0];
                       if (!file) return;
                       const reader = new FileReader();
-                      reader.onload = () => { if (typeof reader.result === "string") void setFieldValue("imageUrl", reader.result); };
+                      reader.onload = async () => {
+                        if (typeof reader.result === "string") {
+                          const savedUrl = await uploadLocalMediaDataUrl(reader.result, "customers");
+                          if (savedUrl) void setFieldValue("imageUrl", savedUrl);
+                        }
+                      };
                       reader.readAsDataURL(file);
                     }}
                   />

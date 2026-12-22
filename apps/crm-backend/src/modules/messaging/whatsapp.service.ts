@@ -3,7 +3,8 @@ import * as path from "path";
 import * as fs from "fs";
 import * as QRCode from "qrcode";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
-import { db, env, eq, logMessageDispatch, storeSettings } from "@/database";
+import { db, eq, logMessageDispatch, storeSettings } from "@/database";
+import { getWhatsappAuthDir } from "@/common/app-paths";
 
 export type WhatsAppConnectionState = "DISCONNECTED" | "CONNECTING" | "QR_READY" | "CONNECTED";
 
@@ -35,7 +36,7 @@ export class WhatsAppService implements OnModuleInit {
   private connectedAt: string | null = null;
   private lastError: string | null = null;
   private reconnectAttempts = 0;
-  private readonly authDir = path.resolve(process.cwd(), env.WHATSAPP_AUTH_DIR || ".whatsapp-auth");
+  private readonly authDir = getWhatsappAuthDir();
 
   onModuleInit() {
     if (fs.existsSync(path.join(this.authDir, "creds.json"))) {

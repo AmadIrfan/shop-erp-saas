@@ -53,8 +53,8 @@ shops-app/
 │   │
 │   ├── crm-backend/                 # NestJS 11 Fastify + Mercurius GraphQL + PostgreSQL
 │   │   ├── src/database/            # Drizzle Schemas, Migrations, Provenance, Seeds, Postgres Pool
-│   │   ├── src/modules/             # GraphQL Resolvers & Services (Catalog, Stock, Pos, Messaging, Reports, Backups, Preferences, Setup, Auth, Dashboard)
-│   │   ├── src/common/              # HttpExceptionFilter, HealthController (/health) & security utilities
+│   │   ├── src/modules/             # GraphQL Resolvers & Services + MediaController (/media)
+│   │   ├── src/common/              # HttpExceptionFilter, HealthController (/health), app-paths.ts (APP_DATA_DIR)
 │   │   ├── src/__tests__/           # Vitest unit tests (POS, Ledger, Backup Crypto, Env)
 │   │   ├── drizzle.config.ts        # Drizzle Kit configuration
 │   │   └── package.json             # Workspace: crm-backend

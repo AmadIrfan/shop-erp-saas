@@ -75,6 +75,10 @@ async function ensureBackendRunning(app, port = 4000) {
   const rootNodeModules = path.resolve(app.getAppPath(), "..", "..", "node_modules");
   const tsconfigRegister = path.join(rootNodeModules, "tsconfig-paths", "register.js");
   const execArgv = fs.existsSync(tsconfigRegister) ? ["-r", tsconfigRegister] : [];
+  const installRoot = app.isPackaged
+    ? path.dirname(app.getPath("exe"))
+    : path.resolve(app.getAppPath(), "..", "..");
+  const appDataDir = process.env.APP_DATA_DIR || path.join(installRoot, "ShopPOS_Data");
 
   backendProcess = fork(backendEntry, [], {
     cwd: backendDir,
@@ -84,6 +88,7 @@ async function ensureBackendRunning(app, port = 4000) {
       PORT: String(port),
       NODE_ENV: "production",
       ELECTRON_RUN_AS_NODE: "1",
+      APP_DATA_DIR: appDataDir,
     },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });

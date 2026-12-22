@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GoogleIcon } from "@/components/ui/google-icon";
+import { uploadLocalMediaDataUrl } from "@/lib/media-upload";
 import type { ProductImageItem } from "../types";
 
 export interface ProductImagesSectionProps {
@@ -67,9 +68,11 @@ export function ProductImagesSection({ images, onChange }: ProductImagesSectionP
       }
       try {
         const dataUrl = await compressImageFile(file);
+        const savedUrl = await uploadLocalMediaDataUrl(dataUrl, "products");
+        if (!savedUrl) continue;
         added.push({
           id: crypto.randomUUID(),
-          url: dataUrl,
+          url: savedUrl,
           alt: file.name,
           isPrimary: images.length === 0 && added.length === 0,
         });
