@@ -28,12 +28,17 @@ async function launchApplication() {
     await waitForServer(prodUrl);
 
     tabManager = createTabManager(mainWindow, prodUrl);
-    await mainWindow.loadURL(`${prodUrl}/shell`);
-
     mainWindow.once("ready-to-show", () => {
       mainWindow?.show();
       tabManager?.broadcast();
     });
+
+    console.log(`[Electron] Loading ${prodUrl}/shell...`);
+    await mainWindow.loadURL(`${prodUrl}/shell`);
+    if (mainWindow && !mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    tabManager?.broadcast();
   } catch (err) {
     console.error("[Electron] Startup error:", err);
     dialog.showErrorBox(

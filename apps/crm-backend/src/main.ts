@@ -6,6 +6,8 @@ import {
 } from "@nestjs/platform-fastify";
 import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/http-exception.filter";
+import { SystemLogInterceptor } from "./common/system-log.interceptor";
+import { persistSystemLog } from "./modules/logs/logs.service";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -37,12 +39,29 @@ async function bootstrap() {
   });
 
   app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalInterceptors(new SystemLogInterceptor());
 
   process.on("unhandledRejection", (reason) => {
     console.error("[Backend UnhandledRejection]", reason);
+    void persistSystemLog({
+      level: "EXCEPTION",
+      source: "BACKEND",
+      action: "UNHANDLED_REJECTION",
+      message: reason instanceof Error ? reason.message : String(reason),
+      stackTrace: reason instanceof Error ? reason.stack || null : null,
+      errorCode: "UNHANDLED_REJECTION",
+    });
   });
   process.on("uncaughtException", (err) => {
     console.error("[Backend UncaughtException]", err);
+    void persistSystemLog({
+      level: "EXCEPTION",
+      source: "BACKEND",
+      action: "UNCAUGHT_EXCEPTION",
+      message: err.message,
+      stackTrace: err.stack || null,
+      errorCode: err.name || "UNCAUGHT_EXCEPTION",
+    });
   });
 
   const host = process.env.HOST || "127.0.0.1";

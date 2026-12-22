@@ -50,16 +50,18 @@ function waitForServer(url, timeoutMs = 30000) {
 }
 
 function resolveServerPaths(app) {
+  const stagedDir = path.join(app.getAppPath(), "build", "staging", "frontend");
+  const fallbackDir = path.join(app.getAppPath(), "apps", "crm-frontend", ".next", "standalone");
   const baseDir = app.isPackaged
     ? path.join(process.resourcesPath, "standalone")
-    : path.join(app.getAppPath(), ".next", "standalone");
+    : (fs.existsSync(stagedDir) ? stagedDir : fallbackDir);
 
   const serverPath = path.join(baseDir, "apps", "crm-frontend", "server.js");
   const nodeModulesPath = path.join(baseDir, "node_modules");
 
   if (!fs.existsSync(serverPath)) {
     throw new Error(
-      `Next.js standalone server not found at: ${serverPath}\nRun "npm run electron:prepare" before launching Electron.`
+      `Next.js standalone server not found at: ${serverPath}\nRun "npm run desktop:prepare" before launching Electron.`
     );
   }
   return { serverPath, nodeModulesPath };

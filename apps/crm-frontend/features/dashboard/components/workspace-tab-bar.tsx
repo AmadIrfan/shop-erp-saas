@@ -9,6 +9,7 @@ import { GoogleIcon } from "@/components/ui/google-icon";
 import { signOutAction } from "@/features/auth/actions";
 import { ROUTES } from "@/lib/routes";
 import { WorkspaceQuickBar } from "./workspace-quick-bar";
+import { WindowControls } from "./window-controls";
 import type { StoreMetadataSummary } from "../types";
 import type { AuthUserSession } from "@/features/auth/types";
 import type { ElectronTabsPayload } from "@/types/electron";
@@ -52,6 +53,8 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
   };
 
   const atTabLimit = state.tabs.length >= state.maxTabs;
+  const activePath = state.tabs.find((t) => t.id === state.activeTabId)?.path || ROUTES.HOME;
+  const isAuthOrSetup = activePath.startsWith("/login") || activePath.startsWith("/setup") || activePath.startsWith("/forgot-password");
 
   return (
     <header className="border-b border-border bg-card select-none shrink-0 z-30">
@@ -68,7 +71,7 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
             </span>
           </div>
 
-          {state.tabs.map((tab) => {
+          {!isAuthOrSetup && state.tabs.map((tab) => {
             const isActive = tab.id === state.activeTabId;
             return (
               <div
@@ -105,91 +108,68 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
             );
           })}
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            disabled={atTabLimit}
-            onClick={() => window.electronAPI?.createTab(ROUTES.HOME)}
-            className="h-7 w-7 text-muted-foreground hover:text-foreground shrink-0 disabled:opacity-40"
-            title={atTabLimit ? `Max ${state.maxTabs} tabs open` : "New Chromium Tab (Ctrl+T)"}
-          >
-            <GoogleIcon name="add" className="text-sm" />
-          </Button>
+          {!isAuthOrSetup && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled={atTabLimit}
+              onClick={() => window.electronAPI?.createTab(ROUTES.HOME)}
+              className="h-7 w-7 text-muted-foreground hover:text-foreground shrink-0 disabled:opacity-40"
+              title={atTabLimit ? `Max ${state.maxTabs} tabs open` : "New Chromium Tab (Ctrl+T)"}
+            >
+              <GoogleIcon name="add" className="text-sm" />
+            </Button>
+          )}
         </div>
 
         <div style={NO_DRAG_STYLE} className="flex items-center gap-1.5 shrink-0">
-          <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0 border-border text-muted-foreground hidden md:inline-flex">
-            {store?.currencyCode || "PKR"}
-          </Badge>
+          {!isAuthOrSetup && (
+            <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0 border-border text-muted-foreground hidden md:inline-flex">
+              {store?.currencyCode || "PKR"}
+            </Badge>
+          )}
 
           <ThemeToggle showLabel className="h-7 text-xs px-2 gap-1" />
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => window.electronAPI?.navigateTab(ROUTES.SYSTEM)}
-            className="h-7 text-xs px-2 gap-1 text-muted-foreground hover:text-foreground hidden sm:flex"
-            title="System & Shortcuts (F9 / Ctrl+/)"
-          >
-            <GoogleIcon name="keyboard" className="text-xs" />
-            <span className="text-[10px] font-mono">F9</span>
-          </Button>
+          {!isAuthOrSetup && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => window.electronAPI?.navigateTab(ROUTES.SYSTEM)}
+              className="h-7 text-xs px-2 gap-1 text-muted-foreground hover:text-foreground hidden sm:flex"
+              title="System & Shortcuts (F9 / Ctrl+/)"
+            >
+              <GoogleIcon name="keyboard" className="text-xs" />
+              <span className="text-[10px] font-mono">F9</span>
+            </Button>
+          )}
 
-          <div className="flex items-center gap-1 pl-1.5 border-l border-border text-xs">
-            <span className="font-medium text-foreground hidden lg:inline text-xs truncate max-w-[100px]">
-              {session?.name || "Cashier"}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={handleSignOut}
-              className="h-7 w-7 text-muted-foreground hover:text-destructive"
-              title="Sign Out"
-            >
-              <GoogleIcon name="logout" className="text-sm" />
-            </Button>
-          </div>
+          {!isAuthOrSetup && (
+            <div className="flex items-center gap-1 pl-1.5 border-l border-border text-xs">
+              <span className="font-medium text-foreground hidden lg:inline text-xs truncate max-w-[100px]">
+                {session?.name || "Cashier"}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={handleSignOut}
+                className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                title="Sign Out"
+              >
+                <GoogleIcon name="logout" className="text-sm" />
+              </Button>
+            </div>
+          )}
 
-          <div className="flex items-center pl-1 border-l border-border">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => window.electronAPI?.minimize()}
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
-              title="Minimize"
-            >
-              <GoogleIcon name="minimize" className="text-sm" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => window.electronAPI?.maximize()}
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
-              title="Maximize / Restore"
-            >
-              <GoogleIcon name="crop_square" className="text-xs" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => window.electronAPI?.close()}
-              className="h-7 w-7 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
-              title="Close Window"
-            >
-              <GoogleIcon name="close" className="text-sm" />
-            </Button>
-          </div>
+          <WindowControls />
         </div>
       </div>
 
       {/* Row 2: Back/Forward/Reload + Quick Action Shortcuts Bar */}
-      <WorkspaceQuickBar canGoBack={state.canGoBack} canGoForward={state.canGoForward} />
+      {!isAuthOrSetup && <WorkspaceQuickBar canGoBack={state.canGoBack} canGoForward={state.canGoForward} />}
     </header>
   );
 }

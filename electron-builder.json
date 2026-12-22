@@ -5,7 +5,7 @@
   "electronVersion": "45.0.0",
   "copyright": "Copyright © 2026",
   "directories": {
-    "output": "dist-electron"
+    "output": "build/electron"
   },
   "files": [
     "electron/**/*",
@@ -13,20 +13,20 @@
   ],
   "extraResources": [
     {
-      "from": ".next/standalone",
+      "from": "build/staging/frontend",
       "to": "standalone"
     },
     {
-      "from": ".next/standalone/node_modules",
+      "from": "build/staging/frontend/node_modules",
       "to": "standalone/node_modules"
     },
     {
-      "from": "../crm-backend/dist",
-      "to": "backend/dist"
+      "from": "build/staging/backend",
+      "to": "backend"
     },
     {
-      "from": "../crm-backend/package.json",
-      "to": "backend/package.json"
+      "from": "build/staging/backend/node_modules",
+      "to": "backend/node_modules"
     }
   ],
   "win": {
@@ -49,7 +49,7 @@
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "Shop CRM",
-    "uninstallDisplayName": "Shop CRM"
+    "artifactName": "${productName} Setup ${version}.${ext}"
   },
   "portable": {
     "artifactName": "${productName}-Portable-${version}.${ext}"

@@ -40,6 +40,7 @@ const SETTINGS_GROUPS = [
       { href: "/settings/shortcuts", label: "Keyboard Shortcuts", icon: "keyboard" },
       { href: "/settings/theme", label: "Theme & Appearance", icon: "palette" },
       { href: "/settings/activity", label: "Global Activity Log", icon: "history" },
+      { href: "/settings/logs", label: "System Logs", icon: "terminal" },
       { href: "/settings/system", label: "System & Diagnostics", icon: "dns" },
     ],
   },
@@ -57,7 +58,7 @@ export function SettingsSidebar() {
             {grp.title}
           </p>
           {grp.items.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Button
                 key={item.href}

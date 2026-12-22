@@ -39,7 +39,7 @@ if (!parsed.success) {
   const issues = parsed.error.issues.map((i) => `  - [${i.path.join(".") || "ENV"}]: ${i.message}`).join("\n");
   const errorMessage = `\n========================================================\n❌ CRITICAL ENVIRONMENT CONFIGURATION ERROR:\n${issues}\n========================================================\n`;
   console.error(errorMessage);
-  throw new Error("Application startup aborted due to missing or invalid environment variables.");
+  throw new Error(`Application startup aborted due to missing or invalid environment variables. ${parsed.error} `);
 }
 
 export const env = parsed.data;

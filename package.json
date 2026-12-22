@@ -1,13 +1,16 @@
 {
   "name": "shops-app-monorepo",
   "version": "1.0.0",
+  "description": "Shop CRM Desktop Application",
+  "author": "Shop CRM",
   "private": true,
+  "main": "electron/main.js",
   "packageManager": "npm@11.20.0",
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run api:build && npm run electron:start --workspace=crm-frontend",
+    "dev": "npm run desktop:start",
     "build": "turbo build",
     "lint": "turbo lint",
     "test": "vitest run",
@@ -25,10 +28,11 @@
     "api:dev": "npm run start:dev --workspace=crm-backend",
     "api:build": "npm run build --workspace=crm-backend",
     "api:start": "npm run start --workspace=crm-backend",
-    "desktop:dev": "npm run api:build && npm run electron:start --workspace=crm-frontend",
-    "desktop:start": "npm run api:build && npm run electron:start --workspace=crm-frontend",
-    "desktop:pack": "npm run api:build && npm run electron:pack --workspace=crm-frontend",
-    "desktop:build": "npm run api:build && npm run electron:dist --workspace=crm-frontend"
+    "desktop:prepare": "npm run api:build && npm run build --workspace=crm-frontend && node scripts/prepare-desktop-build.js",
+    "desktop:dev": "npm run desktop:prepare && node scripts/launch-electron.js",
+    "desktop:start": "npm run desktop:prepare && node scripts/launch-electron.js",
+    "desktop:pack": "npm run desktop:prepare && node scripts/build-desktop.js --dir",
+    "desktop:build": "npm run desktop:prepare && node scripts/build-desktop.js"
   },
   "devDependencies": {
     "@nestjs/testing": "^11.0.11",

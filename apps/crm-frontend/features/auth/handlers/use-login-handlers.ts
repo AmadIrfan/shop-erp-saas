@@ -71,7 +71,7 @@ export function useLoginHandlers() {
 
       if (res.success) {
         setTimeout(() => {
-          router.push(ROUTES.HOME);
+          router.replace(ROUTES.HOME);
         }, 800);
       } else {
         setState((prev) => ({ ...prev, isSubmitting: false }));

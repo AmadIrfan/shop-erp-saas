@@ -61,6 +61,20 @@ export const apiClient = {
       return response;
     } catch (err: unknown) {
       const errMsg = getErrorMessage(err, "Operation failed");
+      if (isClient) {
+        void fetch(`${API_BASE_URL}/api/logs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            level: "EXCEPTION",
+            source: "FRONTEND",
+            action: "CLIENT_ACTION_EXCEPTION",
+            message: errMsg,
+            routePath: window.location.pathname,
+            stackTrace: err instanceof Error ? err.stack || null : null,
+          }),
+        }).catch(() => {});
+      }
       if (isClient && !silent) {
         handleClientError(err, errMsg, activeToastId);
       }

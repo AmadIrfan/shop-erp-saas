@@ -3,6 +3,11 @@ const path = require("path");
 
 const MAX_TABS = 5;
 const TOP_BAR_HEIGHT = 72;
+const COMPACT_BAR_HEIGHT = 40;
+
+function isAuthOrSetupPath(routePath) {
+  return routePath.startsWith("/login") || routePath.startsWith("/setup") || routePath.startsWith("/forgot-password");
+}
 
 function resolveTitleFromUrl(urlStr) {
   try {
@@ -52,9 +57,11 @@ function createTabManager(mainWindow, baseUrl) {
   function layoutActiveView() {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     const [width, height] = mainWindow.getContentSize();
+    const active = tabs.find((t) => t.id === activeTabId);
+    const barHeight = active && isAuthOrSetupPath(active.path) ? COMPACT_BAR_HEIGHT : TOP_BAR_HEIGHT;
     for (const tab of tabs) {
       if (tab.id === activeTabId) {
-        tab.view.setBounds({ x: 0, y: TOP_BAR_HEIGHT, width, height: Math.max(0, height - TOP_BAR_HEIGHT) });
+        tab.view.setBounds({ x: 0, y: barHeight, width, height: Math.max(0, height - barHeight) });
         tab.view.setVisible(true);
       } else {
         tab.view.setVisible(false);
@@ -139,6 +146,7 @@ function createTabManager(mainWindow, baseUrl) {
         tab.title = next.title;
         tab.icon = next.icon;
         tab.path = next.path;
+        if (tab.id === activeTabId) layoutActiveView();
         broadcast();
       }
     };

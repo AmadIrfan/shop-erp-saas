@@ -17,6 +17,7 @@ export const INITIAL_KEYBOARD_SHORTCUTS = [
   { actionCode: "NAV_SETTINGS_PAYMENTS", actionName: "Open Payment Methods Settings", keyCombination: "Alt+P", category: "NAVIGATION", isEnabled: true, displayOrder: 15 },
   { actionCode: "NAV_SETTINGS_TEMPLATES", actionName: "Open Message Templates Settings", keyCombination: "Alt+M", category: "NAVIGATION", isEnabled: true, displayOrder: 16 },
   { actionCode: "NAV_SETTINGS_BACKUPS", actionName: "Open Cloud & Local Backups Settings", keyCombination: "Alt+B", category: "NAVIGATION", isEnabled: true, displayOrder: 17 },
+  { actionCode: "NAV_SETTINGS_LOGS", actionName: "Open System Logs & Exception Trace", keyCombination: "Alt+G", category: "NAVIGATION", isEnabled: true, displayOrder: 18 },
   { actionCode: "FOCUS_SEARCH", actionName: "Quick Search Focus", keyCombination: "Ctrl+K", category: "NAVIGATION", isEnabled: true, displayOrder: 18 },
   { actionCode: "SEARCH_PRODUCT", actionName: "Focus Barcode / Product Search", keyCombination: "Alt+S", category: "NAVIGATION", isEnabled: true, displayOrder: 19 },
   // WORKSPACE TABS (Electron Multi-Tab Shell)

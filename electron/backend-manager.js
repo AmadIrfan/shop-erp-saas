@@ -50,7 +50,7 @@ function resolveBackendPaths(app) {
     const backendDir = path.join(process.resourcesPath, "backend");
     return { backendEntry, backendDir };
   }
-  const backendDir = path.resolve(app.getAppPath(), "..", "crm-backend");
+  const backendDir = path.resolve(app.getAppPath(), "apps", "crm-backend");
   const backendEntry = path.join(backendDir, "dist", "main.js");
   return { backendEntry, backendDir };
 }
@@ -72,12 +72,12 @@ async function ensureBackendRunning(app, port = 4000) {
   }
 
   console.log(`[Electron] Starting crm-backend on port ${port}...`);
-  const rootNodeModules = path.resolve(app.getAppPath(), "..", "..", "node_modules");
+  const rootNodeModules = path.resolve(app.getAppPath(), "node_modules");
   const tsconfigRegister = path.join(rootNodeModules, "tsconfig-paths", "register.js");
   const execArgv = fs.existsSync(tsconfigRegister) ? ["-r", tsconfigRegister] : [];
   const installRoot = app.isPackaged
     ? path.dirname(app.getPath("exe"))
-    : path.resolve(app.getAppPath(), "..", "..");
+    : app.getAppPath();
   const appDataDir = process.env.APP_DATA_DIR || path.join(installRoot, "ShopPOS_Data");
 
   backendProcess = fork(backendEntry, [], {

@@ -23,6 +23,8 @@ export const ROUTES = {
   SETTINGS_PAYMENTS: "/settings/payments",
   SETTINGS_TEMPLATES: "/settings/templates",
   SETTINGS_BACKUPS: "/settings/backups",
+  SETTINGS_LOGS: "/settings/logs",
+  SETTINGS_LOG_DETAILS: (id: string) => `/settings/logs/${id}`,
   SHORTCUTS: "/shortcuts",
   SYSTEM: "/system",
   CATEGORY_DETAILS: (id: string) => `/categories/${id}`,

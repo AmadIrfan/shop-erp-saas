@@ -8,6 +8,7 @@ import { ensurePosTablesAndColumns } from "./pos-migration";
 import { ensureProvenanceColumns } from "./provenance-migration";
 import { ensureMessageTemplatesTableAndSeeds } from "./template-queries";
 import { ensureBackupTablesAndColumns } from "./backup-migration";
+import { ensureSystemLogsTable } from "./system-logs-migration";
 import {
   INITIAL_CURRENCIES,
   INITIAL_COUNTRIES,
@@ -172,6 +173,7 @@ export async function ensureDatabaseAndTablesExist(connectionString?: string): P
       await ensureProvenanceColumns(client);
       await ensureMessageTemplatesTableAndSeeds(client);
       await ensureBackupTablesAndColumns(client);
+      await ensureSystemLogsTable(client);
       console.log("[AutoMigrate] Baseline metadata, catalog, tiles & reasons synchronized successfully.");
 
       isDbReady = true;
