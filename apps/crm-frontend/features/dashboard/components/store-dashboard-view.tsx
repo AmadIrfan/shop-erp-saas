@@ -3,6 +3,7 @@
 import * as React from "react";
 import { DashboardSearchBar } from "./dashboard-search-bar";
 import { DashboardMetroGrid } from "./dashboard-metro-grid";
+import { DashboardInProgressWidget } from "./dashboard-inprogress-widget";
 import { ConfigureWidgetsDialog } from "./configure-widgets-dialog";
 import { DashboardTrashDialog } from "./dashboard-trash-dialog";
 import { Button } from "@/components/ui/button";
@@ -76,8 +77,16 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
         tiles={visibleTiles}
         metrics={state.metrics}
         currencySymbol={currencySymbol}
+        isLoading={state.isLoading}
         onTileClick={handleTileClick}
         onOpenConfigure={handleOpenConfigure}
+      />
+
+      {/* 3. Bottom-Left In-Progress Notifications (shown only when triggered) */}
+      <DashboardInProgressWidget
+        currencySymbol={currencySymbol}
+        lowStockCount={state.metrics.lowStockCount}
+        onNavigate={handleTileClick}
       />
 
       {/* 3. [+] Configure Widgets Modal Dialog with Reorder controls */}

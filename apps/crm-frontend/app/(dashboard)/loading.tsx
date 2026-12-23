@@ -1,6 +1,6 @@
+import React from "react";
 import { DashboardLoadingView } from "@/features/dashboard";
 
-export default function DashboardLoading() {
+export default function DashboardLoadingPage() {
   return <DashboardLoadingView />;
 }
-

@@ -28,7 +28,7 @@ function isPortOpen(port, host = "127.0.0.1") {
   });
 }
 
-function waitForBackend(port, timeoutMs = 45000) {
+function waitForBackend(port, timeoutMs = 90000) {
   const start = Date.now();
   return new Promise((resolve, reject) => {
     const check = async () => {
@@ -36,7 +36,7 @@ function waitForBackend(port, timeoutMs = 45000) {
       if (await isPortOpen(port)) return resolve();
       if (Date.now() - start > timeoutMs) {
         stopBackendServer();
-        const extra = lastBackendError ? `\n\nBackend error log:\n${lastBackendError}` : "";
+        const extra = lastBackendError ? `\n\nBackend log:\n${lastBackendError}` : "";
         return reject(new Error(`Backend API startup timed out after ${timeoutMs}ms on port ${port}${extra}`));
       }
       setTimeout(check, 250);
@@ -97,7 +97,9 @@ async function ensureBackendRunning(app, port = 4000) {
   });
 
   backendProcess.stdout?.on("data", (data) => {
-    console.log(`[Backend API]: ${data}`);
+    const msg = data.toString();
+    console.log(`[Backend API]: ${msg}`);
+    lastBackendError = (lastBackendError + "\n" + msg).trim().slice(-1000);
   });
 
   backendProcess.stderr?.on("data", (data) => {

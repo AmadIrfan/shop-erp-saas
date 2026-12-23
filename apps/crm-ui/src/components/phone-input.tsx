@@ -73,11 +73,13 @@ export function PhoneInput({
   };
 
   const control = (
-    <div className={cn("flex items-center gap-1.5 w-full", className)}>
-      <div className="w-24 shrink-0">
+    <div className={cn("flex items-center gap-2 w-full", className)}>
+      <div className="w-28 shrink-0">
         <CustomSelect
           value={state.country}
           options={COUNTRY_OPTIONS}
+          searchable={false}
+          triggerClassName="h-9 text-xs font-mono"
           disabled={disabled}
           onChange={(v) => setState({ country: v as CountryCode })}
         />

@@ -21,7 +21,7 @@ export function CustomerFilterPanel({ filters, onToggleFilter }: CustomerFilterP
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               {grp.label}
             </p>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className={`grid gap-1.5 ${grp.options.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
               {grp.options.map((opt) => {
                 const isSelected = currentVal === opt.value;
                 return (

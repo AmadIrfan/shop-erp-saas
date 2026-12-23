@@ -29,34 +29,34 @@ export function ReorderableWidgetItem({
   const colorClass = METRO_COLOR_CLASSES[tile.color] || METRO_COLOR_CLASSES.blue;
 
   return (
-    <div className="flex items-center justify-between gap-3 p-2.5 bg-card border border-border/80 rounded-md shadow-xs transition-all hover:border-primary/40">
+    <div className="flex items-center justify-between gap-2 p-1.5 bg-card border border-border/80 rounded-md transition-all hover:border-primary/40">
       {/* Left: Position & Icon & Info */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         <Badge
           variant="outline"
-          className="h-6 w-6 p-0 flex items-center justify-center font-mono text-[11px] font-bold text-muted-foreground shrink-0 rounded-sm"
+          className="h-5 w-5 p-0 flex items-center justify-center font-mono text-[10px] font-bold text-muted-foreground shrink-0 rounded-sm"
         >
           {index + 1}
         </Badge>
 
         <div
-          className={`h-8 w-8 rounded-sm flex items-center justify-center text-white shrink-0 shadow-xs ${colorClass}`}
+          className={`h-7 w-7 rounded-sm flex items-center justify-center text-white shrink-0 ${colorClass}`}
         >
-          <AppIcon name={tile.icon} className="text-base" />
+          <AppIcon name={tile.icon} className="text-sm" />
         </div>
 
         <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span className="text-xs font-semibold text-foreground truncate">
               {tile.title}
             </span>
             {tile.hotkey && (
-              <kbd className="px-1 py-0.2 rounded-xs bg-muted text-[9px] font-mono border border-border text-muted-foreground uppercase">
+              <kbd className="px-1 rounded-xs bg-muted text-[9px] font-mono border border-border text-muted-foreground uppercase">
                 {tile.hotkey}
               </kbd>
             )}
           </div>
-          <span className="text-[10px] text-muted-foreground truncate">
+          <span className="text-[10px] text-muted-foreground truncate leading-tight">
             {tile.subtitle}
           </span>
         </div>
@@ -70,7 +70,7 @@ export function ReorderableWidgetItem({
           size="sm"
           disabled={isFirst}
           onClick={() => onMoveUp(index)}
-          className="h-7 w-7 p-0 rounded-sm text-muted-foreground hover:text-foreground"
+          className="h-6 w-6 p-0 rounded-sm text-muted-foreground hover:text-foreground"
           title="Move up"
           aria-label={`Move ${tile.title} up`}
         >
@@ -83,7 +83,7 @@ export function ReorderableWidgetItem({
           size="sm"
           disabled={isLast}
           onClick={() => onMoveDown(index)}
-          className="h-7 w-7 p-0 rounded-sm text-muted-foreground hover:text-foreground"
+          className="h-6 w-6 p-0 rounded-sm text-muted-foreground hover:text-foreground"
           title="Move down"
           aria-label={`Move ${tile.title} down`}
         >

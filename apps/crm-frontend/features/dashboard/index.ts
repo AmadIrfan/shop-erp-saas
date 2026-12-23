@@ -16,6 +16,8 @@ export * from "./components/dashboard-add-tile";
 export * from "./components/dashboard-metro-grid";
 export * from "./components/dashboard-search-bar";
 export * from "./components/dashboard-loading-view";
+export * from "./components/dashboard-kpi-strip";
+export * from "./components/dashboard-inprogress-widget";
 export * from "./components/configure-widget-item";
 export * from "./components/configure-widgets-dialog";
 export * from "./components/store-dashboard-view";

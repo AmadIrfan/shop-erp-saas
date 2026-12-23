@@ -17,6 +17,7 @@ export const INITIAL_CUSTOMER_FORM: CustomerFormValues = {
   imageUrl: "",
   phone: "",
   secondaryPhones: [],
+  sameWhatsappAsPhone: true,
   whatsappNumber: "",
   cnic: "",
   email: "",

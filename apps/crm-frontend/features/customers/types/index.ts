@@ -89,6 +89,7 @@ export interface CustomerFormValues {
   imageUrl: string;
   phone: string;
   secondaryPhones: string[];
+  sameWhatsappAsPhone?: boolean;
   whatsappNumber: string;
   cnic: string;
   email: string;

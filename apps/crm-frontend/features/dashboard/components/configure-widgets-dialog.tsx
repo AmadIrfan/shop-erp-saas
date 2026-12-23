@@ -68,31 +68,31 @@ export function ConfigureWidgetsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-6 rounded-md">
-        <DialogHeader className="pb-3 border-b border-border">
+      <DialogContent className="max-w-md max-h-[95vh] flex flex-col p-4 rounded-md gap-2">
+        <DialogHeader className="pb-2 border-b border-border space-y-0.5">
           <div className="flex items-center gap-2">
-            <AppIcon name="dashboard_customize" className="text-primary text-xl" />
-            <DialogTitle className="text-base font-bold">
+            <AppIcon name="dashboard_customize" className="text-primary text-lg" />
+            <DialogTitle className="text-sm font-bold">
               {DASHBOARD_LABELS.DIALOG_TITLE}
             </DialogTitle>
           </div>
-          <DialogDescription className="text-xs text-muted-foreground mt-1">
-            Pin widgets and change their exact order on your POS terminal dashboard.
+          <DialogDescription className="text-[11px] text-muted-foreground">
+            Pin widgets and set their order on your dashboard.
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="reorder" className="w-full flex-1 flex flex-col overflow-hidden py-2">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="reorder" className="text-xs">
-              Reorder Layout ({pendingTileIds.length})
+        <Tabs defaultValue="reorder" className="w-full flex-1 flex flex-col overflow-hidden">
+          <TabsList className="grid w-full grid-cols-2 h-8">
+            <TabsTrigger value="reorder" className="text-xs h-7">
+              Reorder ({pendingTileIds.length})
             </TabsTrigger>
-            <TabsTrigger value="select" className="text-xs">
+            <TabsTrigger value="select" className="text-xs h-7">
               Select & Pin ({allTiles.length})
             </TabsTrigger>
           </TabsList>
 
           {/* Tab 1: Reorder Pinned */}
-          <TabsContent value="reorder" className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[260px] max-h-[46vh]">
+          <TabsContent value="reorder" className="flex-1 overflow-y-auto space-y-1.5 pr-1 pt-2 max-h-[52vh]">
             {orderedPinnedTiles.length === 0 ? (
               <EmptyState
                 size="sm"
@@ -117,28 +117,28 @@ export function ConfigureWidgetsDialog({
 
           {/* Tab 2: Select & Pin Catalog */}
           <TabsContent value="select" className="flex-1 flex flex-col overflow-hidden">
-            <div className="py-2 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-              <div className="w-full sm:max-w-xs">
+            <div className="py-1.5 flex items-center justify-between gap-2">
+              <div className="flex-1">
                 <SearchInput
                   value={filter}
                   onChange={setFilter}
                   onClear={() => setFilter("")}
                   placeholder="Filter widgets..."
-                  className="h-8 text-xs bg-muted/40"
-                  inputClassName="h-8 text-xs"
+                  className="h-7 text-xs bg-muted/40"
+                  inputClassName="h-7 text-xs"
                 />
               </div>
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                <Button type="button" variant="outline" size="sm" onClick={onResetMinimal} className="text-xs h-8 rounded-md">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Button type="button" variant="outline" size="sm" onClick={onResetMinimal} className="text-[11px] h-7 px-2 rounded-md">
                   {DASHBOARD_LABELS.RESET_TILES_BTN}
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={onSelectAll} className="text-xs h-8 rounded-md">
+                <Button type="button" variant="outline" size="sm" onClick={onSelectAll} className="text-[11px] h-7 px-2 rounded-md">
                   {DASHBOARD_LABELS.SELECT_ALL_BTN}
                 </Button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[220px] max-h-[38vh]">
+            <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 max-h-[46vh]">
               {filteredCatalog.map((tile) => (
                 <ConfigureWidgetItem
                   key={tile.id}
@@ -152,17 +152,17 @@ export function ConfigureWidgetsDialog({
         </Tabs>
 
         {/* Footer Actions */}
-        <DialogFooter className="pt-3 border-t border-border flex items-center justify-between sm:justify-between w-full">
-          <span className="text-xs font-mono text-muted-foreground">
-            {pendingTileIds.length} of {allTiles.length} widgets active
+        <DialogFooter className="pt-2.5 border-t border-border flex items-center justify-between sm:justify-between w-full">
+          <span className="text-[11px] font-mono text-muted-foreground">
+            {pendingTileIds.length}/{allTiles.length} active
           </span>
 
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSaving} className="text-xs h-8 rounded-md">
+          <div className="flex items-center gap-1.5">
+            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSaving} className="text-xs h-7 px-2.5 rounded-md">
               Cancel
             </Button>
-            <Button type="button" variant="default" size="sm" onClick={onSave} disabled={isSaving || pendingTileIds.length === 0} className="text-xs h-8 rounded-md font-semibold shadow-xs">
-              {isSaving ? "Saving to Database..." : "Save Layout to DB"}
+            <Button type="button" variant="default" size="sm" onClick={onSave} disabled={isSaving || pendingTileIds.length === 0} className="text-xs h-7 px-3 rounded-md font-semibold">
+              {isSaving ? "Saving..." : "Save Layout"}
             </Button>
           </div>
         </DialogFooter>

@@ -90,13 +90,13 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
   });
 
   return (
-    <div className="w-full space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3.5 py-2.5">
-        <div className="flex items-center gap-3">
+    <div className="w-full space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3 py-2">
+        <div className="flex items-center gap-2.5">
           <PageBackButton href={ROUTES.DASHBOARD} label="Dashboard" />
           <div>
-            <h1 className="text-base font-bold text-foreground flex items-center gap-2"><GoogleIcon name="group" className="text-primary text-lg" />Customers Directory ({filteredCustomers.length})</h1>
-            <p className="text-xs text-muted-foreground">Customer profiles, multi-contact details, and linked 10-digit invoices.</p>
+            <h1 className="text-sm font-bold text-foreground flex items-center gap-1.5"><GoogleIcon name="group" className="text-primary text-base" />Customers Directory ({filteredCustomers.length})</h1>
+            <p className="text-[11px] text-muted-foreground">Customer profiles, multi-contact details, and linked invoices.</p>
           </div>
         </div>
         <Button type="button" size="sm" onClick={() => router.push(`${pathname}?action=new`)}>
@@ -104,16 +104,27 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
         </Button>
       </div>
 
-      <Card className="p-2.5 bg-card border-border rounded-md space-y-2">
+      <Card className="p-2 bg-card border-border rounded-md space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="w-full sm:w-80">
             <AppSearchBar value={state.search} onChange={(v) => setState((p) => ({ ...p, search: v }))} isLoading={state.isLoading} placeholder="Search name, phone, WhatsApp, CNIC, email..." />
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-40">
-              <CustomSelect value={state.sortBy} options={CUSTOMER_SORT_OPTIONS} onChange={(v) => setState((p) => ({ ...p, sortBy: v as CustomersPageState["sortBy"] }))} />
+            <div className="w-36">
+              <CustomSelect
+                value={state.sortBy}
+                options={CUSTOMER_SORT_OPTIONS}
+                searchable={false}
+                triggerClassName="h-8 text-xs"
+                onChange={(v) => setState((p) => ({ ...p, sortBy: v as CustomersPageState["sortBy"] }))}
+              />
             </div>
-            <FilterPopover align="end" activeCount={activeFilters.length} onReset={() => setState((p) => ({ ...p, filters: { tier: "", contact: "", activity: "", credit: "", spent: "" } }))}>
+            <FilterPopover
+              align="end"
+              className="w-36 h-8 justify-between"
+              activeCount={activeFilters.length}
+              onReset={() => setState((p) => ({ ...p, filters: { tier: "", contact: "", activity: "", credit: "", spent: "" } }))}
+            >
               <CustomerFilterPanel filters={state.filters} onToggleFilter={setFilter} />
             </FilterPopover>
           </div>
