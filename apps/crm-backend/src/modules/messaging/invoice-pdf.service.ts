@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import PDFDocument from "pdfkit";
+import PDFDocument = require("pdfkit");
 import { eq } from "drizzle-orm";
 import { db, customers, orderItems, orderPayments, orders, storeSettings } from "@/database";
 

@@ -75,7 +75,6 @@ export function CustomerFormDialog({ isOpen, editingCustomer, existingCustomers 
         return (
           <FullScreenDialog
             isOpen={isOpen}
-            className="max-w-7xl mx-auto"
             onClose={onClose}
             title={editingCustomer ? `Edit Customer: ${editingCustomer.name}` : "Create Customer Profile"}
             description="Customer identity, contact channels, delivery details, and credit limits."
@@ -90,7 +89,7 @@ export function CustomerFormDialog({ isOpen, editingCustomer, existingCustomers 
               </div>
             }
           >
-            <Form className="w-full space-y-3">
+            <Form className="w-full max-w-7xl mx-auto space-y-3">
               {dup && (
                 <div className="text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-md px-3 py-2">
                   Possible duplicate: <strong>{dup.name}</strong> already uses this phone or CNIC.

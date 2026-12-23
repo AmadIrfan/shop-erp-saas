@@ -22,7 +22,8 @@ export class PreferencesService {
   }
 
   async saveDashboardTileIds(tileIds: string[], userId?: string) {
-    return await saveUserDashboardPreferences(tileIds, userId);
+    const success = await saveUserDashboardPreferences(tileIds, userId);
+    return { success };
   }
 
   async getShortcuts(storeId?: string) {
