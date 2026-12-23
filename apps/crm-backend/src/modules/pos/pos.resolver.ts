@@ -98,6 +98,16 @@ export class PosResolver {
   }
 
   @Mutation(() => GraphQLJSON)
+  async createSalesReturn(@Args("input", { type: () => GraphQLJSON }) input: Parameters<PosService["createReturn"]>[0]) {
+    return await this.posService.createReturn(input);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async orderReturns(@Args("orderId") orderId: string) {
+    return await this.posService.getReturns(orderId);
+  }
+
+  @Mutation(() => GraphQLJSON)
   async collectOrderPayment(
     @Args("orderId") orderId: string,
     @Args("payments", { type: () => [GraphQLJSON] }) payments: Array<{ paymentMethodCode: string; amount: number; reference?: string }>,

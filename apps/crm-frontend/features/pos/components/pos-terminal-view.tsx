@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { matchesCombo, useOptionalShortcutsContext } from "@/features/shortcuts/context/shortcuts-context";
 import { fetchProductsAction } from "@/features/products/actions";
 import { buildCartItemFromProduct, computePosTotals, POS_ACTIVE_DRAFT_STORAGE_KEY, usePosHandlers, type PosViewState } from "../handlers/use-pos-handlers";
+import { applyCartSessionToState, buildPreviewOrder, createEmptyCartSession, syncActiveCartSessions } from "../utils/cart-utils";
 import { PosCartPanel } from "./pos-cart-panel";
 import { PosTopBar } from "./pos-top-bar";
 import { formatLocalIsoTimestamp } from "@/lib/date-utils";
@@ -37,6 +38,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
     cart: [], discount: 0, payments: [], draftTitle: "", invoiceNotes: "",
     customer: null, heldOrders: initialHeldOrders, isHeldDialogOpen: false,
     isFinalizeDialogOpen: false, isDiscardDialogOpen: false, isAutoSaving: false, receiptOrder: null, autoPrintReceipt: false,
+    cartSessions: [createEmptyCartSession("cart-1", "Cart 1")], activeCartId: "cart-1",
   });
 
   const refreshCatalog = async () => { const res = await fetchProductsAction(); if (res.success && res.data) setProducts(res.data); };
@@ -126,15 +128,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
 
   const currencySymbol = metadata.store?.currencySymbol || "Rs";
   const handlePrintPreview = () => {
-    const preview: PosOrderRecord = {
-      id: state.heldOrderId || "preview", orderNumber: state.activeOrderNumber || "DRAFT-PREVIEW",
-      storeName: defaultStore?.name || metadata.store?.storeName || "Store", subtotal: subtotal.toFixed(2),
-      tax: taxTotal.toFixed(2), discount: state.discount.toFixed(2), total: grandTotal.toFixed(2),
-      amountTendered: "0.00", changeGiven: "0.00", status: "HOLD", paymentMethod: "DRAFT",
-      draftTitle: state.draftTitle, customer: state.customer, notes: state.invoiceNotes, createdAt: formatLocalIsoTimestamp(),
-      items: state.cart.map((c) => ({ productId: c.productId, productName: c.productName, quantity: c.quantity, unitType: c.unitType, unitSymbol: c.unitSymbol, unitPrice: c.unitPrice, lineTotal: c.quantity * c.unitPrice })),
-      payments: [],
-    };
+    const preview = buildPreviewOrder({ state, storeName: defaultStore?.name || metadata.store?.storeName || "Store", subtotal, taxTotal, grandTotal, createdAt: formatLocalIsoTimestamp() });
     setState((p) => ({ ...p, receiptOrder: preview, autoPrintReceipt: false }));
   };
 
@@ -164,9 +158,14 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
         <div className="lg:col-span-5">
           <PosInvoicePanel
             currencySymbol={currencySymbol} activeOrderNumber={state.activeOrderNumber} draftTitle={state.draftTitle}
-            customer={state.customer} cart={state.cart} subtotal={subtotal} taxTotal={taxTotal} taxLabel={taxLabel} discount={state.discount} grandTotal={grandTotal}
+            customer={state.customer} cart={state.cart} cartSessions={state.cartSessions} activeCartId={state.activeCartId}
+            subtotal={subtotal} taxTotal={taxTotal} taxLabel={taxLabel} discount={state.discount} grandTotal={grandTotal}
+            onSelectCartSession={(id) => setState((p) => applyCartSessionToState(p, syncActiveCartSessions(p), id))}
+            onAddCartSession={() => setState((p) => { const s = syncActiveCartSessions(p); const nextId = `cart-${Date.now()}`; return applyCartSessionToState(p, [...s, createEmptyCartSession(nextId, `Cart ${s.length + 1}`)], nextId); })}
+            onCloseCartSession={(id) => setState((p) => { const s = syncActiveCartSessions(p).filter((x) => x.id !== id); return s.length ? applyCartSessionToState(p, s, p.activeCartId === id ? s[0].id : p.activeCartId!) : p; })}
             onDraftTitleChange={(t) => setState((p) => ({ ...p, draftTitle: t }))}
             onQtyChange={(id, qty) => setState((p) => ({ ...p, cart: p.cart.map((c) => (c.productId === id ? { ...c, quantity: qty } : c)) }))}
+            onPriceChange={(id, price) => setState((p) => ({ ...p, cart: p.cart.map((c) => (c.productId === id ? { ...c, unitPrice: price } : c)) }))}
             onToggleUnit={(id) => setState((p) => ({ ...p, cart: p.cart.map((c) => {
               if (c.productId !== id || !c.allowLooseSale) return c;
               const nextType = c.unitType === "PRIMARY" ? "LOOSE" : "PRIMARY";
@@ -185,6 +184,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
       <PosFinalizeDialog isOpen={state.isFinalizeDialogOpen} currencySymbol={currencySymbol} grandTotal={grandTotal} taxTotal={taxTotal}
         orderNumber={state.activeOrderNumber} customerUniquenessRule={metadata.store?.customerUniquenessRule} paymentMethods={metadata.paymentMethods}
         denominations={metadata.denominations} initialCustomer={state.customer} initialNotes={state.invoiceNotes}
+        hasBelowCostItem={state.cart.some((c) => (c.costPrice || 0) > 0 && c.unitPrice < (c.costPrice || 0))}
         onClose={() => setState((p) => ({ ...p, isFinalizeDialogOpen: false }))} onConfirm={async (status, payload) => { await submitOrder(status, payload); }} />
       <PosHeldOrdersDialog isOpen={state.isHeldDialogOpen} heldOrders={state.heldOrders} currencySymbol={currencySymbol}
         onClose={() => setState((p) => ({ ...p, isHeldDialogOpen: false }))} onResume={loadDraftIntoState} />

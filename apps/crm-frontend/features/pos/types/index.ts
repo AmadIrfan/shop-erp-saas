@@ -84,6 +84,9 @@ export interface PosCartItem {
   loosePrice: number;
   packConversionFactor: number;
   unitPrice: number;
+  originalPrice?: number;
+  costPrice?: number;
+  discountPercent?: number;
   unitSymbol: string;
   taxRate: number;
   availablePrimaryStock: number;

@@ -83,6 +83,6 @@ export interface ReportsPageState {
   startDate: string;
   endDate: string;
   storeLocationId: string;
-  tab: "ORDERS" | "TOP_PRODUCTS" | "Z_REPORT";
+  tab: "ORDERS" | "TOP_PRODUCTS" | "Z_REPORT" | "A4_REPORT";
   isLoading: boolean;
 }

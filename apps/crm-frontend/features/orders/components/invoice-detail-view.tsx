@@ -16,6 +16,7 @@ import { ROUTES } from "@/lib/routes";
 import { InvoiceItemsTable } from "./invoice-items-table";
 import { CollectInstallmentDialog } from "./collect-installment-dialog";
 import { AssignCustomerDialog } from "./assign-customer-dialog";
+import { ReturnOrderDialog } from "./return-order-dialog";
 import type { PosOrderRecord, PosStoreInfo } from "@/features/pos/types";
 
 export interface InvoiceDetailViewProps {
@@ -25,8 +26,8 @@ export interface InvoiceDetailViewProps {
 
 export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
   const router = useRouter();
-  const [state, setState] = React.useState<{ isPrintOpen: boolean; isCollectOpen: boolean; isAssignOpen: boolean; composerChannel: MessageChannel | null }>({
-    isPrintOpen: false, isCollectOpen: false, isAssignOpen: false, composerChannel: null,
+  const [state, setState] = React.useState<{ isPrintOpen: boolean; isCollectOpen: boolean; isAssignOpen: boolean; isReturnOpen: boolean; composerChannel: MessageChannel | null }>({
+    isPrintOpen: false, isCollectOpen: false, isAssignOpen: false, isReturnOpen: false, composerChannel: null,
   });
   const sym = store?.currencySymbol || "Rs";
   const { isWhatsappConnected } = useWhatsappConnection();
@@ -55,6 +56,12 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isCollectOpen: true }))}>
               <GoogleIcon name="payments" className="text-sm text-emerald-600" />
               <span>Collect Installment</span>
+            </Button>
+          )}
+          {order.status !== "VOID" && order.status !== "HOLD" && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isReturnOpen: true }))}>
+              <GoogleIcon name="assignment_return" className="text-sm text-amber-600" />
+              <span>Return / Credit</span>
             </Button>
           )}
           <Button type="button" variant="outline" size="sm" onClick={() => {
@@ -126,6 +133,7 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
       <PosReceiptDialog order={state.isPrintOpen ? order : null} store={store} onClose={() => setState((p) => ({ ...p, isPrintOpen: false }))} />
       <CollectInstallmentDialog isOpen={state.isCollectOpen} orderId={order.id} orderNumber={order.orderNumber} balanceDue={balanceDue} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, isCollectOpen: false }))} onCollected={() => router.refresh()} />
       <AssignCustomerDialog isOpen={state.isAssignOpen} orderId={order.id} orderNumber={order.orderNumber} currentCustomerId={order.customer?.id} onClose={() => setState((p) => ({ ...p, isAssignOpen: false }))} onAssigned={() => router.refresh()} />
+      <ReturnOrderDialog isOpen={state.isReturnOpen} order={order} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, isReturnOpen: false }))} onReturned={() => router.refresh()} />
       <MessageComposerDialog
         isOpen={Boolean(state.composerChannel)}
         initialChannel={state.composerChannel || "WHATSAPP"}

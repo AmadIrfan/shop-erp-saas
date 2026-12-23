@@ -75,6 +75,15 @@ ipcMain.on("window-close", () => mainWindow?.close());
 
 ipcMain.handle("tabs-create", (_e, routePath) => tabManager?.createTab(routePath || "/"));
 ipcMain.handle("tabs-get-state", () => tabManager?.getTabsState());
+ipcMain.handle("system-get-printers", async () => {
+  try {
+    if (!mainWindow || mainWindow.isDestroyed()) return [];
+    const list = await mainWindow.webContents.getPrintersAsync();
+    return list.map((p) => ({ name: p.name, displayName: p.displayName || p.name, isDefault: Boolean(p.isDefault) }));
+  } catch {
+    return [];
+  }
+});
 ipcMain.on("tabs-switch", (_e, tabId) => tabManager?.switchTab(tabId));
 ipcMain.on("tabs-close", (_e, tabId) => tabManager?.closeTab(tabId));
 ipcMain.on("tabs-navigate", (_e, routePath) => tabManager?.navigateActiveTab(routePath));

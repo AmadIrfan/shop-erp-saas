@@ -17,8 +17,9 @@ import { DATE_PRESET_OPTIONS, REPORT_TAB_OPTIONS } from "../constants";
 import { useReportsHandlers } from "../handlers/use-reports-handlers";
 import { ReportsKpiStrip } from "./reports-kpi-strip";
 import { ReportsPaymentBreakdown } from "./reports-payment-breakdown";
-import { ReportsSalesChart } from "./reports-sales-chart";
+import { ReportsChartsGrid } from "./reports-charts-grid";
 import { ReportsZPrintable } from "./reports-z-printable";
+import { ReportsA4Printable } from "./reports-a4-printable";
 import type { DailySalesReportPayload, ReportOrderItem, ReportsPageState, TopProductReportItem } from "../types";
 import type { PosStoreInfo } from "@/features/pos/types";
 
@@ -80,9 +81,17 @@ export function ReportsPageView({ initialReport, store }: ReportsPageViewProps) 
           <Badge variant="outline" className="text-[10px] font-mono">Alt+Z</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
+          <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.SETTINGS_REPORT_SCHEDULE)}>
+            <GoogleIcon name="schedule_send" className="text-sm" />
+            <span>Schedule Report</span>
+          </Button>
           <Button type="button" variant="outline" size="sm" onClick={handlers.handleExportCsv}>
             <GoogleIcon name="download" className="text-sm" />
             <span>Export CSV</span>
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={handlers.handlePrintA4Report}>
+            <GoogleIcon name="description" className="text-sm" />
+            <span>Print A4 Report</span>
           </Button>
           <Button type="button" size="sm" onClick={handlers.handlePrintZReport}>
             <GoogleIcon name="print" className="text-sm" />
@@ -112,18 +121,24 @@ export function ReportsPageView({ initialReport, store }: ReportsPageViewProps) 
 
       <div className="space-y-2.5 print:hidden">
         <ReportsKpiStrip summary={state.report.summary} currencySymbol={sym} />
+        <ReportsChartsGrid
+          trend={state.report.trend}
+          paymentBreakdown={state.report.paymentBreakdown}
+          topProducts={state.report.topProducts}
+          cashierBreakdown={state.report.cashierBreakdown}
+          currencySymbol={sym}
+        />
         <ReportsPaymentBreakdown
           items={state.report.paymentBreakdown}
           currencySymbol={sym}
           totalCollected={Number(state.report.summary.netCollectedRevenue) || 0}
         />
-        <ReportsSalesChart trend={state.report.trend} currencySymbol={sym} />
       </div>
 
       <Card className="bg-card border-border rounded-md overflow-hidden print:border-none print:shadow-none">
         <div className="px-3 py-2 border-b border-border/60 flex flex-wrap items-center justify-between gap-2 print:hidden">
           <div className="w-full sm:w-auto">
-            <OptionButtonGroup value={state.tab} options={REPORT_TAB_OPTIONS} columns={3} onChange={(v) => setState((p) => ({ ...p, tab: v }))} />
+            <OptionButtonGroup value={state.tab} options={REPORT_TAB_OPTIONS} columns={4} onChange={(v) => setState((p) => ({ ...p, tab: v }))} />
           </div>
           <span className="text-[11px] font-mono text-muted-foreground">
             {state.report.orders.length} order(s) • {state.report.startDate} to {state.report.endDate}
@@ -151,6 +166,11 @@ export function ReportsPageView({ initialReport, store }: ReportsPageViewProps) 
         {state.tab === "Z_REPORT" && (
           <div className="p-4 print:p-0">
             <ReportsZPrintable report={state.report} store={store} selectedLocationName={selectedLocationName} />
+          </div>
+        )}
+        {state.tab === "A4_REPORT" && (
+          <div className="p-4 print:p-0">
+            <ReportsA4Printable report={state.report} store={store} selectedLocationName={selectedLocationName} />
           </div>
         )}
       </Card>

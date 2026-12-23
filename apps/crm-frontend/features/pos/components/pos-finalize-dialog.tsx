@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { showToast } from "@/lib/toast";
+import { Input } from "@/components/ui/input";
+import { verifyUserPinAction } from "@/features/auth/actions";
 import { searchPosCustomersAction, upsertPosCustomerAction } from "../actions/customer-actions";
 import { PosFinalizePaymentSection } from "./pos-finalize-payment-section";
 import { PosFinalizeCustomerSection } from "./pos-finalize-customer-section";
@@ -22,6 +24,7 @@ export interface PosFinalizeDialogProps {
   denominations: PosDenomination[];
   initialCustomer: PosCustomerRecord | null;
   initialNotes: string;
+  hasBelowCostItem?: boolean;
   onClose: () => void;
   onConfirm: (
     status: "COMPLETED" | "PENDING_PAYMENT",
@@ -31,18 +34,18 @@ export interface PosFinalizeDialogProps {
 
 export function PosFinalizeDialog({
   isOpen, currencySymbol, grandTotal, taxTotal, orderNumber, customerUniquenessRule,
-  paymentMethods, denominations, initialCustomer, initialNotes, onClose, onConfirm,
+  paymentMethods, denominations, initialCustomer, initialNotes, hasBelowCostItem, onClose, onConfirm,
 }: PosFinalizeDialogProps) {
   const [state, setState] = React.useState<{
     step: 1 | 2; billingMode: "PAY_NOW" | "PAY_ON_DELIVERY"; selectedCode: string; amountInput: string;
     referenceInput: string; payments: PosPaymentEntry[]; customerSearch: string; searchResults: PosCustomerRecord[];
     isSearching: boolean; customerId?: string; customerName: string; customerPhone: string;
-    customerCnic: string; customerEmail: string; notes: string; isSubmitting: boolean;
+    customerCnic: string; customerEmail: string; notes: string; managerPin: string; isSubmitting: boolean;
   }>({
     step: 1, billingMode: "PAY_NOW", selectedCode: paymentMethods[0]?.code || "CASH", amountInput: grandTotal.toFixed(2),
     referenceInput: "", payments: [], customerSearch: "", searchResults: [], isSearching: false,
     customerId: initialCustomer?.id, customerName: initialCustomer?.name || "", customerPhone: initialCustomer?.phone || "",
-    customerCnic: initialCustomer?.cnic || "", customerEmail: initialCustomer?.email || "", notes: initialNotes, isSubmitting: false,
+    customerCnic: initialCustomer?.cnic || "", customerEmail: initialCustomer?.email || "", notes: initialNotes, managerPin: "", isSubmitting: false,
   });
 
   React.useEffect(() => {
@@ -91,6 +94,11 @@ export function PosFinalizeDialog({
   };
 
   const handleSubmit = async (autoPrint: boolean) => {
+    if (hasBelowCostItem) {
+      if (!state.managerPin.trim()) { showToast.error("Owner/Manager PIN is required for below-cost items."); return; }
+      const pinRes = await verifyUserPinAction("manager-override", state.managerPin.trim());
+      if (!pinRes.success) { showToast.error(pinRes.error || "Invalid Owner/Manager PIN."); return; }
+    }
     const isPayLater = state.billingMode === "PAY_ON_DELIVERY";
     const finalPayments = isPayLater ? [] : state.payments.length > 0 ? state.payments : selectedMethod
       ? [{ id: `${selectedMethod.code}-${Date.now()}`, paymentMethodCode: selectedMethod.code, displayName: selectedMethod.displayName, amount: Number(state.amountInput) || grandTotal, reference: selectedMethod.requiresReference ? state.referenceInput.trim() : undefined }]
@@ -143,7 +151,14 @@ export function PosFinalizeDialog({
             }}
           />
         ) : (
-          <PosFinalizeCustomerSection
+          <div className="space-y-2.5">
+            {hasBelowCostItem && (
+              <div className="p-2.5 rounded-md border border-destructive/40 bg-destructive/10 space-y-1.5">
+                <p className="text-xs font-semibold text-destructive">Below-cost price override detected — enter Owner/Manager PIN to authorize:</p>
+                <Input type="password" inputMode="numeric" value={state.managerPin} onChange={(e) => setState((p) => ({ ...p, managerPin: e.target.value.replace(/\D/g, "").slice(0, 6) }))} placeholder="Enter Owner/Manager PIN" className="h-8 text-xs font-mono" />
+              </div>
+            )}
+            <PosFinalizeCustomerSection
             customerSearch={state.customerSearch} searchResults={state.searchResults} isSearching={state.isSearching} linkedCustomerId={state.customerId}
             customerName={state.customerName} customerPhone={state.customerPhone} customerCnic={state.customerCnic} customerEmail={state.customerEmail} notes={state.notes}
             isCustomerRequired={
@@ -157,6 +172,7 @@ export function PosFinalizeDialog({
             onSelectCustomer={(c) => setState((p) => ({ ...p, customerId: c.id, customerName: c.name, customerPhone: c.phone || "", customerCnic: c.cnic || "", customerEmail: c.email || "", searchResults: [], customerSearch: "" }))}
             onClearLinked={() => setState((p) => ({ ...p, customerId: undefined }))} onFieldChange={(field, val) => setState((p) => ({ ...p, [field]: val }))}
           />
+          </div>
         )}
         <DialogFooter className="gap-2">
           {state.step === 1 ? (

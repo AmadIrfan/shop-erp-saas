@@ -75,6 +75,11 @@ export function useReportsHandlers(
     setTimeout(() => window.print(), 150);
   };
 
+  const handlePrintA4Report = () => {
+    setState((p) => ({ ...p, tab: "A4_REPORT" }));
+    setTimeout(() => window.print(), 150);
+  };
+
   const handleExportCsv = () => {
     const headers = ["Invoice #", "Date", "Customer", "Cashier", "Status", "Payment Status", "Method", "Subtotal", "Tax", "Discount", "Total"];
     const rows = state.report.orders.map((o) => [
@@ -107,6 +112,7 @@ export function useReportsHandlers(
     handleChangeLocation,
     handleChangeDates,
     handlePrintZReport,
+    handlePrintA4Report,
     handleExportCsv,
   };
 }

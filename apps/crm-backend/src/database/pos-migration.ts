@@ -1,4 +1,5 @@
 import type { Client } from "pg";
+import { ensurePurchasingTables } from "./purchasing-migration";
 
 export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
   await client.query(`
@@ -17,6 +18,30 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
       "created_at" timestamp DEFAULT now() NOT NULL
     );
     CREATE INDEX IF NOT EXISTS "idx_order_fulfillment_history_order" ON "order_fulfillment_history" ("order_id", "created_at");
+    CREATE TABLE IF NOT EXISTS "sales_returns" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+      "return_number" text NOT NULL UNIQUE,
+      "original_order_id" uuid NOT NULL REFERENCES "orders"("id") ON DELETE CASCADE,
+      "customer_id" uuid REFERENCES "customers"("id") ON DELETE SET NULL,
+      "store_location_id" uuid REFERENCES "stock_locations"("id") ON DELETE SET NULL,
+      "refund_method" text NOT NULL DEFAULT 'CASH',
+      "total_refund" numeric(10, 2) NOT NULL,
+      "reason" text,
+      "performed_by_id" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+      "performed_by_name" text NOT NULL DEFAULT 'Admin',
+      "created_at" timestamp DEFAULT now() NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS "sales_return_items" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+      "return_id" uuid NOT NULL REFERENCES "sales_returns"("id") ON DELETE CASCADE,
+      "order_item_id" uuid REFERENCES "order_items"("id") ON DELETE SET NULL,
+      "product_id" uuid REFERENCES "products"("id") ON DELETE SET NULL,
+      "product_name" text NOT NULL,
+      "quantity" numeric(10, 3) NOT NULL,
+      "unit_price" numeric(10, 2) NOT NULL,
+      "line_refund" numeric(10, 2) NOT NULL,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    );
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "invoice_number_format" text NOT NULL DEFAULT 'SERIAL';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "customer_uniqueness_rule" text NOT NULL DEFAULT 'PHONE_OR_CNIC';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "default_country_code" text NOT NULL DEFAULT 'PK';
@@ -136,5 +161,23 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
     UPDATE "payment_methods" SET "display_name" = 'Customer Credit' WHERE "code" = 'STORE_CREDIT' AND "display_name" ILIKE '%khata%';
     UPDATE "stock_locations" SET "name" = REPLACE("name", 'Godown', 'Warehouse') WHERE "name" ILIKE '%godown%';
     UPDATE "dashboard_tiles" SET "title" = 'Customers', "subtitle" = 'Directory & Linked Invoices', "icon" = 'group', "route" = '/customers', "metric_key" = 'totalCustomers', "badge_type" = 'counter', "is_active" = true WHERE "tile_code" = 'khata';
+
+    CREATE TABLE IF NOT EXISTS "report_schedules" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+      "is_enabled" boolean NOT NULL DEFAULT false,
+      "frequency" text NOT NULL DEFAULT 'DAILY',
+      "send_time" text NOT NULL DEFAULT '21:00',
+      "channel" text NOT NULL DEFAULT 'WHATSAPP',
+      "recipient_phone" text,
+      "recipient_email" text,
+      "include_top_products" boolean NOT NULL DEFAULT true,
+      "include_payment_breakdown" boolean NOT NULL DEFAULT true,
+      "last_sent_at" timestamp,
+      "last_status" text,
+      "last_error" text,
+      "created_at" timestamp NOT NULL DEFAULT now(),
+      "updated_at" timestamp NOT NULL DEFAULT now()
+    );
   `);
+  await ensurePurchasingTables(client);
 }

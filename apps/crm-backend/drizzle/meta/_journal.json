@@ -15,6 +15,20 @@
       "when": 1798050541870,
       "tag": "0001_loud_king_cobra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798052758672,
+      "tag": "0002_clever_triton",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798053519414,
+      "tag": "0003_famous_shriek",
+      "breakpoints": true
     }
   ]
 }

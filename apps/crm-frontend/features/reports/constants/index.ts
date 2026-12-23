@@ -8,5 +8,6 @@ export const DATE_PRESET_OPTIONS = [
 export const REPORT_TAB_OPTIONS = [
   { value: "ORDERS" as const, label: "Sales Ledger", icon: "receipt_long" },
   { value: "TOP_PRODUCTS" as const, label: "Top Products", icon: "inventory_2" },
-  { value: "Z_REPORT" as const, label: "Z-Report Sheet", icon: "print" },
+  { value: "Z_REPORT" as const, label: "Thermal Z-Report", icon: "receipt" },
+  { value: "A4_REPORT" as const, label: "A4 Executive", icon: "description" },
 ];

@@ -14,6 +14,7 @@ import { ReportsModule } from "./modules/reports/reports.module";
 import { BackupsModule } from "./modules/backups/backups.module";
 import { MediaModule } from "./modules/media/media.module";
 import { LogsModule } from "./modules/logs/logs.module";
+import { PurchasingModule } from "./modules/purchasing/purchasing.module";
 import { HealthController } from "./common/health.controller";
 
 @Module({
@@ -38,6 +39,7 @@ import { HealthController } from "./common/health.controller";
     BackupsModule,
     MediaModule,
     LogsModule,
+    PurchasingModule,
   ],
 })
 export class AppModule {}

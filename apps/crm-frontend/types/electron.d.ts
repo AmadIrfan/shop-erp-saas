@@ -34,6 +34,7 @@ export interface ElectronDesktopAPI {
   onTabLimitReached: (cb: (data: { maxTabs: number }) => void) => () => void;
   saveSplashMeta?: (meta: { storeName?: string; appName?: string; branchCode?: string }) => void;
   setAppLocked?: (locked: boolean) => void;
+  getPrinters?: () => Promise<Array<{ name: string; displayName: string; isDefault: boolean }>>;
   onAppLockRequested?: (cb: () => void) => () => void;
 }
 

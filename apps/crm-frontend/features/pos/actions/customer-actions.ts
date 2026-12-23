@@ -130,3 +130,29 @@ export async function fetchOrderFulfillmentHistoryAction(
     return handleServerError(error, "Failed to load history");
   }
 }
+
+export async function createSalesReturnAction(input: {
+  orderId: string;
+  refundMethod: "CASH" | "CUSTOMER_CREDIT";
+  reason?: string;
+  items: Array<{ orderItemId: string; quantity: number }>;
+}): Promise<ServerActionResult<{ id: string; returnNumber: string }>> {
+  try {
+    const performedBy = await resolveAuditActor();
+    const res = await apiClient.graphql<{ createSalesReturn: { id: string; returnNumber: string } }>(
+      `mutation CreateSalesReturn($input: JSON!) { createSalesReturn(input: $input) }`,
+      { input: { ...input, performedBy } },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.createSalesReturn) {
+      return { success: false, error: !res.success ? res.error : "Failed to process return" };
+    }
+    revalidatePath("/orders");
+    revalidatePath(`/orders/${input.orderId}`);
+    revalidatePath("/products");
+    revalidatePath("/customers");
+    return { success: true, data: res.data.createSalesReturn };
+  } catch (error) {
+    return handleServerError(error, "Failed to process return");
+  }
+}

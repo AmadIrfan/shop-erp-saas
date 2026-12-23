@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
   },
   saveSplashMeta: (meta) => ipcRenderer.send("splash-save-meta", meta),
   setAppLocked: (locked) => ipcRenderer.send("app-set-locked", locked),
+  getPrinters: () => ipcRenderer.invoke("system-get-printers"),
   onAppLockRequested: (cb) => {
     const handler = () => cb();
     ipcRenderer.on("app-lock-requested", handler);

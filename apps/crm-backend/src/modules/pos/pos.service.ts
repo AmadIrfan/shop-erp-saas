@@ -6,6 +6,8 @@ import {
   getOrderDetails,
   createPosOrder,
   voidPosOrder,
+  createSalesReturn,
+  getOrderReturns,
   assignOrderCustomer,
   toggleOrderItemCollected,
   updateOrderFulfillmentStatus,
@@ -80,6 +82,17 @@ export class PosService {
 
   async getFulfillmentHistory(orderId: string) {
     return await getOrderFulfillmentHistory(orderId);
+  }
+
+  async createReturn(input: Parameters<typeof createSalesReturn>[0]) {
+    const res = await createSalesReturn(input);
+    await this.cache.invalidatePrefix("catalog:");
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
+
+  async getReturns(orderId: string) {
+    return await getOrderReturns(orderId);
   }
 
   async collectPayment(

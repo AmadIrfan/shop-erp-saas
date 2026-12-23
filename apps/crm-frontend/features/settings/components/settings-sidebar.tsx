@@ -33,6 +33,7 @@ const SETTINGS_GROUPS = [
       { href: "/settings/whatsapp", label: "WhatsApp", icon: "chat" },
       { href: "/settings/email", label: "Email Accounts", icon: "mail" },
       { href: "/settings/sms", label: "SMS Gateway", icon: "sms" },
+      { href: "/settings/report-schedule", label: "Report Scheduling", icon: "schedule_send" },
     ],
   },
   {

@@ -142,3 +142,29 @@ export const orderPayments = pgTable("order_payments", {
 });
 
 export type OrderPayment = typeof orderPayments.$inferSelect;
+
+export const salesReturns = pgTable("sales_returns", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  returnNumber: text("return_number").notNull().unique(),
+  originalOrderId: uuid("original_order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+  storeLocationId: uuid("store_location_id").references(() => stockLocations.id, { onDelete: "set null" }),
+  refundMethod: text("refund_method").notNull().default("CASH"),
+  totalRefund: numeric("total_refund", { precision: 10, scale: 2 }).notNull(),
+  reason: text("reason"),
+  performedById: uuid("performed_by_id").references(() => users.id, { onDelete: "set null" }),
+  performedByName: text("performed_by_name").notNull().default("Admin"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const salesReturnItems = pgTable("sales_return_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  returnId: uuid("return_id").notNull().references(() => salesReturns.id, { onDelete: "cascade" }),
+  orderItemId: uuid("order_item_id").references(() => orderItems.id, { onDelete: "set null" }),
+  productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+  productName: text("product_name").notNull(),
+  quantity: numeric("quantity", { precision: 10, scale: 3 }).notNull(),
+  unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
+  lineRefund: numeric("line_refund", { precision: 10, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
