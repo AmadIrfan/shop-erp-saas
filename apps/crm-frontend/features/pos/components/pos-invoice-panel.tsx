@@ -84,7 +84,7 @@ export function PosInvoicePanel({
         )}
       </div>
 
-      <div className="border border-border rounded-md overflow-hidden max-h-[340px] overflow-y-auto">
+      <div className="border border-border rounded-md overflow-hidden max-h-85 overflow-y-auto">
         <Table>
           <TableHeader><TableRow className="bg-muted/40"><TableHead className="text-[10px]">ITEM &amp; RATE</TableHead><TableHead className="text-[10px]">QTY</TableHead><TableHead className="text-[10px] text-right">TOTAL</TableHead><TableHead className="w-7"></TableHead></TableRow></TableHeader>
           <TableBody>
@@ -96,7 +96,7 @@ export function PosInvoicePanel({
                 return (
                   <TableRow key={item.productId} className="text-xs">
                     <TableCell className="py-1.5">
-                      <p className="font-medium text-foreground truncate max-w-[140px]">{item.productName}</p>
+                      <p className="font-medium text-foreground truncate max-w-35">{item.productName}</p>
                       <div className="flex items-center gap-1 mt-0.5">
                         <Input type="number" min={0} step="any" value={item.unitPrice} onChange={(e) => onPriceChange?.(item.productId, Math.max(0, Number(e.target.value) || 0))} className="h-6 w-20 px-1 font-mono text-[10px]" title="Override unit price" />
                         {item.allowLooseSale ? (

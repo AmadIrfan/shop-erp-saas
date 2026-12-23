@@ -44,10 +44,10 @@ export function SettingsActivityView({ initialActivities }: { initialActivities:
     { key: "time", header: "Time", render: (a) => <span className="font-mono text-[11px] text-muted-foreground">{formatLocalDateTime(a.createdAt)}</span> },
     { key: "who", header: "Performed By", render: (a) => <span className="font-medium">{a.performedByName}</span> },
     { key: "module", header: "Module", render: (a) => <Badge variant="outline" className="text-[10px] font-mono">{a.module}</Badge> },
-    { key: "entity", header: "Target", render: (a) => <span className="font-semibold truncate max-w-[140px] block">{a.entityName}</span> },
+    { key: "entity", header: "Target", render: (a) => <span className="font-semibold truncate max-w-35 block">{a.entityName}</span> },
     { key: "action", header: "Action / Field", render: (a) => <span className="font-mono text-[11px]">{a.actionType}{a.fieldName ? ` • ${a.fieldName}` : ""}</span> },
-    { key: "prev", header: "Previous", render: (a) => <span className="text-muted-foreground truncate max-w-[140px] block">{a.oldValue || "—"}</span> },
-    { key: "next", header: "New / Details", render: (a) => <span className="text-foreground truncate max-w-[180px] block">{a.newValue || a.notes || "—"}</span> },
+    { key: "prev", header: "Previous", render: (a) => <span className="text-muted-foreground truncate max-w-35 block">{a.oldValue || "—"}</span> },
+    { key: "next", header: "New / Details", render: (a) => <span className="text-foreground truncate max-w-45 block">{a.newValue || a.notes || "—"}</span> },
   ];
 
   return (

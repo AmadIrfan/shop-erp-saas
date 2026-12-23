@@ -77,7 +77,7 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
         <div style={NO_DRAG_STYLE} className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1.5 px-2 py-1 text-xs font-bold text-foreground shrink-0">
             <GoogleIcon name="storefront" className="text-sm text-primary" />
-            <span className="truncate max-w-[120px] hidden sm:inline">
+            <span className="truncate max-w-30 hidden sm:inline">
               {store?.storeName || store?.appName || "Shop POS"}
             </span>
           </div>
@@ -96,7 +96,7 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
                 title={`${tab.title} (Ctrl+${tab.index})`}
               >
                 <GoogleIcon name={tab.icon} className={`text-xs ${isActive ? "text-primary" : ""}`} />
-                <span className="truncate max-w-[115px]">{tab.title}</span>
+                <span className="truncate max-w-28.75">{tab.title}</span>
                 <kbd className="text-[9px] font-mono text-muted-foreground/70 hidden md:inline">
                   ^{tab.index}
                 </kbd>
@@ -159,7 +159,7 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
 
           {!isAuthOrSetup && (
             <div className="flex items-center gap-1 pl-1.5 border-l border-border text-xs">
-              <span className="font-medium text-foreground hidden lg:inline text-xs truncate max-w-[100px]">
+              <span className="font-medium text-foreground hidden lg:inline text-xs truncate max-w-25">
                 {session?.name || "Cashier"}
               </span>
               {session && (

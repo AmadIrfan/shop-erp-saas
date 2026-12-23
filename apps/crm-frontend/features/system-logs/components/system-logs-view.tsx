@@ -53,9 +53,9 @@ export function SystemLogsView({ initialData }: { initialData: SystemLogsListRes
       header: "Action / Route",
       render: (log) => (
         <div className="min-w-0">
-          <p className="font-mono text-[11px] font-semibold truncate max-w-[200px]">{log.action}</p>
+          <p className="font-mono text-[11px] font-semibold truncate max-w-50">{log.action}</p>
           {log.routePath && (
-            <p className="font-mono text-[10px] text-muted-foreground truncate max-w-[200px]">
+            <p className="font-mono text-[10px] text-muted-foreground truncate max-w-50">
               {log.httpMethod ? `${log.httpMethod} ` : ""}{log.routePath}
             </p>
           )}
@@ -66,7 +66,7 @@ export function SystemLogsView({ initialData }: { initialData: SystemLogsListRes
       key: "message",
       header: "Message",
       render: (log) => (
-        <span className="text-xs text-foreground truncate max-w-[280px] block" title={log.message}>
+        <span className="text-xs text-foreground truncate max-w-70 block" title={log.message}>
           {log.message}
         </span>
       ),
