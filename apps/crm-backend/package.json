@@ -1,6 +1,6 @@
 {
   "name": "crm-backend",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "NestJS Backend API Service (CRM-Backend) for Shops CRM POS",
   "main": "dist/main.js",
