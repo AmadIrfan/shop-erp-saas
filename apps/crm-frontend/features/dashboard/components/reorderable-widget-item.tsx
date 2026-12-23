@@ -4,7 +4,8 @@ import * as React from "react";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { METRO_COLOR_CLASSES } from "../constants";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { METRO_COLOR_CLASSES, TILE_SIZE_OPTIONS } from "../constants";
 import type { DashboardTileConfig } from "../types";
 
 export interface ReorderableWidgetItemProps {
@@ -14,6 +15,7 @@ export interface ReorderableWidgetItemProps {
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
   onRemove: (tileId: string) => void;
+  onResize?: (tileId: string, colSpan: number, rowSpan: number) => void;
 }
 
 export function ReorderableWidgetItem({
@@ -23,10 +25,21 @@ export function ReorderableWidgetItem({
   onMoveUp,
   onMoveDown,
   onRemove,
+  onResize,
 }: ReorderableWidgetItemProps) {
   const isFirst = index === 0;
   const isLast = index === total - 1;
   const colorClass = METRO_COLOR_CLASSES[tile.color] || METRO_COLOR_CLASSES.blue;
+  const currentSize =
+    tile.colSpan && tile.rowSpan
+      ? `${tile.colSpan}x${tile.rowSpan}`
+      : tile.size === "wide"
+        ? "2x1"
+        : tile.size === "large"
+          ? "2x2"
+          : /^\d+x\d+$/.test(tile.size)
+            ? tile.size
+            : "1x1";
 
   return (
     <div className="flex items-center justify-between gap-2 p-1.5 bg-card border border-border/80 rounded-md transition-all hover:border-primary/40">
@@ -62,8 +75,21 @@ export function ReorderableWidgetItem({
         </div>
       </div>
 
-      {/* Right: Move Up / Move Down / Remove Actions */}
+      {/* Right: Size Selector + Move Up / Move Down / Remove Actions */}
       <div className="flex items-center gap-1 shrink-0">
+        {onResize && (
+          <div className="w-28">
+            <CustomSelect
+              value={currentSize}
+              options={TILE_SIZE_OPTIONS}
+              onChange={(val) => {
+                const [c, r] = val.split("x").map(Number);
+                if (c && r) onResize(tile.id, c, r);
+              }}
+              className="h-6 text-[10px]"
+            />
+          </div>
+        )}
         <Button
           type="button"
           variant="outline"

@@ -62,6 +62,12 @@ export class DashboardTileResult {
   @Field()
   size!: string;
 
+  @Field(() => Int, { nullable: true })
+  colSpan?: number | null;
+
+  @Field(() => Int, { nullable: true })
+  rowSpan?: number | null;
+
   @Field()
   route!: string;
 

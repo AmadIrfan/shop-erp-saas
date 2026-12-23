@@ -11,6 +11,7 @@ import {
   fetchDashboardPreferencesAction,
   fetchDashboardTilesAction,
   saveDashboardPreferencesAction,
+  updateDashboardTileSizeAction,
 } from "../actions";
 import { useLiveShiftClock } from "../hooks/use-live-shift-clock";
 import { useDashboardHotkeys } from "../hooks/use-dashboard-hotkeys";
@@ -141,6 +142,18 @@ export function useDashboardHandlers(props?: UseDashboardHandlersProps) {
     setState((p) => ({ ...p, isSavingTiles: false, configuredTileIds: newIds, isConfigureDialogOpen: false }));
   }, [state.pendingTileIds]);
 
+  const handleResizeTile = React.useCallback(async (tileCode: string, colSpan: number, rowSpan: number) => {
+    setState((p) => ({
+      ...p,
+      allTiles: p.allTiles.map((t) =>
+        t.id === tileCode ? { ...t, colSpan, rowSpan, size: `${colSpan}x${rowSpan}` } : t
+      ),
+    }));
+    await apiClient.execute(() => updateDashboardTileSizeAction(tileCode, colSpan, rowSpan), {
+      silent: true,
+    });
+  }, []);
+
   const visibleTiles = React.useMemo<DashboardTileConfig[]>(() => {
     const tileMap = new Map(state.allTiles.map((t) => [t.id, t]));
     const ordered = state.configuredTileIds
@@ -176,5 +189,6 @@ export function useDashboardHandlers(props?: UseDashboardHandlersProps) {
     handleSelectAllTiles,
     handleResetMinimalTiles,
     handleSaveConfiguredTiles,
+    handleResizeTile,
   };
 }

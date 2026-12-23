@@ -163,8 +163,17 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
                 {session?.name || "Cashier"}
               </span>
               {session && (
-                <Button type="button" variant="ghost" size="icon" onClick={lockApp} className="h-7 w-7 text-muted-foreground hover:text-primary" title="Lock App (POS PIN)">
-                  <GoogleIcon name="lock" className="text-sm" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={lockApp}
+                  className="h-7 text-xs px-2 gap-1 text-muted-foreground hover:text-primary"
+                  title="Lock App with POS PIN (Ctrl+L)"
+                >
+                  <GoogleIcon name="lock" className="text-xs" />
+                  <span className="hidden md:inline">Lock</span>
+                  <kbd className="text-[10px] font-mono opacity-80">Ctrl+L</kbd>
                 </Button>
               )}
             </div>

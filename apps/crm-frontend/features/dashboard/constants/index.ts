@@ -9,6 +9,16 @@ export * from "./tiles";
 
 export const DEFAULT_MINIMAL_TILE_IDS: string[] = ["pos_terminal", "today_sales"];
 
+export const TILE_SIZE_OPTIONS = [
+  { value: "1x1", label: "1×1 (Standard)" },
+  { value: "2x1", label: "2×1 (Wide)" },
+  { value: "1x2", label: "1×2 (Tall)" },
+  { value: "2x2", label: "2×2 (Medium)" },
+  { value: "3x2", label: "3×2 (Large)" },
+  { value: "4x2", label: "4×2 (Banner)" },
+  { value: "4x4", label: "4×4 (Hero)" },
+];
+
 export const INITIAL_DASHBOARD_METRICS: DashboardKpiMetrics = {
   totalProducts: 0,
   lowStockCount: 0,

@@ -29,6 +29,13 @@
       "when": 1798053519414,
       "tag": "0003_famous_shriek",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798054350547,
+      "tag": "0004_pink_christian_walker",
+      "breakpoints": true
     }
   ]
 }

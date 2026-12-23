@@ -48,10 +48,10 @@ export class ReportScheduleType {
   @Field()
   channel!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   recipientPhone?: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   recipientEmail?: string | null;
 
   @Field()
@@ -60,13 +60,13 @@ export class ReportScheduleType {
   @Field()
   includePaymentBreakdown!: boolean;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   lastSentAt?: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   lastStatus?: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   lastError?: string | null;
 }
 
@@ -84,10 +84,10 @@ export class SaveReportScheduleInput {
   @Field()
   channel!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   recipientPhone?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   recipientEmail?: string;
 
   @Field()

@@ -85,6 +85,8 @@ export async function fetchDashboardTilesAction(): Promise<
         icon: string;
         color: string;
         size: string;
+        colSpan?: number | null;
+        rowSpan?: number | null;
         route: string;
         metricKey?: string | null;
         badgeType?: string | null;
@@ -92,7 +94,7 @@ export async function fetchDashboardTilesAction(): Promise<
       }>;
     }>(
       `query DashboardTiles {
-        dashboardTiles { id tileCode title subtitle icon color size route metricKey badgeType hotkey }
+        dashboardTiles { id tileCode title subtitle icon color size colSpan rowSpan route metricKey badgeType hotkey }
       }`,
       undefined,
       { silent: true }
@@ -106,6 +108,8 @@ export async function fetchDashboardTilesAction(): Promise<
         icon: t.icon,
         color: (t.color || "blue") as MetroTileColor,
         size: (t.size || "standard") as MetroTileSize,
+        colSpan: t.colSpan ?? (t.size === "wide" ? 2 : 1),
+        rowSpan: t.rowSpan ?? 1,
         route: t.route,
         hotkey: t.hotkey || undefined,
         metricKey: (t.metricKey as keyof DashboardKpiMetrics) || undefined,
@@ -119,6 +123,30 @@ export async function fetchDashboardTilesAction(): Promise<
     return { success: true, data: METRO_DASHBOARD_TILES };
   } catch (error) {
     return handleServerError(error, "Failed to load dashboard tiles");
+  }
+}
+
+export async function updateDashboardTileSizeAction(
+  tileCode: string,
+  colSpan: number,
+  rowSpan: number
+): Promise<ServerActionResult<{ tileCode: string; colSpan: number; rowSpan: number }>> {
+  try {
+    const res = await apiClient.graphql<{
+      updateDashboardTileSize: { tileCode: string; colSpan: number; rowSpan: number } | null;
+    }>(
+      `mutation UpdateDashboardTileSize($tileCode: String!, $colSpan: Int!, $rowSpan: Int!) {
+        updateDashboardTileSize(tileCode: $tileCode, colSpan: $colSpan, rowSpan: $rowSpan) {
+          tileCode colSpan rowSpan
+        }
+      }`,
+      { tileCode, colSpan, rowSpan },
+      { silent: true }
+    );
+    if (!res.success) return { success: false, error: res.error };
+    return { success: true, data: { tileCode, colSpan, rowSpan } };
+  } catch (error) {
+    return handleServerError(error, "Failed to update tile size");
   }
 }
 

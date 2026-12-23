@@ -1,4 +1,4 @@
-import { Resolver, Query } from "@nestjs/graphql";
+import { Resolver, Query, Mutation, Args, Int } from "@nestjs/graphql";
 import { DashboardService } from "./dashboard.service";
 import { DashboardMetricsResult, DashboardTileResult } from "./dashboard.types";
 
@@ -14,5 +14,14 @@ export class DashboardResolver {
   @Query(() => [DashboardTileResult])
   async dashboardTiles() {
     return await this.dashboardService.getTiles();
+  }
+
+  @Mutation(() => DashboardTileResult, { nullable: true })
+  async updateDashboardTileSize(
+    @Args("tileCode") tileCode: string,
+    @Args("colSpan", { type: () => Int }) colSpan: number,
+    @Args("rowSpan", { type: () => Int }) rowSpan: number
+  ) {
+    return await this.dashboardService.updateTileSize(tileCode, colSpan, rowSpan);
   }
 }

@@ -1,6 +1,6 @@
 import type { AuthUserSession } from "@/features/auth/types";
 
-export type MetroTileSize = "standard" | "wide" | "large";
+export type MetroTileSize = string;
 
 export type MetroTileColor =
   | "blue"
@@ -37,6 +37,8 @@ export interface DashboardTileConfig {
   icon: string;
   color: MetroTileColor;
   size: MetroTileSize;
+  colSpan?: number;
+  rowSpan?: number;
   route: string;
   hotkey?: string;
   metricKey?: keyof DashboardKpiMetrics;

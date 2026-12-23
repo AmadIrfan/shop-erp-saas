@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS "dashboard_tiles" (
   "icon" text NOT NULL DEFAULT 'dashboard',
   "color" text NOT NULL DEFAULT 'blue',
   "size" text NOT NULL DEFAULT 'standard',
+  "col_span" integer NOT NULL DEFAULT 1,
+  "row_span" integer NOT NULL DEFAULT 1,
   "route" text NOT NULL,
   "metric_key" text,
   "badge_type" text NOT NULL DEFAULT 'none',
@@ -73,6 +75,10 @@ export const INITIAL_AUDIT_REASONS = [
 
 export async function ensureTilesAndReasonsTablesAndSeeds(client: Client): Promise<void> {
   await client.query(CREATE_TILES_AND_REASONS_SQL);
+  await client.query(`
+    ALTER TABLE "dashboard_tiles" ADD COLUMN IF NOT EXISTS "col_span" integer NOT NULL DEFAULT 1;
+    ALTER TABLE "dashboard_tiles" ADD COLUMN IF NOT EXISTS "row_span" integer NOT NULL DEFAULT 1;
+  `);
 
   for (const t of INITIAL_TILES) {
     await client.query(

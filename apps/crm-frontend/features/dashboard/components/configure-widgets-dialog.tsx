@@ -30,6 +30,7 @@ export interface ConfigureWidgetsDialogProps {
   onSelectAll: () => void;
   onResetMinimal: () => void;
   onSave: () => void;
+  onResizeTile?: (tileId: string, colSpan: number, rowSpan: number) => void;
   isSaving: boolean;
 }
 
@@ -44,6 +45,7 @@ export function ConfigureWidgetsDialog({
   onSelectAll,
   onResetMinimal,
   onSave,
+  onResizeTile,
   isSaving,
 }: ConfigureWidgetsDialogProps) {
   const [filter, setFilter] = React.useState<string>("");
@@ -110,6 +112,7 @@ export function ConfigureWidgetsDialog({
                   onMoveUp={onMoveTileUp}
                   onMoveDown={onMoveTileDown}
                   onRemove={onToggleTile}
+                  onResize={onResizeTile}
                 />
               ))
             )}

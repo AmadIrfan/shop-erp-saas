@@ -20,7 +20,7 @@ export function DashboardAddTile({ onClick }: DashboardAddTileProps) {
           onClick();
         }
       }}
-      className="relative select-none rounded-md p-4 transition-all duration-150 cursor-pointer overflow-hidden border-2 border-dashed border-primary/30 hover:border-primary/60 bg-primary/5 hover:bg-primary/10 active:scale-[0.98] flex flex-col justify-between col-span-1 min-h-[140px] shadow-xs group"
+      className="relative select-none rounded-md p-3.5 h-full transition-all duration-150 cursor-pointer overflow-hidden border-2 border-dashed border-primary/30 hover:border-primary/60 bg-primary/5 hover:bg-primary/10 active:scale-[0.98] flex flex-col justify-between col-span-1 shadow-xs group"
     >
       {/* Top Bar: Plus Icon */}
       <div className="flex items-start justify-between">

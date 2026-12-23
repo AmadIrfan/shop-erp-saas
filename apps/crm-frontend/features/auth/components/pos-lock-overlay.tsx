@@ -90,7 +90,16 @@ export function PosLockOverlay({ storeName, branchCode, userId, userName, onUnlo
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => void signOutAction().then(() => window.electronAPI?.navigateTab(ROUTES.LOGIN))}
+            onClick={() =>
+              void signOutAction().then(() => {
+                onUnlock();
+                if (window.electronAPI?.navigateTab) {
+                  window.electronAPI.navigateTab(ROUTES.LOGIN);
+                } else {
+                  window.location.href = ROUTES.LOGIN;
+                }
+              })
+            }
             className="text-destructive"
           >
             <GoogleIcon name="logout" className="text-sm" /><span>Sign Out</span>

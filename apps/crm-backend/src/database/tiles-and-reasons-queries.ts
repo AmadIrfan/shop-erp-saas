@@ -55,3 +55,23 @@ export async function getDatabaseAuditReasons(category?: string): Promise<AuditR
   }
 }
 
+export async function updateDashboardTileSize(
+  tileCode: string,
+  colSpan: number,
+  rowSpan: number
+): Promise<DashboardTile | null> {
+  const cols = Math.max(1, Math.min(6, Math.round(colSpan)));
+  const rows = Math.max(1, Math.min(6, Math.round(rowSpan)));
+  const [updated] = await db
+    .update(dashboardTiles)
+    .set({
+      colSpan: cols,
+      rowSpan: rows,
+      size: `${cols}x${rows}`,
+      updatedAt: new Date(),
+    })
+    .where(eq(dashboardTiles.tileCode, tileCode))
+    .returning();
+  return updated || null;
+}
+

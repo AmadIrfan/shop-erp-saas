@@ -31,6 +31,7 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
     handleSelectAllTiles,
     handleResetMinimalTiles,
     handleSaveConfiguredTiles,
+    handleResizeTile,
   } = useDashboardHandlers({ initialTileIds });
 
   const currencySymbol = state.store?.currencySymbol || "Rs";
@@ -101,6 +102,7 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
         onSelectAll={handleSelectAllTiles}
         onResetMinimal={handleResetMinimalTiles}
         onSave={handleSaveConfiguredTiles}
+        onResizeTile={handleResizeTile}
         isSaving={isSavingTiles}
       />
 

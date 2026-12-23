@@ -8,6 +8,7 @@ import {
   stockLocations,
   keyboardShortcuts,
   getDatabaseDashboardTiles,
+  updateDashboardTileSize,
 } from "@/database";
 import { eq, and, count, sql, lte } from "drizzle-orm";
 
@@ -106,5 +107,9 @@ export class DashboardService {
 
   async getTiles() {
     return await getDatabaseDashboardTiles();
+  }
+
+  async updateTileSize(tileCode: string, colSpan: number, rowSpan: number) {
+    return await updateDashboardTileSize(tileCode, colSpan, rowSpan);
   }
 }

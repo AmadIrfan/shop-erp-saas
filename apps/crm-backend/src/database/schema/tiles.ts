@@ -20,7 +20,9 @@ export const dashboardTiles = pgTable(
     subtitle: text("subtitle"),
     icon: text("icon").notNull().default("dashboard"),
     color: text("color").notNull().default("blue"),
-    size: text("size").notNull().default("standard"), // 'standard' | 'wide'
+    size: text("size").notNull().default("standard"), // 'standard' | 'wide' | 'WxH'
+    colSpan: integer("col_span").notNull().default(1),
+    rowSpan: integer("row_span").notNull().default(1),
     route: text("route").notNull(),
     metricKey: text("metric_key"),
     badgeType: text("badge_type").notNull().default("none"), // 'counter' | 'currency' | 'none'

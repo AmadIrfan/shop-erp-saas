@@ -95,6 +95,7 @@ function createTabManager(mainWindow, baseUrl) {
       if (input.key === "F2") { event.preventDefault(); navigateActiveTab("/products"); return; }
       if (input.key === "F3") { event.preventDefault(); navigateActiveTab("/categories"); return; }
       if (input.key === "F9" || (ctrl && key === "/")) { event.preventDefault(); navigateActiveTab("/system"); return; }
+      if (ctrl && key === "l") { event.preventDefault(); mainWindow.webContents.send("app-lock-requested"); return; }
       if (input.alt && input.key === "ArrowLeft") { event.preventDefault(); goBack(); return; }
       if (input.alt && input.key === "ArrowRight") { event.preventDefault(); goForward(); return; }
       if (input.key === "F5" || (ctrl && key === "r")) {
