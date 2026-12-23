@@ -21,11 +21,12 @@ import type { CustomerDirectoryItem, CustomerFormValues } from "../types";
 export interface CustomerFormDialogProps {
   isOpen: boolean;
   editingCustomer: CustomerDirectoryItem | null;
+  existingCustomers?: CustomerDirectoryItem[];
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
 
-export function CustomerFormDialog({ isOpen, editingCustomer, onClose, onSaved }: CustomerFormDialogProps) {
+export function CustomerFormDialog({ isOpen, editingCustomer, existingCustomers = [], onClose, onSaved }: CustomerFormDialogProps) {
   const fileRef = React.useRef<HTMLInputElement | null>(null);
 
   const initialValues: CustomerFormValues = editingCustomer
@@ -42,6 +43,7 @@ export function CustomerFormDialog({ isOpen, editingCustomer, onClose, onSaved }
         tier: (editingCustomer.tier as CustomerFormValues["tier"]) || "Regular",
         allowCredit: Boolean(editingCustomer.allowCredit),
         creditLimit: editingCustomer.creditLimit || "0",
+        openingBalance: "0",
         notes: editingCustomer.notes || "",
       }
     : INITIAL_CUSTOMER_FORM;
@@ -151,10 +153,26 @@ export function CustomerFormDialog({ isOpen, editingCustomer, onClose, onSaved }
                     {values.allowCredit ? "Credit Enabled" : "Enable Credit"}
                   </Button>
                 </div>
-                {values.allowCredit && (
-                  <FormikInput name="creditLimit" type="number" label="Credit Limit" placeholder="0.00" className="font-mono" />
-                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {values.allowCredit && (
+                    <FormikInput name="creditLimit" type="number" label="Credit Limit" placeholder="0.00" className="font-mono" />
+                  )}
+                  {!editingCustomer && (
+                    <FormikInput name="openingBalance" type="number" label="Opening Pending Balance" placeholder="0.00" className="font-mono" />
+                  )}
+                </div>
               </div>
+              {(() => {
+                const p = values.phone.trim();
+                const c = values.cnic.trim();
+                const dup = existingCustomers.find((x) => x.id !== editingCustomer?.id && ((p && x.phone === p) || (c && x.cnic === c)));
+                if (!dup) return null;
+                return (
+                  <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-md px-2.5 py-1.5">
+                    Possible duplicate: <strong>{dup.name}</strong> already uses this phone or CNIC.
+                  </p>
+                );
+              })()}
             </div>
 
             <div className="space-y-4">

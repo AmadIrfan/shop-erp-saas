@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { formatLocalDateTime } from "@/lib/date-utils";
+import { MessageComposerDialog } from "@/features/messaging/components/message-composer-dialog";
 import { PosInvoiceCode } from "./pos-invoice-code";
 import type { PosOrderRecord, PosStoreInfo } from "../types";
 
@@ -23,7 +24,7 @@ const PRINT_FORMAT_OPTIONS = [
 
 export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceiptDialogProps) {
   const defaultFmt = store?.defaultPrintFormat === "STANDARD_A4" ? "STANDARD" : "THERMAL";
-  const [state, setState] = React.useState<{ format: "THERMAL" | "STANDARD" }>({ format: defaultFmt });
+  const [state, setState] = React.useState<{ format: "THERMAL" | "STANDARD"; isWhatsappOpen: boolean }>({ format: defaultFmt, isWhatsappOpen: false });
 
   React.useEffect(() => {
     if (order && autoPrint) {
@@ -50,7 +51,7 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
           </DialogTitle>
         </DialogHeader>
 
-        <OptionButtonGroup value={state.format} options={PRINT_FORMAT_OPTIONS} onChange={(v) => setState({ format: v })} />
+        <OptionButtonGroup value={state.format} options={PRINT_FORMAT_OPTIONS} onChange={(v) => setState((p) => ({ ...p, format: v }))} />
 
         <div className={`p-4 bg-white text-zinc-900 rounded-md border border-border space-y-2 ${state.format === "THERMAL" ? "font-mono text-[11px]" : "font-sans text-xs"}`}>
           <div className="text-center border-b border-dashed border-zinc-400 pb-2 space-y-1">
@@ -105,12 +106,34 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
         </div>
 
         <DialogFooter>
+          {order.id !== "preview" && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isWhatsappOpen: true }))}>
+              <GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp (PDF)</span>
+            </Button>
+          )}
           <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
             <GoogleIcon name="print" className="text-sm" /><span>Print</span>
           </Button>
           <Button type="button" size="sm" onClick={onClose}>Close</Button>
         </DialogFooter>
       </DialogContent>
+      {order.id !== "preview" && (
+        <MessageComposerDialog
+          isOpen={state.isWhatsappOpen}
+          initialChannel="WHATSAPP"
+          customerId={order.customer?.id}
+          orderId={order.id}
+          invoiceNumber={order.orderNumber}
+          totalAmount={`${sym} ${Number(order.total).toFixed(2)}`}
+          paymentStatus={order.paymentStatus}
+          customerName={order.customer?.name || "Customer"}
+          phone={order.customer?.phone}
+          whatsappNumber={order.customer?.whatsappNumber}
+          email={order.customer?.email}
+          storeName={store?.storeName}
+          onClose={() => setState((p) => ({ ...p, isWhatsappOpen: false }))}
+        />
+      )}
     </Dialog>
   );
 }

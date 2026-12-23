@@ -7,12 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DataTable } from "@/components/ui/data-table";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
 import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
 import { MessageComposerDialog, type MessageChannel } from "@/features/messaging/components/message-composer-dialog";
-import { formatLocalDate, formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
 import { fetchCustomerDetailsAction } from "../actions";
 import { CUSTOMER_DETAIL_SECTION_OPTIONS } from "../constants";
@@ -20,7 +19,8 @@ import { CustomerFormDialog } from "./customer-form-dialog";
 import { CustomerSalesChart } from "./customer-sales-chart";
 import { CustomerPendingBillDialog } from "./customer-pending-bill-dialog";
 import { CustomerPaymentDialog } from "./customer-payment-dialog";
-import type { CustomerActivityRecord, CustomerDetailsPayload, CustomerLedgerEntryRecord, CustomerMessageLogRecord } from "../types";
+import { buildCustomerDetailColumns, buildPendingReminderText } from "./customer-detail-columns";
+import type { CustomerDetailsPayload } from "../types";
 import type { PosOrderRecord, PosPaymentMethod, PosStoreInfo } from "@/features/pos/types";
 
 export interface CustomerDetailViewProps {
@@ -29,38 +29,19 @@ export interface CustomerDetailViewProps {
   paymentMethods?: PosPaymentMethod[];
 }
 
-function buildPendingReminderText(name: string, balance: number, sym: string, store: PosStoreInfo | null, unpaid: PosOrderRecord[], ledger: CustomerLedgerEntryRecord[]) {
-  const storeName = store?.storeName || "Our Store";
-  const lines = [
-    `Hello ${name},`,
-    `This is a gentle payment reminder from *${storeName}*.`,
-    ``,
-    `*Total Pending Balance:* ${sym} ${balance.toFixed(2)}`,
-  ];
-  const recentDebits = ledger.filter((l) => l.transactionType === "DEBIT").slice(0, 4);
-  if (unpaid.length > 0) {
-    lines.push(``, `*Unpaid Invoices:*`);
-    unpaid.slice(0, 5).forEach((o) => lines.push(`• #${o.orderNumber} (${formatLocalDate(o.createdAt)}): ${sym} ${Number(o.total).toFixed(2)}`));
-  } else if (recentDebits.length > 0) {
-    lines.push(``, `*Recent Pending Entries:*`);
-    recentDebits.forEach((l) => lines.push(`• ${l.notes || "Pending Bill"}: ${sym} ${Number(l.amount).toFixed(2)}`));
-  }
-  if (store?.phone) lines.push(``, `For payment or queries, please contact: ${store.phone}`);
-  lines.push(`Thank you!`);
-  return lines.join("\n");
-}
-
 export function CustomerDetailView({ initialData, store, paymentMethods = [] }: CustomerDetailViewProps) {
   const router = useRouter();
   const [state, setState] = React.useState<{
     data: CustomerDetailsPayload; tab: "INVOICES" | "LEDGER" | "MESSAGES" | "ACTIVITIES";
     isEditOpen: boolean; isPendingBillOpen: boolean; isPaymentOpen: boolean;
-    receiptOrder: PosOrderRecord | null; composerChannel: MessageChannel | null; composerBody?: string;
-  }>({ data: initialData, tab: "INVOICES", isEditOpen: false, isPendingBillOpen: false, isPaymentOpen: false, receiptOrder: null, composerChannel: null });
+    receiptOrder: PosOrderRecord | null; composerChannel: MessageChannel | null; composerBody?: string; composerOrder?: PosOrderRecord | null;
+  }>({ data: initialData, tab: "INVOICES", isEditOpen: false, isPendingBillOpen: false, isPaymentOpen: false, receiptOrder: null, composerChannel: null, composerOrder: null });
 
   const { customer, invoices, activities = [], messageLogs = [], ledgerEntries = [] } = state.data;
   const sym = store?.currencySymbol || "Rs";
   const currentBalance = Number(customer.currentBalance) || 0;
+  const creditLimit = Number(customer.creditLimit) || 0;
+  const availableCredit = creditLimit > 0 ? Math.max(0, creditLimit - currentBalance) : null;
   const validInvoices = invoices.filter((o) => o.status !== "HOLD" && o.status !== "VOID");
   const unpaidInvoices = validInvoices.filter((o) => o.paymentStatus !== "PAID");
   const totalSales = validInvoices.reduce((s, o) => s + (Number(o.total) || 0), 0);
@@ -71,39 +52,13 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
     if (res.success && res.data) setState((p) => ({ ...p, data: res.data! }));
   };
 
-  const invoiceColumns: Array<DataTableColumn<PosOrderRecord>> = [
-    { key: "orderNumber", header: "Invoice #", render: (inv) => <Button type="button" variant="ghost" size="sm" onClick={() => router.push(ROUTES.ORDER_DETAILS(inv.id))} className="h-auto p-0 font-mono font-bold text-primary">{inv.orderNumber}</Button> },
-    { key: "date", header: "Date", render: (inv) => <span className="text-[11px] text-muted-foreground">{formatLocalDate(inv.createdAt)}</span> },
-    { key: "payStatus", header: "Payment", render: (inv) => <Badge variant={inv.paymentStatus === "PAID" ? "secondary" : "destructive"} className="text-[10px]">{inv.paymentStatus || "PAID"}</Badge> },
-    { key: "channel", header: "Method & Ref", render: (inv) => <span className="font-mono text-[11px]">{inv.paymentMethod}{inv.payments.map((p) => p.reference).filter(Boolean).join(", ") ? ` • ${inv.payments.map((p) => p.reference).filter(Boolean).join(", ")}` : ""}</span> },
-    { key: "total", header: "Total", align: "right", render: (inv) => <span className="font-mono font-semibold tabular-nums">{sym} {Number(inv.total).toFixed(2)}</span> },
-    { key: "actions", header: "Actions", align: "right", render: (inv) => <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, receiptOrder: inv }))}><GoogleIcon name="print" className="text-sm" /></Button> },
-  ];
-
-  const ledgerColumns: Array<DataTableColumn<CustomerLedgerEntryRecord>> = [
-    { key: "time", header: "Date", render: (l) => <span className="font-mono text-[11px] text-muted-foreground">{formatLocalDateTime(l.createdAt)}</span> },
-    { key: "type", header: "Type", render: (l) => <Badge variant={l.transactionType === "DEBIT" ? "destructive" : "secondary"} className="text-[10px]">{l.transactionType === "DEBIT" ? "BILL / DUE" : "PAYMENT"}</Badge> },
-    { key: "method", header: "Method", render: (l) => <span className="font-mono text-[11px]">{l.paymentMethod || "—"}</span> },
-    { key: "notes", header: "Details", render: (l) => <span className="text-xs truncate max-w-[200px] block">{l.notes || "—"}</span> },
-    { key: "amount", header: "Amount", align: "right", render: (l) => <span className={`font-mono font-semibold tabular-nums ${l.transactionType === "DEBIT" ? "text-destructive" : "text-emerald-600"}`}>{l.transactionType === "DEBIT" ? "+" : "-"}{sym} {Number(l.amount).toFixed(2)}</span> },
-    { key: "bal", header: "Balance", align: "right", render: (l) => <span className="font-mono font-bold tabular-nums">{sym} {Number(l.runningBalance).toFixed(2)}</span> },
-  ];
-
-  const messageColumns: Array<DataTableColumn<CustomerMessageLogRecord>> = [
-    { key: "time", header: "Time", render: (m) => <span className="font-mono text-[11px] text-muted-foreground">{formatLocalDateTime(m.createdAt)}</span> },
-    { key: "channel", header: "Channel", render: (m) => <Badge variant="outline" className="text-[10px] font-mono">{m.channel}</Badge> },
-    { key: "recipient", header: "Recipient", render: (m) => <span className="font-mono text-[11px]">{m.recipient}</span> },
-    { key: "body", header: "Message", render: (m) => <span className="truncate max-w-[220px] block">{m.subject ? `${m.subject}: ` : ""}{m.messageBody}</span> },
-    { key: "status", header: "Status", render: (m) => <Badge variant={m.status === "SENT" ? "secondary" : "destructive"} className="text-[10px]">{m.status}</Badge> },
-  ];
-
-  const activityColumns: Array<DataTableColumn<CustomerActivityRecord>> = [
-    { key: "time", header: "Time", render: (a) => <span className="font-mono text-[11px] text-muted-foreground">{formatLocalDateTime(a.createdAt)}</span> },
-    { key: "who", header: "By", render: (a) => <span className="font-medium">{a.performedByName}</span> },
-    { key: "action", header: "Action", render: (a) => <Badge variant="outline" className="text-[10px] font-mono">{a.actionType}{a.fieldName ? ` • ${a.fieldName}` : ""}</Badge> },
-    { key: "oldValue", header: "Previous", render: (a) => <span className="text-muted-foreground truncate max-w-[120px] block">{a.oldValue || "—"}</span> },
-    { key: "newValue", header: "Updated", render: (a) => <span className="truncate max-w-[140px] block">{a.newValue || a.notes || "—"}</span> },
-  ];
+  const { invoiceColumns, ledgerColumns, messageColumns, activityColumns } = buildCustomerDetailColumns({
+    sym,
+    onOpenOrder: (id) => router.push(ROUTES.ORDER_DETAILS(id)),
+    onCollectPayment: () => setState((p) => ({ ...p, isPaymentOpen: true })),
+    onSendWhatsappInvoice: (inv) => setState((p) => ({ ...p, composerChannel: "WHATSAPP", composerOrder: inv, composerBody: undefined })),
+    onPrintReceipt: (inv) => setState((p) => ({ ...p, receiptOrder: inv })),
+  });
 
   const phones = [customer.phone, ...(customer.secondaryPhones || [])].filter(Boolean).join(", ") || "—";
   const emails = [customer.email, ...(customer.secondaryEmails || [])].filter(Boolean).join(", ") || "—";
@@ -118,7 +73,7 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP", composerBody: currentBalance > 0 ? buildPendingReminderText(customer.name, currentBalance, sym, store, unpaidInvoices, ledgerEntries) : undefined }))}><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>{currentBalance > 0 ? "Remind Bill" : "WhatsApp"}</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "SMS", composerBody: undefined }))}><GoogleIcon name="sms" className="text-sm text-primary" /><span>SMS</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isEditOpen: true }))}><GoogleIcon name="edit" className="text-sm" /><span>Edit</span></Button>
-          <Button type="button" size="sm" onClick={() => router.push(ROUTES.POS)}><GoogleIcon name="point_of_sale" className="text-sm" /><span>New Invoice</span></Button>
+          <Button type="button" size="sm" onClick={() => router.push(`${ROUTES.POS}?customerId=${customer.id}`)}><GoogleIcon name="point_of_sale" className="text-sm" /><span>New Invoice</span></Button>
         </div>
       </div>
 
@@ -144,7 +99,7 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
           </Card>
 
           <div className="grid grid-cols-2 gap-2">
-            <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Pending Balance</p><p className={`text-sm font-bold font-mono tabular-nums mt-0.5 ${currentBalance > 0 ? "text-amber-600" : "text-emerald-600"}`}>{sym} {currentBalance.toFixed(2)}</p></div><GoogleIcon name="account_balance_wallet" className="text-base text-amber-600" /></Card>
+            <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Pending Balance</p><p className={`text-sm font-bold font-mono tabular-nums mt-0.5 ${currentBalance > 0 ? "text-amber-600" : "text-emerald-600"}`}>{sym} {currentBalance.toFixed(2)}</p>{availableCredit !== null && <p className="text-[10px] font-mono text-muted-foreground">Avail: {sym} {availableCredit.toFixed(0)} / {creditLimit.toFixed(0)}</p>}</div><GoogleIcon name="account_balance_wallet" className="text-base text-amber-600" /></Card>
             <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Total Sales</p><p className="text-sm font-bold font-mono text-primary tabular-nums mt-0.5">{sym} {totalSales.toFixed(2)}</p></div><GoogleIcon name="payments" className="text-base text-primary/70" /></Card>
             <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Items Bought</p><p className="text-sm font-bold font-mono tabular-nums mt-0.5">{totalItems}</p></div><GoogleIcon name="inventory_2" className="text-base text-muted-foreground" /></Card>
             <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Invoices</p><p className="text-sm font-bold font-mono tabular-nums mt-0.5">{invoices.length}</p></div><GoogleIcon name="receipt_long" className="text-base text-muted-foreground" /></Card>
@@ -170,7 +125,23 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
       <CustomerPendingBillDialog isOpen={state.isPendingBillOpen} customerId={customer.id} customerName={customer.name} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, isPendingBillOpen: false }))} onSaved={reloadDetails} />
       <CustomerPaymentDialog isOpen={state.isPaymentOpen} customerId={customer.id} customerName={customer.name} currentBalance={currentBalance} currencySymbol={sym} unpaidInvoices={unpaidInvoices} paymentMethods={paymentMethods} onClose={() => setState((p) => ({ ...p, isPaymentOpen: false }))} onSaved={reloadDetails} />
       <PosReceiptDialog order={state.receiptOrder} store={store} onClose={() => setState((p) => ({ ...p, receiptOrder: null }))} />
-      <MessageComposerDialog isOpen={Boolean(state.composerChannel)} initialChannel={state.composerChannel || "WHATSAPP"} customerId={customer.id} customerName={customer.name} phone={customer.phone} whatsappNumber={customer.whatsappNumber} email={customer.email} storeName={store?.storeName} invoiceSummary={state.composerBody} onClose={() => { setState((p) => ({ ...p, composerChannel: null, composerBody: undefined })); void reloadDetails(); }} />
+      <MessageComposerDialog
+        isOpen={Boolean(state.composerChannel)}
+        initialChannel={state.composerChannel || "WHATSAPP"}
+        customerId={customer.id}
+        orderId={state.composerOrder?.id}
+        invoiceNumber={state.composerOrder?.orderNumber}
+        totalAmount={state.composerOrder ? `${sym} ${Number(state.composerOrder.total).toFixed(2)}` : undefined}
+        paymentStatus={state.composerOrder?.paymentStatus}
+        pendingBalance={currentBalance.toFixed(2)}
+        customerName={customer.name}
+        phone={customer.phone}
+        whatsappNumber={customer.whatsappNumber}
+        email={customer.email}
+        storeName={store?.storeName}
+        invoiceSummary={state.composerBody}
+        onClose={() => { setState((p) => ({ ...p, composerChannel: null, composerBody: undefined, composerOrder: null })); void reloadDetails(); }}
+      />
     </div>
   );
 }

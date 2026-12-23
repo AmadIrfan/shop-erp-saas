@@ -56,7 +56,7 @@ export function FilterPopover({
         <DropdownMenuPrimitive.Content
           align={align}
           sideOffset={6}
-          className="z-50 w-72 rounded-md border border-border bg-popover text-popover-foreground shadow-lg p-3 focus:outline-none animate-in fade-in-80 zoom-in-95 data-[side=bottom]:slide-in-from-top-2"
+          className="z-50 w-[360px] max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto rounded-md border border-border bg-popover text-popover-foreground shadow-lg p-3 focus:outline-none animate-in fade-in-80 zoom-in-95 data-[side=bottom]:slide-in-from-top-2"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
@@ -71,13 +71,15 @@ export function FilterPopover({
             </div>
 
             {onReset && activeCount > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={onReset}
-                className="text-[11px] text-primary hover:underline font-medium"
+                className="h-6 px-2 text-[11px] text-primary"
               >
                 Reset All
-              </button>
+              </Button>
             )}
           </div>
 

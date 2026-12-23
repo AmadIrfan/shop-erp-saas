@@ -11,6 +11,8 @@ const MIME_TO_EXT: Record<string, string> = {
   "image/jpg": "jpg",
   "image/webp": "webp",
   "image/gif": "gif",
+  "image/bmp": "bmp",
+  "image/avif": "avif",
 };
 
 const EXT_TO_MIME: Record<string, string> = {
@@ -19,6 +21,8 @@ const EXT_TO_MIME: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".gif": "image/gif",
+  ".bmp": "image/bmp",
+  ".avif": "image/avif",
 };
 
 @Controller("media")
@@ -26,15 +30,15 @@ export class MediaController {
   @Post("upload")
   uploadImage(@Body() body: { folder?: MediaFolder; dataUrl?: string }) {
     const folder: MediaFolder = body.folder === "customers" || body.folder === "store" ? body.folder : "products";
-    const raw = body.dataUrl?.trim() || "";
-    const match = /^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(raw);
+    const raw = (body.dataUrl || "").trim();
+    const match = /^data:(image\/(?:png|jpeg|jpg|webp|gif|bmp|avif));base64,([\s\S]+)$/i.exec(raw);
     if (!match) {
-      throw new HttpException("Invalid image payload. Expected base64 data URL.", HttpStatus.BAD_REQUEST);
+      throw new HttpException("Invalid image payload. Expected PNG, JPG, WEBP, GIF, BMP, or AVIF image.", HttpStatus.BAD_REQUEST);
     }
 
     const mime = match[1].toLowerCase();
     const ext = MIME_TO_EXT[mime] || "png";
-    const buffer = Buffer.from(match[2], "base64");
+    const buffer = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
     if (buffer.byteLength > 5 * 1024 * 1024) {
       throw new HttpException("Image exceeds 5MB limit.", HttpStatus.BAD_REQUEST);
     }

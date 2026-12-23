@@ -66,6 +66,13 @@ export class InvoicePdfService {
       if (Number(order.tax) > 0) doc.text(`Tax: ${sym} ${Number(order.tax).toFixed(2)}`, { align: "right" });
       doc.fontSize(12).font("Helvetica-Bold").text(`TOTAL: ${sym} ${Number(order.total).toFixed(2)}`, { align: "right" });
 
+      const paidAmt = Number(order.paidAmount) > 0 ? Number(order.paidAmount) : order.paymentStatus === "PAID" ? Number(order.total) : 0;
+      const balanceDue = Number(order.balanceDue) > 0 ? Number(order.balanceDue) : Math.max(0, Number(order.total) - paidAmt);
+      doc.fontSize(9).font("Helvetica").text(`Paid: ${sym} ${paidAmt.toFixed(2)}`, { align: "right" });
+      if (balanceDue > 0.01) {
+        doc.fontSize(10).font("Helvetica-Bold").text(`BALANCE DUE: ${sym} ${balanceDue.toFixed(2)}`, { align: "right" });
+      }
+
       if (payments.length > 0) {
         doc.moveDown(0.6);
         doc.fontSize(9).font("Helvetica-Bold").text("Payments:");

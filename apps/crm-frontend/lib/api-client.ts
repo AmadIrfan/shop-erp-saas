@@ -21,6 +21,28 @@ const GRAPHQL_URL =
   process.env.NEXT_PUBLIC_GRAPHQL_URL ||
   `${API_BASE_URL.replace(/\/api\/?$/, "")}/graphql`;
 
+function reportClientLog(payload: {
+  level: "ERROR" | "EXCEPTION";
+  action: string;
+  message: string;
+  routePath?: string;
+  statusCode?: number;
+  stackTrace?: string | null;
+}) {
+  if (typeof window === "undefined") return;
+  if (payload.routePath?.includes("/api/logs")) return;
+  const base = API_BASE_URL.replace(/\/api\/?$/, "");
+  void fetch(`${base}/api/logs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...payload,
+      source: "FRONTEND",
+      routePath: payload.routePath || window.location.pathname,
+    }),
+  }).catch(() => {});
+}
+
 export const apiClient = {
   baseUrl: API_BASE_URL,
 
@@ -61,20 +83,12 @@ export const apiClient = {
       return response;
     } catch (err: unknown) {
       const errMsg = getErrorMessage(err, "Operation failed");
-      if (isClient) {
-        void fetch(`${API_BASE_URL}/api/logs`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            level: "EXCEPTION",
-            source: "FRONTEND",
-            action: "CLIENT_ACTION_EXCEPTION",
-            message: errMsg,
-            routePath: window.location.pathname,
-            stackTrace: err instanceof Error ? err.stack || null : null,
-          }),
-        }).catch(() => {});
-      }
+      reportClientLog({
+        level: "EXCEPTION",
+        action: "CLIENT_ACTION_EXCEPTION",
+        message: errMsg,
+        stackTrace: err instanceof Error ? err.stack || null : null,
+      });
       if (isClient && !silent) {
         handleClientError(err, errMsg, activeToastId);
       }
@@ -121,12 +135,26 @@ export const apiClient = {
       }
 
       const errorText = !body.success ? body.error : `HTTP ${res.status}`;
+      reportClientLog({
+        level: res.status >= 500 ? "EXCEPTION" : "ERROR",
+        action: `HTTP_${init?.method || "GET"}_ERROR`,
+        message: errorText,
+        routePath: url,
+        statusCode: res.status,
+      });
       if (isClient && !silent) {
         showToast.error(errorText, { id: activeToastId });
       }
       return { success: false, error: errorText };
     } catch (err: unknown) {
       const errMsg = getErrorMessage(err, "Network request failed");
+      reportClientLog({
+        level: "EXCEPTION",
+        action: `HTTP_${init?.method || "GET"}_EXCEPTION`,
+        message: errMsg,
+        routePath: url,
+        stackTrace: err instanceof Error ? err.stack || null : null,
+      });
       if (isClient && !silent) {
         handleClientError(err, errMsg, activeToastId);
       }

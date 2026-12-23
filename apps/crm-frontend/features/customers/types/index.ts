@@ -18,6 +18,7 @@ export interface CustomerDirectoryItem {
   notes?: string | null;
   invoiceCount: number;
   totalSpent: string;
+  lastPurchaseAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -96,17 +97,22 @@ export interface CustomerFormValues {
   tier: "Regular" | "VIP" | "Wholesale";
   allowCredit: boolean;
   creditLimit: string;
+  openingBalance?: string;
   notes: string;
 }
 
 export interface CustomersPageState {
   customers: CustomerDirectoryItem[];
   search: string;
+  sortBy: "RECENT" | "BALANCE_DESC" | "SPENT_DESC";
   filters: {
     tier: string;
     contact: string;
     activity: string;
+    credit: string;
+    spent: string;
   };
   isLoading: boolean;
   deleteTarget: CustomerDirectoryItem | null;
+  referenceNow?: number;
 }

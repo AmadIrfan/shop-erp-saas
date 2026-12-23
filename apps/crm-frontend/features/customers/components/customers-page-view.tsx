@@ -5,18 +5,19 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { AppSearchBar } from "@/components/ui/app-search-bar";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { FilterPopover } from "@/components/ui/filter-popover";
-import { OptionButtonGroup } from "@/components/ui/option-button-group";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DataTable } from "@/components/ui/data-table";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
-import { CUSTOMER_FILTER_GROUPS } from "../constants";
+import { CUSTOMER_SORT_OPTIONS } from "../constants";
 import { useCustomersHandlers } from "../handlers/use-customers-handlers";
 import { CustomerFormDialog } from "./customer-form-dialog";
+import { CustomerFilterPanel } from "./customer-filter-panel";
+import { buildCustomerDirectoryColumns } from "./customer-directory-columns";
 import type { CustomerDirectoryItem, CustomersPageState } from "../types";
 
 export interface CustomersPageViewProps {
@@ -29,9 +30,9 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [state, setState] = React.useState<CustomersPageState>({
-    customers: initialCustomers, search: "", filters: { tier: "", contact: "", activity: "" }, isLoading: false, deleteTarget: null,
-  });
+  const [state, setState] = React.useState<CustomersPageState>(() => ({
+    customers: initialCustomers, search: "", sortBy: "RECENT", filters: { tier: "", contact: "", activity: "", credit: "", spent: "" }, isLoading: false, deleteTarget: null, referenceNow: Date.now(),
+  }));
 
   const { reloadCustomers, handleConfirmDelete } = useCustomersHandlers(
     state, setState, () => router.push(`${pathname}?action=new`)
@@ -46,98 +47,47 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
   const isModalOpen = actionParam === "new" || Boolean(editingCustomer);
 
   const filteredCustomers = useMemo(() => {
-    return state.customers.filter((c) => {
+    const thirtyDaysAgo = (state.referenceNow || 0) - 30 * 86_400_000;
+    const list = state.customers.filter((c) => {
+      if (state.filters.tier && c.tier !== state.filters.tier) return false;
       if (state.filters.contact === "HAS_WHATSAPP" && !c.whatsappNumber) return false;
       if (state.filters.contact === "HAS_PHONE" && !c.phone) return false;
       if (state.filters.contact === "HAS_CNIC" && !c.cnic) return false;
       if (state.filters.contact === "HAS_EMAIL" && !c.email) return false;
       if (state.filters.activity === "HAS_INVOICES" && c.invoiceCount <= 0) return false;
       if (state.filters.activity === "NO_INVOICES" && c.invoiceCount > 0) return false;
+      const lastTs = c.lastPurchaseAt ? new Date(c.lastPurchaseAt).getTime() : 0;
+      if (state.filters.activity === "ACTIVE_30D" && !(lastTs >= thirtyDaysAgo)) return false;
+      if (state.filters.activity === "INACTIVE_30D" && lastTs >= thirtyDaysAgo) return false;
+      const bal = Number(c.currentBalance) || 0;
+      const lim = Number(c.creditLimit) || 0;
+      if (state.filters.credit === "HAS_BALANCE" && bal <= 0) return false;
+      if (state.filters.credit === "OVER_LIMIT" && !(lim > 0 && bal > lim)) return false;
+      if (state.filters.credit === "SETTLED" && bal !== 0) return false;
+      if (state.filters.credit === "CREDIT_ENABLED" && !c.allowCredit) return false;
+      const spent = Number(c.totalSpent) || 0;
+      if (state.filters.spent === "GT_1000" && spent < 1000) return false;
+      if (state.filters.spent === "GT_10000" && spent < 10000) return false;
+      if (state.filters.spent === "GT_50000" && spent < 50000) return false;
       return true;
     });
-  }, [state.customers, state.filters.contact, state.filters.activity]);
+    if (state.sortBy === "BALANCE_DESC") return [...list].sort((a, b) => (Number(b.currentBalance) || 0) - (Number(a.currentBalance) || 0));
+    if (state.sortBy === "SPENT_DESC") return [...list].sort((a, b) => (Number(b.totalSpent) || 0) - (Number(a.totalSpent) || 0));
+    return list;
+  }, [state.customers, state.filters, state.sortBy, state.referenceNow]);
 
   const activeFilters = Object.entries(state.filters).filter(([, v]) => Boolean(v));
   const setFilter = (key: keyof CustomersPageState["filters"], val: string) =>
     setState((p) => ({ ...p, filters: { ...p.filters, [key]: val } }));
 
-  const columns: Array<DataTableColumn<CustomerDirectoryItem>> = [
-    {
-      key: "name",
-      header: "Customer",
-      render: (c) => (
-        <div className="flex items-center gap-2">
-          <Avatar className="h-6 w-6 rounded-full border border-border shrink-0">
-            {c.imageUrl ? <AvatarImage src={c.imageUrl} alt={c.name} /> : null}
-            <AvatarFallback className="text-[10px] font-bold">{c.name.slice(0, 2).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <Button type="button" variant="ghost" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(c.id))} className="h-auto p-0 font-semibold text-primary text-xs">
-            {c.name}
-          </Button>
-        </div>
-      ),
-    },
-    {
-      key: "phone",
-      header: "Phone",
-      headerFilter: { value: state.filters.contact, options: CUSTOMER_FILTER_GROUPS[1].options, onChange: (v) => setFilter("contact", v) },
-      render: (c) => <span className="font-mono text-[11px]">{c.phone || "—"}</span>,
-    },
-    {
-      key: "whatsapp",
-      header: "WhatsApp",
-      render: (c) => <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">{c.whatsappNumber || "—"}</span>,
-    },
-    {
-      key: "cnic",
-      header: "CNIC",
-      render: (c) => <span className="font-mono text-[11px] text-muted-foreground">{c.cnic || "—"}</span>,
-    },
-    {
-      key: "email",
-      header: "Email",
-      render: (c) => <span className="text-[11px] max-w-[160px] truncate block">{c.email || "—"}</span>,
-    },
-    {
-      key: "address",
-      header: "Address",
-      render: (c) => <span className="text-[11px] text-muted-foreground max-w-[140px] truncate block">{c.address || "—"}</span>,
-    },
-    {
-      key: "invoices",
-      header: "Invoices",
-      align: "right",
-      headerFilter: { value: state.filters.activity, options: CUSTOMER_FILTER_GROUPS[2].options, onChange: (v) => setFilter("activity", v) },
-      render: (c) => <span className="font-mono font-semibold tabular-nums">{c.invoiceCount}</span>,
-    },
-    {
-      key: "spent",
-      header: "Total Spent",
-      align: "right",
-      render: (c) => <span className="font-mono font-semibold tabular-nums">{currencySymbol} {Number(c.totalSpent).toFixed(2)}</span>,
-    },
-    {
-      key: "pending",
-      header: "Pending Bill",
-      align: "right",
-      render: (c) => {
-        const bal = Number(c.currentBalance) || 0;
-        return <span className={`font-mono font-semibold tabular-nums ${bal > 0 ? "text-amber-600" : "text-muted-foreground"}`}>{currencySymbol} {bal.toFixed(2)}</span>;
-      },
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "right",
-      render: (c) => (
-        <div className="inline-flex items-center gap-1">
-          <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(c.id))}>Profile</Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => router.push(`${pathname}?edit=${c.id}`)}><GoogleIcon name="edit" className="text-sm" /></Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setState((p) => ({ ...p, deleteTarget: c }))} className="text-destructive"><GoogleIcon name="delete" className="text-sm" /></Button>
-        </div>
-      ),
-    },
-  ];
+  const columns = buildCustomerDirectoryColumns({
+    currencySymbol,
+    filters: state.filters,
+    setFilter,
+    onNavigate: (url) => router.push(url),
+    onEdit: (id) => router.push(`${pathname}?edit=${id}`),
+    onDelete: (c) => setState((p) => ({ ...p, deleteTarget: c })),
+  });
 
   return (
     <div className="w-full space-y-2.5">
@@ -159,14 +109,14 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
           <div className="w-full sm:w-80">
             <AppSearchBar value={state.search} onChange={(v) => setState((p) => ({ ...p, search: v }))} isLoading={state.isLoading} placeholder="Search name, phone, WhatsApp, CNIC, email..." />
           </div>
-          <FilterPopover align="end" activeCount={activeFilters.length} onReset={() => setState((p) => ({ ...p, filters: { tier: "", contact: "", activity: "" } }))}>
-            <div className="p-2.5 space-y-2.5 w-72">
-              {CUSTOMER_FILTER_GROUPS.filter((g) => g.key !== "tier").map((grp) => (
-                <OptionButtonGroup key={grp.key} label={grp.label} value={state.filters[grp.key as keyof typeof state.filters]} options={grp.options}
-                  onChange={(v) => setFilter(grp.key as keyof CustomersPageState["filters"], state.filters[grp.key as keyof typeof state.filters] === v ? "" : v)} />
-              ))}
+          <div className="flex items-center gap-2">
+            <div className="w-40">
+              <CustomSelect value={state.sortBy} options={CUSTOMER_SORT_OPTIONS} onChange={(v) => setState((p) => ({ ...p, sortBy: v as CustomersPageState["sortBy"] }))} />
             </div>
-          </FilterPopover>
+            <FilterPopover align="end" activeCount={activeFilters.length} onReset={() => setState((p) => ({ ...p, filters: { tier: "", contact: "", activity: "", credit: "", spent: "" } }))}>
+              <CustomerFilterPanel filters={state.filters} onToggleFilter={setFilter} />
+            </FilterPopover>
+          </div>
         </div>
         {activeFilters.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -185,7 +135,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
           emptyState={{ icon: "group", title: "No customers match", description: "Adjust filters or create a new customer profile." }} />
       </Card>
 
-      <CustomerFormDialog isOpen={isModalOpen} editingCustomer={editingCustomer} onClose={() => router.push(pathname)} onSaved={() => reloadCustomers()} />
+      <CustomerFormDialog isOpen={isModalOpen} editingCustomer={editingCustomer} existingCustomers={state.customers} onClose={() => router.push(pathname)} onSaved={() => reloadCustomers()} />
 
       <Dialog open={Boolean(state.deleteTarget)} onOpenChange={(open) => !open && setState((p) => ({ ...p, deleteTarget: null }))}>
         <DialogContent className="max-w-sm">

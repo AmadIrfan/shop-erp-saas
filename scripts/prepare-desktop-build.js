@@ -14,7 +14,7 @@ function prepareFrontendStage() {
     throw new Error(`[Build] Next.js standalone not found at ${standaloneSrc}. Run 'npm run build --workspace=crm-frontend' first.`);
   }
 
-  fs.rmSync(frontendStage, { recursive: true, force: true });
+  fs.rmSync(frontendStage, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   fs.mkdirSync(frontendStage, { recursive: true });
   fs.cpSync(standaloneSrc, frontendStage, { recursive: true, dereference: true });
 
@@ -50,7 +50,7 @@ function prepareBackendStage() {
     throw new Error(`[Build] Backend dist not found at ${backendDistSrc}. Run 'npm run api:build' first.`);
   }
 
-  fs.rmSync(backendStage, { recursive: true, force: true });
+  fs.rmSync(backendStage, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   const stageNodeModules = path.join(backendStage, "node_modules");
   fs.mkdirSync(stageNodeModules, { recursive: true });
 

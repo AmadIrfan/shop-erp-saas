@@ -23,10 +23,17 @@ export async function syncInvoiceBalanceAndActivityTx(tx: DbTx, params: InvoiceL
   if (!cust) return;
 
   const prevBal = Number(cust.currentBalance) || 0;
+  const creditLimit = Number(cust.creditLimit) || 0;
   const nextBal =
     params.transactionType === "DEBIT"
       ? prevBal + params.amount
       : Math.max(0, prevBal - params.amount);
+
+  if (params.transactionType === "DEBIT" && creditLimit > 0 && nextBal > creditLimit) {
+    throw new Error(
+      `Credit limit exceeded for ${cust.name}: Limit ${creditLimit.toFixed(2)}, Projected Balance ${nextBal.toFixed(2)}.`
+    );
+  }
 
   await tx
     .update(customers)

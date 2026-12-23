@@ -25,8 +25,15 @@ export const INITIAL_CUSTOMER_FORM: CustomerFormValues = {
   tier: "Regular",
   allowCredit: false,
   creditLimit: "0",
+  openingBalance: "0",
   notes: "",
 };
+
+export const CUSTOMER_SORT_OPTIONS = [
+  { value: "RECENT", label: "Most Recent" },
+  { value: "BALANCE_DESC", label: "Highest Pending" },
+  { value: "SPENT_DESC", label: "Highest Spent" },
+];
 
 export const CUSTOMER_TIER_OPTIONS = [
   { value: "Regular" as const, label: "Regular", icon: "person" },
@@ -46,7 +53,7 @@ export const CUSTOMER_FILTER_GROUPS = [
   },
   {
     key: "contact",
-    label: "Contact Info",
+    label: "Contact Channels",
     options: [
       { value: "HAS_WHATSAPP", label: "Has WhatsApp" },
       { value: "HAS_PHONE", label: "Has Phone" },
@@ -58,8 +65,29 @@ export const CUSTOMER_FILTER_GROUPS = [
     key: "activity",
     label: "Purchase Activity",
     options: [
-      { value: "HAS_INVOICES", label: "Has Linked Invoices" },
-      { value: "NO_INVOICES", label: "No Invoices Yet" },
+      { value: "HAS_INVOICES", label: "Has Invoices" },
+      { value: "NO_INVOICES", label: "No Invoices" },
+      { value: "ACTIVE_30D", label: "Active (30d)" },
+      { value: "INACTIVE_30D", label: "Inactive (30d+)" },
+    ],
+  },
+  {
+    key: "credit",
+    label: "Credit & Balance",
+    options: [
+      { value: "HAS_BALANCE", label: "Pending Due" },
+      { value: "OVER_LIMIT", label: "Over Limit" },
+      { value: "SETTLED", label: "Settled (0)" },
+      { value: "CREDIT_ENABLED", label: "Credit Enabled" },
+    ],
+  },
+  {
+    key: "spent",
+    label: "Lifetime Spend",
+    options: [
+      { value: "GT_1000", label: "1,000+" },
+      { value: "GT_10000", label: "10,000+" },
+      { value: "GT_50000", label: "50,000+" },
     ],
   },
 ];

@@ -52,6 +52,10 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
               <span>Collect Installment</span>
             </Button>
           )}
+          <Button type="button" variant="outline" size="sm" onClick={() => {
+            const base = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/api\/?$/, "");
+            window.open(`${base}/api/orders/${order.id}/pdf`, "_blank");
+          }}><GoogleIcon name="picture_as_pdf" className="text-sm text-destructive" /><span>Download PDF</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP" }))}><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "SMS" }))}><GoogleIcon name="sms" className="text-sm text-primary" /><span>SMS</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "EMAIL" }))}><GoogleIcon name="mail" className="text-sm text-primary" /><span>Email</span></Button>

@@ -12,7 +12,7 @@ import { persistSystemLog } from "./modules/logs/logs.service";
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter()
+    new FastifyAdapter({ bodyLimit: 15 * 1024 * 1024 })
   );
 
   const allowedOrigins = (process.env.CORS_ORIGIN || "")
