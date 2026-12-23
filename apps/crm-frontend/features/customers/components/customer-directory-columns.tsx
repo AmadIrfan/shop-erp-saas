@@ -64,7 +64,7 @@ export function buildCustomerDirectoryColumns(params: {
           <div className="font-mono text-muted-foreground">
             {c.taxNumber ? `Tax: ${c.taxNumber}` : c.cnic || "—"}
           </div>
-          {c.address && <div className="text-[10px] text-muted-foreground truncate max-w-[150px]">{c.address}</div>}
+          {c.address && <div className="text-[10px] text-muted-foreground truncate max-w-37.5">{c.address}</div>}
         </div>
       ),
     },

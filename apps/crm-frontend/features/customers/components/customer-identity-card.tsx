@@ -26,7 +26,7 @@ export function CustomerIdentityCard({ values, setFieldValue }: CustomerIdentity
           {values.imageUrl ? <AvatarImage src={values.imageUrl} alt={values.name || "Customer"} /> : null}
           <AvatarFallback className="text-xs font-bold">{(values.name || "CU").slice(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
-        <div className="flex-1 min-w-[220px]">
+        <div className="flex-1 min-w-55">
           <FormikInput name="imageUrl" label="Profile Photo URL" placeholder="https://... or upload local image" />
         </div>
         <input
