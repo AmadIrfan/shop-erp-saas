@@ -6,6 +6,7 @@ import {
   getOrderDetails,
   createPosOrder,
   voidPosOrder,
+  assignOrderCustomer,
   toggleOrderItemCollected,
   updateOrderFulfillmentStatus,
   collectOrderPayment,
@@ -54,6 +55,12 @@ export class PosService {
   async voidOrder(orderId: string, reason: string, performedBy: { id?: string; name: string; email?: string }) {
     const res = await voidPosOrder(orderId, reason, performedBy);
     await this.cache.invalidatePrefix("catalog:");
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
+
+  async assignCustomer(orderId: string, customerId: string, performedBy: { id?: string; name: string; email?: string }) {
+    const res = await assignOrderCustomer(orderId, customerId, performedBy);
     await this.cache.invalidatePrefix("pos:");
     return res;
   }

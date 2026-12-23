@@ -1,5 +1,19 @@
 import type { ProductItem } from "@/features/products/types";
-import type { PosCartItem, PosCustomerRecord, PosOrderRecord, PosPaymentEntry } from "../types";
+import type { PosCartItem, PosCustomerRecord, PosOrderRecord, PosPaymentEntry, PosTaxRule } from "../types";
+
+export function computePosTotals(cart: PosCartItem[], discount: number, activeTax?: PosTaxRule | null) {
+  const rate = activeTax ? Number(activeTax.rate) || 0 : 0;
+  const inclusive = Boolean(activeTax?.isInclusive);
+  const subtotal = cart.reduce((s, c) => s + c.quantity * c.unitPrice, 0);
+  const taxTotal = cart.reduce((s, c) => {
+    const gross = c.quantity * c.unitPrice;
+    const r = rate > 0 ? rate : c.taxRate;
+    return s + (inclusive ? gross - gross / (1 + r / 100) : gross * (r / 100));
+  }, 0);
+  const grandTotal = Math.max(0, (inclusive ? subtotal : subtotal + taxTotal) - discount);
+  const taxLabel = rate > 0 ? `Tax (${rate}%${inclusive ? " incl." : ""})` : "Tax";
+  return { subtotal, taxTotal, grandTotal, taxLabel };
+}
 
 export const POS_ACTIVE_DRAFT_STORAGE_KEY = "pos_active_draft_id";
 
@@ -22,6 +36,7 @@ export interface PosViewState {
   heldOrders: PosOrderRecord[];
   isHeldDialogOpen: boolean;
   isFinalizeDialogOpen: boolean;
+  isDiscardDialogOpen?: boolean;
   isAutoSaving: boolean;
   lastSavedAt?: string;
   receiptOrder: PosOrderRecord | null;

@@ -54,11 +54,21 @@ export interface PosCustomerRecord {
   currentBalance?: string | null;
 }
 
+export interface PosTaxRule {
+  id: string;
+  name: string;
+  rate: string;
+  isInclusive: boolean;
+  isDefault: boolean;
+}
+
 export interface PosMetadataPayload {
   locations: PosStoreLocation[];
   paymentMethods: PosPaymentMethod[];
   denominations: PosDenomination[];
   store: PosStoreInfo | null;
+  taxRules?: PosTaxRule[];
+  defaultTaxRule?: PosTaxRule | null;
 }
 
 export interface PosCartItem {

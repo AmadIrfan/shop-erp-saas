@@ -10,6 +10,7 @@ import { PageBackButton } from "@/components/page-back-button";
 import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
 import { MessageComposerDialog, type MessageChannel } from "@/features/messaging/components/message-composer-dialog";
 import { canSendWhatsapp, useWhatsappConnection } from "@/features/messaging/hooks/use-whatsapp-connection";
+import { formatWhatsappInvoiceTable } from "@/features/messaging/constants/whatsapp-format";
 import { ROUTES } from "@/lib/routes";
 import { fetchCustomerDetailsAction } from "../actions";
 import { CUSTOMER_DETAIL_SECTION_OPTIONS } from "../constants";
@@ -62,7 +63,7 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
     showWhatsapp,
     onOpenOrder: (id) => router.push(ROUTES.ORDER_DETAILS(id)),
     onCollectPayment: () => setState((p) => ({ ...p, isPaymentOpen: true })),
-    onSendWhatsappInvoice: (inv) => setState((p) => ({ ...p, composerChannel: "WHATSAPP", composerOrder: inv, composerBody: undefined })),
+    onSendWhatsappInvoice: (inv) => setState((p) => ({ ...p, composerChannel: "WHATSAPP", composerOrder: inv, composerBody: formatWhatsappInvoiceTable(inv, store) })),
     onPrintReceipt: (inv) => setState((p) => ({ ...p, receiptOrder: inv })),
   });
 
@@ -79,7 +80,6 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
           {showWhatsapp && (
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP", composerBody: currentBalance > 0 ? buildPendingReminderText(customer.name, currentBalance, sym, store, unpaidInvoices, ledgerEntries) : undefined }))}><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>{currentBalance > 0 ? "Remind Bill" : "WhatsApp"}</span></Button>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "SMS", composerBody: undefined }))}><GoogleIcon name="sms" className="text-sm text-primary" /><span>SMS</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isEditOpen: true }))}><GoogleIcon name="edit" className="text-sm" /><span>Edit</span></Button>
           <Button type="button" size="sm" onClick={() => router.push(`${ROUTES.POS}?customerId=${customer.id}`)}><GoogleIcon name="point_of_sale" className="text-sm" /><span>New Invoice</span></Button>
         </div>

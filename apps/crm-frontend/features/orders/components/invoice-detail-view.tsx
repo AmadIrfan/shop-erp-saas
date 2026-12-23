@@ -10,10 +10,12 @@ import { PageBackButton } from "@/components/page-back-button";
 import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
 import { MessageComposerDialog, type MessageChannel } from "@/features/messaging/components/message-composer-dialog";
 import { canSendWhatsapp, useWhatsappConnection } from "@/features/messaging/hooks/use-whatsapp-connection";
+import { formatWhatsappInvoiceTable } from "@/features/messaging/constants/whatsapp-format";
 import { formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
 import { InvoiceItemsTable } from "./invoice-items-table";
 import { CollectInstallmentDialog } from "./collect-installment-dialog";
+import { AssignCustomerDialog } from "./assign-customer-dialog";
 import type { PosOrderRecord, PosStoreInfo } from "@/features/pos/types";
 
 export interface InvoiceDetailViewProps {
@@ -23,8 +25,8 @@ export interface InvoiceDetailViewProps {
 
 export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
   const router = useRouter();
-  const [state, setState] = React.useState<{ isPrintOpen: boolean; isCollectOpen: boolean; composerChannel: MessageChannel | null }>({
-    isPrintOpen: false, isCollectOpen: false, composerChannel: null,
+  const [state, setState] = React.useState<{ isPrintOpen: boolean; isCollectOpen: boolean; isAssignOpen: boolean; composerChannel: MessageChannel | null }>({
+    isPrintOpen: false, isCollectOpen: false, isAssignOpen: false, composerChannel: null,
   });
   const sym = store?.currencySymbol || "Rs";
   const { isWhatsappConnected } = useWhatsappConnection();
@@ -32,7 +34,7 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
   const paidAmt = Number(order.paidAmount) > 0 ? Number(order.paidAmount) : order.paymentStatus === "PAID" ? Number(order.total) : 0;
   const balanceDue = Number(order.balanceDue) > 0 ? Number(order.balanceDue) : Math.max(0, Number(order.total) - paidAmt);
 
-  const summaryText = `Invoice #${order.orderNumber} from ${store?.storeName || "Store"}\nDate: ${formatLocalDateTime(order.createdAt)}\nItems: ${order.items.map((i) => `${i.productName} x${i.quantity}`).join(", ")}\nTotal: ${sym} ${Number(order.total).toFixed(2)}`;
+  const summaryText = formatWhatsappInvoiceTable(order, store);
 
   return (
     <div className="w-full space-y-2.5">
@@ -62,17 +64,22 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
           {showWhatsapp && (
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP" }))}><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp</span></Button>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "SMS" }))}><GoogleIcon name="sms" className="text-sm text-primary" /><span>SMS</span></Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "EMAIL" }))}><GoogleIcon name="mail" className="text-sm text-primary" /><span>Email</span></Button>
           <Button type="button" size="sm" onClick={() => setState((p) => ({ ...p, isPrintOpen: true }))}><GoogleIcon name="print" className="text-sm" /><span>Print View</span></Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
         <Card className="lg:col-span-4 p-3.5 bg-card border-border rounded-md space-y-2">
-          <div className="flex items-center justify-between border-b border-border/60 pb-2">
+          <div className="flex items-center justify-between border-b border-border/60 pb-2 gap-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Customer Details</span>
-            {order.customer && <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(order.customer!.id))}>View Profile</Button>}
+            <div className="flex items-center gap-1">
+              {order.status !== "VOID" && (
+                <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isAssignOpen: true }))}>
+                  {order.customer ? "Change" : "Assign Customer"}
+                </Button>
+              )}
+              {order.customer && <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(order.customer!.id))}>View Profile</Button>}
+            </div>
           </div>
           {order.customer ? (
             <div className="space-y-1 text-xs">
@@ -118,6 +125,7 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
 
       <PosReceiptDialog order={state.isPrintOpen ? order : null} store={store} onClose={() => setState((p) => ({ ...p, isPrintOpen: false }))} />
       <CollectInstallmentDialog isOpen={state.isCollectOpen} orderId={order.id} orderNumber={order.orderNumber} balanceDue={balanceDue} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, isCollectOpen: false }))} onCollected={() => router.refresh()} />
+      <AssignCustomerDialog isOpen={state.isAssignOpen} orderId={order.id} orderNumber={order.orderNumber} currentCustomerId={order.customer?.id} onClose={() => setState((p) => ({ ...p, isAssignOpen: false }))} onAssigned={() => router.refresh()} />
       <MessageComposerDialog
         isOpen={Boolean(state.composerChannel)}
         initialChannel={state.composerChannel || "WHATSAPP"}

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { matchesCombo, useOptionalShortcutsContext } from "@/features/shortcuts/context/shortcuts-context";
 import { fetchProductsAction } from "@/features/products/actions";
-import { buildCartItemFromProduct, POS_ACTIVE_DRAFT_STORAGE_KEY, usePosHandlers, type PosViewState } from "../handlers/use-pos-handlers";
+import { buildCartItemFromProduct, computePosTotals, POS_ACTIVE_DRAFT_STORAGE_KEY, usePosHandlers, type PosViewState } from "../handlers/use-pos-handlers";
 import { PosCartPanel } from "./pos-cart-panel";
 import { PosTopBar } from "./pos-top-bar";
 import { formatLocalIsoTimestamp } from "@/lib/date-utils";
@@ -13,6 +13,7 @@ import { PosHeldOrdersDialog } from "./pos-held-orders-dialog";
 import { PosReceiptDialog } from "./pos-receipt-dialog";
 import { PosSearchDialog } from "./pos-search-dialog";
 import { PosQuantityDialog } from "./pos-quantity-dialog";
+import { PosDiscardDialog } from "./pos-discard-dialog";
 import type { CategoryItem, ProductItem } from "@/features/products/types";
 import type { PosMetadataPayload, PosOrderRecord } from "../types";
 
@@ -35,18 +36,15 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
     selectedCategoryId: categories[0]?.id || "", isSearchDialogOpen: false, quantityProduct: null,
     cart: [], discount: 0, payments: [], draftTitle: "", invoiceNotes: "",
     customer: null, heldOrders: initialHeldOrders, isHeldDialogOpen: false,
-    isFinalizeDialogOpen: false, isAutoSaving: false, receiptOrder: null, autoPrintReceipt: false,
+    isFinalizeDialogOpen: false, isDiscardDialogOpen: false, isAutoSaving: false, receiptOrder: null, autoPrintReceipt: false,
   });
 
-  const refreshCatalog = async () => {
-    const res = await fetchProductsAction();
-    if (res.success && res.data) setProducts(res.data);
-  };
+  const refreshCatalog = async () => { const res = await fetchProductsAction(); if (res.success && res.data) setProducts(res.data); };
 
-  const { addProductToCart, handleScanSubmit, saveDraftSilent, submitOrder } = usePosHandlers(state, setState, products, refreshCatalog);
-  const subtotal = useMemo(() => state.cart.reduce((s, c) => s + c.quantity * c.unitPrice, 0), [state.cart]);
-  const taxTotal = useMemo(() => state.cart.reduce((s, c) => s + c.quantity * c.unitPrice * (c.taxRate / 100), 0), [state.cart]);
-  const grandTotal = Math.max(0, subtotal + taxTotal - state.discount);
+  const activeTax = metadata.defaultTaxRule || metadata.taxRules?.find((t) => t.isDefault) || null;
+  const activeTaxRate = activeTax ? Number(activeTax.rate) || 0 : 0;
+  const { addProductToCart, handleScanSubmit, saveDraftSilent, submitOrder, discardCurrentInvoice } = usePosHandlers(state, setState, products, refreshCatalog, activeTaxRate);
+  const { subtotal, taxTotal, grandTotal, taxLabel } = useMemo(() => computePosTotals(state.cart, state.discount, activeTax), [state.cart, state.discount, activeTax]);
 
   const currentSnapshot = useMemo(
     () => JSON.stringify({
@@ -146,7 +144,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
         storeName={metadata.store?.storeName || "POS Terminal"} activeOrderNumber={state.activeOrderNumber}
         isAutoSaving={state.isAutoSaving} lastSavedAt={state.lastSavedAt} heldCount={state.heldOrders.length}
         cartEmpty={state.cart.length === 0} canSaveDraft={state.cart.length > 0 || Boolean(state.draftTitle.trim())}
-        onNewInvoice={resetNewDraft} onOpenHeld={() => setState((p) => ({ ...p, isHeldDialogOpen: true }))}
+        onNewInvoice={resetNewDraft} onRequestDiscard={() => setState((p) => ({ ...p, isDiscardDialogOpen: true }))} onOpenHeld={() => setState((p) => ({ ...p, isHeldDialogOpen: true }))}
         onSaveDraft={() => void submitOrder("HOLD")} onPrintPreview={handlePrintPreview}
         onOpenFinalize={() => setState((p) => ({ ...p, isFinalizeDialogOpen: true }))}
       />
@@ -166,7 +164,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
         <div className="lg:col-span-5">
           <PosInvoicePanel
             currencySymbol={currencySymbol} activeOrderNumber={state.activeOrderNumber} draftTitle={state.draftTitle}
-            customer={state.customer} cart={state.cart} subtotal={subtotal} taxTotal={taxTotal} discount={state.discount} grandTotal={grandTotal}
+            customer={state.customer} cart={state.cart} subtotal={subtotal} taxTotal={taxTotal} taxLabel={taxLabel} discount={state.discount} grandTotal={grandTotal}
             onDraftTitleChange={(t) => setState((p) => ({ ...p, draftTitle: t }))}
             onQtyChange={(id, qty) => setState((p) => ({ ...p, cart: p.cart.map((c) => (c.productId === id ? { ...c, quantity: qty } : c)) }))}
             onToggleUnit={(id) => setState((p) => ({ ...p, cart: p.cart.map((c) => {
@@ -192,6 +190,8 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
         onClose={() => setState((p) => ({ ...p, isHeldDialogOpen: false }))} onResume={loadDraftIntoState} />
       <PosReceiptDialog order={state.receiptOrder} store={metadata.store} autoPrint={state.autoPrintReceipt}
         onClose={() => setState((p) => ({ ...p, receiptOrder: null, autoPrintReceipt: false }))} />
+      <PosDiscardDialog isOpen={Boolean(state.isDiscardDialogOpen)} itemCount={state.cart.length} hasHeldDraft={Boolean(state.heldOrderId)}
+        onClose={() => setState((p) => ({ ...p, isDiscardDialogOpen: false }))} onConfirm={() => { lastSavedSnapshotRef.current = ""; void discardCurrentInvoice(); }} />
     </div>
   );
 }

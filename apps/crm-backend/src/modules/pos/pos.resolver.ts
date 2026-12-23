@@ -114,4 +114,13 @@ export class PosResolver {
   ) {
     return await this.posService.recordPayment(input);
   }
+
+  @Mutation(() => GraphQLJSON)
+  async assignOrderCustomer(
+    @Args("orderId") orderId: string,
+    @Args("customerId") customerId: string,
+    @Args("performedBy", { type: () => GraphQLJSON }) performedBy: { id?: string; name: string; email?: string }
+  ) {
+    return await this.posService.assignCustomer(orderId, customerId, performedBy);
+  }
 }

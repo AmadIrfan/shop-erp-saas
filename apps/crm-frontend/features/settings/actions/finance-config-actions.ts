@@ -25,7 +25,7 @@ export async function saveTaxRuleAction(input: TaxRuleFormValues & { id?: string
   const performedBy = await resolveAuditActor();
   const res = await apiClient.graphql<{ saveTaxRule: TaxRuleItem }>(
     `mutation SaveTaxRule($input: SaveTaxRuleInput!) { saveTaxRule(input: $input) { id name rate isInclusive isDefault isActive } }`,
-    { input: { ...input, performedBy: { id: performedBy.id, name: performedBy.name, role: performedBy.role } } }
+    { input: { ...input, rate: String(input.rate ?? "0"), performedBy: { id: performedBy.id, name: performedBy.name, role: performedBy.role } } }
   );
   if (!res.success || !res.data?.saveTaxRule) {
     return { success: false, error: res.success ? "Failed to save tax rule" : res.error };

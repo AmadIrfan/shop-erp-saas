@@ -3,19 +3,20 @@
 import { useCallback } from "react";
 import { apiClient } from "@/lib/api-client";
 import { showToast } from "@/lib/toast";
-import { createPosOrderAction, fetchOrdersAction } from "../actions";
+import { createPosOrderAction, fetchOrdersAction, voidPosOrderAction } from "../actions";
 import { savePosDraftSilentAction } from "../actions/customer-actions";
-import { buildCartItemFromProduct, POS_ACTIVE_DRAFT_STORAGE_KEY, type PosViewState } from "../utils/cart-utils";
+import { buildCartItemFromProduct, computePosTotals, POS_ACTIVE_DRAFT_STORAGE_KEY, type PosViewState } from "../utils/cart-utils";
 import type { ProductItem } from "@/features/products/types";
 import type { PosCustomerRecord, PosPaymentEntry } from "../types";
 
-export { buildCartItemFromProduct, POS_ACTIVE_DRAFT_STORAGE_KEY, type PosViewState };
+export { buildCartItemFromProduct, computePosTotals, POS_ACTIVE_DRAFT_STORAGE_KEY, type PosViewState };
 
 export function usePosHandlers(
   state: PosViewState,
   setState: React.Dispatch<React.SetStateAction<PosViewState>>,
   products: ProductItem[],
-  onOrderSaved: () => Promise<void>
+  onOrderSaved: () => Promise<void>,
+  defaultTaxRate = 0
 ) {
   const getStoreStock = useCallback(
     (prod: ProductItem) => prod.locations.find((l) => l.locationId === state.storeLocationId)?.quantity ?? 0,
@@ -76,7 +77,8 @@ export function usePosHandlers(
       discount: state.discount, notes: state.invoiceNotes || undefined,
       items: state.cart.map((c) => ({
         productId: c.productId, productName: c.productName, quantity: c.quantity,
-        unitType: c.unitType, unitSymbol: c.unitSymbol, unitPrice: c.unitPrice, taxRate: c.taxRate,
+        unitType: c.unitType, unitSymbol: c.unitSymbol, unitPrice: c.unitPrice,
+        taxRate: defaultTaxRate > 0 ? defaultTaxRate : c.taxRate,
       })),
     });
     if (res.success && res.data) {
@@ -96,7 +98,7 @@ export function usePosHandlers(
     } else {
       setState((p) => ({ ...p, isAutoSaving: false }));
     }
-  }, [state.storeLocationId, state.cart, state.heldOrderId, state.draftTitle, state.customerId, state.discount, state.invoiceNotes, setState]);
+  }, [state.storeLocationId, state.cart, state.heldOrderId, state.draftTitle, state.customerId, state.discount, state.invoiceNotes, defaultTaxRate, setState]);
 
   const submitOrder = useCallback(
     async (
@@ -119,7 +121,8 @@ export function usePosHandlers(
           status, discount: state.discount, notes: (overrides?.notes ?? state.invoiceNotes) || undefined,
           items: state.cart.map((c) => ({
             productId: c.productId, productName: c.productName, quantity: c.quantity,
-            unitType: c.unitType, unitSymbol: c.unitSymbol, unitPrice: c.unitPrice, taxRate: c.taxRate,
+            unitType: c.unitType, unitSymbol: c.unitSymbol, unitPrice: c.unitPrice,
+            taxRate: defaultTaxRate > 0 ? defaultTaxRate : c.taxRate,
           })),
           payments: paymentsToSend.map((p) => ({ paymentMethodCode: p.paymentMethodCode, amount: p.amount, reference: p.reference })),
         }),
@@ -146,8 +149,27 @@ export function usePosHandlers(
         await onOrderSaved();
       }
     },
-    [state, setState, onOrderSaved]
+    [state, defaultTaxRate, setState, onOrderSaved]
   );
 
-  return { addProductToCart, handleScanSubmit, saveDraftSilent, submitOrder };
+  const discardCurrentInvoice = useCallback(async () => {
+    const heldId = state.heldOrderId;
+    if (heldId) {
+      const res = await apiClient.execute(() => voidPosOrderAction(heldId, "Discarded from POS"), {
+        loadingMessage: "Discarding invoice draft...", successMessage: "Invoice discarded",
+      });
+      if (!res.success) return;
+    } else {
+      showToast.info("Invoice cleared");
+    }
+    if (typeof window !== "undefined") localStorage.removeItem(POS_ACTIVE_DRAFT_STORAGE_KEY);
+    setState((prev) => ({
+      ...prev, cart: [], discount: 0, payments: [], draftTitle: "", invoiceNotes: "",
+      activeOrderNumber: undefined, customerId: undefined, customer: null, heldOrderId: undefined,
+      lastSavedAt: undefined, isDiscardDialogOpen: false,
+      heldOrders: heldId ? prev.heldOrders.filter((o) => o.id !== heldId) : prev.heldOrders,
+    }));
+  }, [state.heldOrderId, setState]);
+
+  return { addProductToCart, handleScanSubmit, saveDraftSilent, submitOrder, discardCurrentInvoice };
 }

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { DataTableColumn } from "@/components/ui/data-table";
 import { formatLocalDate, formatLocalDateTime } from "@/lib/date-utils";
+import { formatWhatsappReminderTable } from "@/features/messaging/constants/whatsapp-format";
 import type { PosOrderRecord, PosStoreInfo } from "@/features/pos/types";
 import type { CustomerActivityRecord, CustomerLedgerEntryRecord, CustomerMessageLogRecord } from "../types";
 
@@ -15,24 +16,7 @@ export function buildPendingReminderText(
   unpaid: PosOrderRecord[],
   ledger: CustomerLedgerEntryRecord[]
 ) {
-  const storeName = store?.storeName || "Our Store";
-  const lines = [
-    `Hello ${name},`,
-    `This is a gentle payment reminder from *${storeName}*.`,
-    ``,
-    `*Total Pending Balance:* ${sym} ${balance.toFixed(2)}`,
-  ];
-  const recentDebits = ledger.filter((l) => l.transactionType === "DEBIT").slice(0, 4);
-  if (unpaid.length > 0) {
-    lines.push(``, `*Unpaid Invoices:*`);
-    unpaid.slice(0, 5).forEach((o) => lines.push(`• #${o.orderNumber} (${formatLocalDate(o.createdAt)}): ${sym} ${Number(o.total).toFixed(2)}`));
-  } else if (recentDebits.length > 0) {
-    lines.push(``, `*Recent Pending Entries:*`);
-    recentDebits.forEach((l) => lines.push(`• ${l.notes || "Pending Bill"}: ${sym} ${Number(l.amount).toFixed(2)}`));
-  }
-  if (store?.phone) lines.push(``, `For payment or queries, please contact: ${store.phone}`);
-  lines.push(`Thank you!`);
-  return lines.join("\n");
+  return formatWhatsappReminderTable(name, balance, sym, store, unpaid, ledger);
 }
 
 export function buildCustomerDetailColumns(params: {

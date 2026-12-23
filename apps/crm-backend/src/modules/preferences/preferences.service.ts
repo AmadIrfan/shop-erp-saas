@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { RedisCacheService } from "@/common/redis-cache.service";
 import {
   getUserDashboardPreferences,
   saveUserDashboardPreferences,
@@ -17,6 +18,8 @@ import {
 
 @Injectable()
 export class PreferencesService {
+  constructor(private readonly cache: RedisCacheService) {}
+
   async getDashboardTileIds(userId?: string) {
     return await getUserDashboardPreferences(userId);
   }
@@ -45,11 +48,31 @@ export class PreferencesService {
   }
 
   async getTaxRules() { return await getAllTaxRules(); }
-  async saveTax(input: Parameters<typeof saveTaxRule>[0]) { return await saveTaxRule(input); }
-  async deleteTax(id: string, actor?: { id?: string; name?: string; role?: string }) { return await deleteTaxRule(id, actor); }
+  async saveTax(input: Parameters<typeof saveTaxRule>[0]) {
+    const res = await saveTaxRule(input);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
+  async deleteTax(id: string, actor?: { id?: string; name?: string; role?: string }) {
+    const res = await deleteTaxRule(id, actor);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
   async getCurrencies() { return await getAllCurrencies(); }
-  async updateCurrency(input: Parameters<typeof updateCurrencyConfig>[0]) { return await updateCurrencyConfig(input); }
+  async updateCurrency(input: Parameters<typeof updateCurrencyConfig>[0]) {
+    const res = await updateCurrencyConfig(input);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
   async getPaymentMethods() { return await getAllPaymentMethods(); }
-  async savePayment(input: Parameters<typeof savePaymentMethod>[0]) { return await savePaymentMethod(input); }
-  async togglePayment(id: string, isEnabled: boolean, actor?: { id?: string; name?: string; role?: string }) { return await togglePaymentMethod(id, isEnabled, actor); }
+  async savePayment(input: Parameters<typeof savePaymentMethod>[0]) {
+    const res = await savePaymentMethod(input);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
+  async togglePayment(id: string, isEnabled: boolean, actor?: { id?: string; name?: string; role?: string }) {
+    const res = await togglePaymentMethod(id, isEnabled, actor);
+    await this.cache.invalidatePrefix("pos:");
+    return res;
+  }
 }

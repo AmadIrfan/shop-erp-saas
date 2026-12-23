@@ -35,7 +35,7 @@ export function useTaxesCurrenciesHandlers(
   const handleCloseTax = () => setState((p) => ({ ...p, isTaxDialogOpen: false, editingTax: null }));
 
   const handleSaveTax = async (values: TaxRuleFormValues, id?: string) => {
-    const res = await apiClient.execute(() => saveTaxRuleAction({ id, ...values }), {
+    const res = await apiClient.execute(() => saveTaxRuleAction({ id, ...values, rate: String(values.rate ?? "0") }), {
       loadingMessage: id ? "Updating tax rule..." : "Creating tax rule...",
       successMessage: id ? "Tax rule updated" : "Tax rule created",
       toastId: "tax-rule-save",
@@ -79,6 +79,31 @@ export function useTaxesCurrenciesHandlers(
     if (res.success) await reloadAll();
   };
 
+  const handleSetDefaultTax = async (tax: TaxRuleItem) => {
+    const res = await apiClient.execute(
+      () => saveTaxRuleAction({ id: tax.id, name: tax.name, rate: String(tax.rate), isInclusive: tax.isInclusive, isDefault: true }),
+      {
+        loadingMessage: `Setting ${tax.name} as default...`,
+        successMessage: `${tax.name} is now the default store tax`,
+        toastId: "tax-default",
+      }
+    );
+    if (res.success) await reloadAll();
+  };
+
+  const handleToggleTaxMode = async (tax: TaxRuleItem) => {
+    const nextInclusive = !tax.isInclusive;
+    const res = await apiClient.execute(
+      () => saveTaxRuleAction({ id: tax.id, name: tax.name, rate: String(tax.rate), isInclusive: nextInclusive, isDefault: tax.isDefault }),
+      {
+        loadingMessage: `Updating ${tax.name}...`,
+        successMessage: `${tax.name} set to ${nextInclusive ? "Included" : "Excluded"}`,
+        toastId: "tax-mode-toggle",
+      }
+    );
+    if (res.success) await reloadAll();
+  };
+
   return {
     reloadAll,
     handleOpenNewTax,
@@ -86,6 +111,8 @@ export function useTaxesCurrenciesHandlers(
     handleCloseTax,
     handleSaveTax,
     handleDeleteTax,
+    handleSetDefaultTax,
+    handleToggleTaxMode,
     handleSetDefaultCurrency,
     handleToggleCurrency,
   };

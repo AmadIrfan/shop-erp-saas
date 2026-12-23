@@ -29,7 +29,11 @@ export function SettingsTaxesView({ initialTaxRules, initialCurrencies }: Settin
   const taxColumns: Array<DataTableColumn<TaxRuleItem>> = [
     { key: "name", header: "Tax Name", render: (t) => <span className="font-semibold">{t.name}</span> },
     { key: "rate", header: "Rate (%)", align: "right", render: (t) => <span className="font-mono font-semibold">{Number(t.rate).toFixed(2)}%</span> },
-    { key: "mode", header: "Mode", render: (t) => <Badge variant="outline" className="text-[10px]">{t.isInclusive ? "Inclusive" : "Exclusive"}</Badge> },
+    { key: "mode", header: "Mode", render: (t) => (
+      <Button type="button" variant="outline" size="sm" onClick={() => void handlers.handleToggleTaxMode(t)} title="Click to switch Included / Excluded">
+        {t.isInclusive ? "Included" : "Excluded"}
+      </Button>
+    ) },
     { key: "default", header: "Status", render: (t) => t.isDefault ? <Badge variant="secondary" className="text-[10px]">Default</Badge> : <span className="text-xs text-muted-foreground">Optional</span> },
     {
       key: "actions",
@@ -37,6 +41,9 @@ export function SettingsTaxesView({ initialTaxRules, initialCurrencies }: Settin
       align: "right",
       render: (t) => (
         <div className="inline-flex items-center gap-1">
+          {!t.isDefault && (
+            <Button type="button" variant="outline" size="sm" onClick={() => void handlers.handleSetDefaultTax(t)}>Set Default</Button>
+          )}
           <Button type="button" variant="ghost" size="sm" onClick={() => handlers.handleEditTax(t)}><GoogleIcon name="edit" className="text-sm" /></Button>
           {!t.isDefault && (
             <Button type="button" variant="ghost" size="sm" onClick={() => void handlers.handleDeleteTax(t)} className="text-destructive"><GoogleIcon name="delete" className="text-sm" /></Button>

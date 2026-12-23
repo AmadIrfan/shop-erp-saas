@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AppSearchBar } from "@/components/ui/app-search-bar";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
@@ -88,25 +89,27 @@ export function ShortcutsPageView({ embedded = false }: { embedded?: boolean }) 
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md p-2.5">
-        <div className="flex flex-wrap items-center gap-1">
-          {(["ALL", "NAVIGATION", "BILLING", "TENDERS", "GENERAL", "FORMS"] as const).map((cat) => (
-            <Button
-              key={cat}
-              type="button"
-              size="sm"
-              variant={state.category === cat ? "default" : "outline"}
-              onClick={() => setState((prev) => ({ ...prev, category: cat }))}
-            >
-              {cat === "ALL" ? `All (${shortcuts.length})` : cat}
-            </Button>
-          ))}
+        <div className="w-full sm:w-72">
+          <AppSearchBar
+            value={state.search}
+            onChange={(val) => setState((prev) => ({ ...prev, search: val }))}
+            placeholder="Search shortcut, action, or key..."
+          />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="w-full sm:w-64">
-            <AppSearchBar
-              value={state.search}
-              onChange={(val) => setState((prev) => ({ ...prev, search: val }))}
-              placeholder="Search shortcut, action, or key..."
+          <div className="w-48">
+            <CustomSelect
+              value={state.category}
+              searchable={false}
+              options={[
+                { value: "ALL", label: `All (${shortcuts.length})` },
+                { value: "NAVIGATION", label: "Navigation" },
+                { value: "BILLING", label: "Billing" },
+                { value: "TENDERS", label: "Tenders" },
+                { value: "GENERAL", label: "General" },
+                { value: "FORMS", label: "Forms" },
+              ]}
+              onChange={(val) => setState((prev) => ({ ...prev, category: val }))}
             />
           </div>
           <Button type="button" variant="outline" size="sm" disabled={isLoading} onClick={() => void resetShortcuts()}>

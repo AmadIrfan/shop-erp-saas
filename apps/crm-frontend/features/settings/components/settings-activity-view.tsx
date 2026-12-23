@@ -4,7 +4,7 @@ import React from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AppSearchBar } from "@/components/ui/app-search-bar";
-import { OptionButtonGroup } from "@/components/ui/option-button-group";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { formatLocalDateTime } from "@/lib/date-utils";
@@ -60,9 +60,11 @@ export function SettingsActivityView({ initialActivities }: { initialActivities:
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <OptionButtonGroup value={state.module} options={MODULE_OPTIONS} columns={4} onChange={(v) => setState((p) => ({ ...p, module: v }))} />
-        <div className="w-full sm:w-64">
+        <div className="w-full sm:w-72">
           <AppSearchBar value={state.search} onChange={(v) => setState((p) => ({ ...p, search: v }))} placeholder="Search user, entity, or change..." />
+        </div>
+        <div className="w-44">
+          <CustomSelect value={state.module} options={MODULE_OPTIONS} searchable={false} onChange={(v) => setState((p) => ({ ...p, module: v }))} />
         </div>
       </div>
 

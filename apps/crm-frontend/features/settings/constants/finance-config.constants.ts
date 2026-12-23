@@ -8,8 +8,8 @@ export const INITIAL_TAX_RULE_FORM: TaxRuleFormValues = {
 };
 
 export const TAX_MODE_OPTIONS = [
-  { value: "EXCLUSIVE", label: "Tax Exclusive (Added at Checkout)" },
-  { value: "INCLUSIVE", label: "Tax Inclusive (Included in Price)" },
+  { value: "EXCLUSIVE", label: "Excluded (Added at Checkout)" },
+  { value: "INCLUSIVE", label: "Included (Included in Price)" },
 ];
 
 export const INITIAL_PAYMENT_METHOD_FORM: PaymentMethodFormValues = {

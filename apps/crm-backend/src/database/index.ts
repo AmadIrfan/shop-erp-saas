@@ -71,6 +71,7 @@ export * from "./stock-operations";
 export * from "./unit-operations";
 export * from "./pos-queries";
 export * from "./pos-operations";
+export * from "./pos-order-customer";
 export * from "./pos-customer-operations";
 export * from "./customer-operations";
 export * from "./activity-queries";

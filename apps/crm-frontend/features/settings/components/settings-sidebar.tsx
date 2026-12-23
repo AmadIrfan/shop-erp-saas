@@ -51,9 +51,9 @@ export function SettingsSidebar() {
   const router = useRouter();
 
   return (
-    <nav className="space-y-4">
+    <nav className="space-y-2.5">
       {SETTINGS_GROUPS.map((grp) => (
-        <div key={grp.title} className="space-y-1">
+        <div key={grp.title} className="space-y-0.5">
           <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             {grp.title}
           </p>
@@ -66,7 +66,7 @@ export function SettingsSidebar() {
                 variant={isActive ? "default" : "ghost"}
                 size="sm"
                 onClick={() => router.push(item.href)}
-                className="w-full justify-start text-xs"
+                className="w-full justify-start text-xs h-7 px-2"
               >
                 <GoogleIcon name={item.icon} className="text-sm shrink-0" />
                 <span className="truncate">{item.label}</span>

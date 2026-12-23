@@ -24,11 +24,22 @@ async function logFinanceAudit(action: string, details: string, actor?: FinanceA
 
 export async function getAllTaxRules() {
   await ensureDatabaseAndTablesExist();
-  return await db
+  const list = await db
     .select()
     .from(taxRules)
     .where(eq(taxRules.isActive, true))
     .orderBy(desc(taxRules.isDefault), asc(taxRules.name));
+
+  // Self-heal if multiple active tax rules were marked default in older setup runs
+  const defaults = list.filter((t) => t.isDefault);
+  if (defaults.length > 1) {
+    const [, ...extras] = defaults;
+    for (const extra of extras) {
+      await db.update(taxRules).set({ isDefault: false, updatedAt: new Date() }).where(eq(taxRules.id, extra.id));
+      extra.isDefault = false;
+    }
+  }
+  return list;
 }
 
 export async function saveTaxRule(input: {

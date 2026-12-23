@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { apiClient } from "@/lib/api-client";
 import { handleServerError, type ServerActionResult } from "@/lib/error-handler";
 import { resolveAuditActor } from "@/features/products/actions/bulk-import-actions";
@@ -73,5 +74,31 @@ export async function upsertPosCustomerAction(input: {
     return { success: true, data: res.data.upsertPosCustomer };
   } catch (error) {
     return handleServerError(error, "Failed to save customer");
+  }
+}
+
+export async function assignOrderCustomerAction(
+  orderId: string,
+  customerId: string
+): Promise<ServerActionResult<{ id: string }>> {
+  try {
+    const performedBy = await resolveAuditActor();
+    const res = await apiClient.graphql<{ assignOrderCustomer: { id: string } }>(
+      `mutation AssignOrderCustomer($orderId: String!, $customerId: String!, $performedBy: JSON!) {
+        assignOrderCustomer(orderId: $orderId, customerId: $customerId, performedBy: $performedBy)
+      }`,
+      { orderId, customerId, performedBy },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.assignOrderCustomer) {
+      return { success: false, error: !res.success ? res.error : "Failed to assign customer" };
+    }
+    revalidatePath("/orders");
+    revalidatePath(`/orders/${orderId}`);
+    revalidatePath("/customers");
+    revalidatePath(`/customers/${customerId}`);
+    return { success: true, data: res.data.assignOrderCustomer };
+  } catch (error) {
+    return handleServerError(error, "Failed to assign customer");
   }
 }

@@ -2,8 +2,6 @@ import { db } from "./index";
 import { hashPassword } from "./auth";
 import {
   storeSettings,
-  taxRules,
-  paymentMethods,
   registers,
   users,
   categories,
@@ -13,8 +11,9 @@ import {
   keyboardShortcuts,
   backupConfigurations,
 } from "./schema";
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
+import { syncSetupFinanceConfig } from "./setup-finance-sync";
 import type { SetupPayload } from "./setup-types";
 
 export type { SetupPayload };
@@ -90,23 +89,8 @@ export async function initializeStore(payload: SetupPayload) {
       status: "ACTIVE",
     }).onConflictDoNothing();
 
-    // 4. Insert Default Tax Rule
-    if (payload.taxRate && parseFloat(payload.taxRate) > 0) {
-      await tx.insert(taxRules).values({
-        name: payload.taxName || "Standard Tax",
-        rate: payload.taxRate,
-        isInclusive: payload.taxInclusive ?? false,
-        isDefault: true,
-      }).onConflictDoNothing();
-    }
-
-    // 5. Update enabled payment methods from DB based on user selection
-    if (payload.enabledPaymentMethodCodes && payload.enabledPaymentMethodCodes.length > 0) {
-      await tx
-        .update(paymentMethods)
-        .set({ isEnabled: true })
-        .where(inArray(paymentMethods.code, payload.enabledPaymentMethodCodes));
-    }
+    // 4-5. Sync default tax rule, enabled payment methods, and default currency
+    await syncSetupFinanceConfig(tx, payload);
 
     // 6. Fetch starter categories from industry_templates table in DB
     const templates = await tx

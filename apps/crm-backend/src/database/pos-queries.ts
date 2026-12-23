@@ -11,18 +11,21 @@ import {
   paymentMethods,
   stockLocations,
   storeSettings,
+  taxRules,
 } from "./schema";
 
 export async function getPosMetadata() {
   await ensureDatabaseAndTablesExist();
-  const [locations, methods, activeCurrencies, denoms, stores] = await Promise.all([
+  const [locations, methods, activeCurrencies, denoms, stores, activeTaxRules] = await Promise.all([
     db.select().from(stockLocations).where(eq(stockLocations.isActive, true)).orderBy(asc(stockLocations.displayOrder)),
     db.select().from(paymentMethods).where(eq(paymentMethods.isEnabled, true)).orderBy(asc(paymentMethods.displayOrder)),
     db.select().from(currencies).where(eq(currencies.isEnabled, true)),
     db.select().from(currencyDenominations).where(eq(currencyDenominations.isActive, true)),
     db.select().from(storeSettings).limit(1),
+    db.select().from(taxRules).where(eq(taxRules.isActive, true)).orderBy(desc(taxRules.isDefault), asc(taxRules.name)),
   ]);
-  return { locations, paymentMethods: methods, currencies: activeCurrencies, denominations: denoms, store: stores[0] || null };
+  const defaultTaxRule = activeTaxRules.find((t) => t.isDefault) || activeTaxRules[0] || null;
+  return { locations, paymentMethods: methods, currencies: activeCurrencies, denominations: denoms, store: stores[0] || null, taxRules: activeTaxRules, defaultTaxRule };
 }
 
 export async function getOrdersList(status?: string) {

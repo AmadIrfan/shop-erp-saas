@@ -18,6 +18,7 @@ export interface PosInvoicePanelProps {
   cart: PosCartItem[];
   subtotal: number;
   taxTotal: number;
+  taxLabel?: string;
   discount: number;
   grandTotal: number;
   onDraftTitleChange: (title: string) => void;
@@ -29,7 +30,7 @@ export interface PosInvoicePanelProps {
 
 export function PosInvoicePanel({
   currencySymbol, activeOrderNumber, draftTitle, customer, cart,
-  subtotal, taxTotal, discount, grandTotal,
+  subtotal, taxTotal, taxLabel, discount, grandTotal,
   onDraftTitleChange, onQtyChange, onToggleUnit, onRemoveItem, onDiscountChange,
 }: PosInvoicePanelProps) {
   return (
@@ -98,11 +99,15 @@ export function PosInvoicePanel({
                     </div>
                   </TableCell>
                   <TableCell className="py-1.5">
-                    <Input
-                      type="number" min={0.01} step="any" value={item.quantity}
-                      onChange={(e) => onQtyChange(item.productId, Math.max(0.01, Number(e.target.value) || 0.01))}
-                      className="h-7 w-16 text-center font-mono text-xs"
-                    />
+                    <div className="inline-flex items-center gap-0.5">
+                      <Button type="button" variant="outline" size="sm" onClick={() => onQtyChange(item.productId, Math.max(0.01, Number((item.quantity - 1).toFixed(2))))} className="h-7 w-6 p-0 font-mono">-</Button>
+                      <Input
+                        type="number" min={0.01} step="any" value={item.quantity}
+                        onChange={(e) => onQtyChange(item.productId, Math.max(0.01, Number(e.target.value) || 0.01))}
+                        className="h-7 w-12 text-center font-mono text-xs px-1"
+                      />
+                      <Button type="button" variant="outline" size="sm" onClick={() => onQtyChange(item.productId, Number((item.quantity + 1).toFixed(2)))} className="h-7 w-6 p-0 font-mono">+</Button>
+                    </div>
                   </TableCell>
                   <TableCell className="py-1.5 text-right font-mono font-semibold">
                     {currencySymbol} {(item.quantity * item.unitPrice).toFixed(2)}
@@ -121,7 +126,7 @@ export function PosInvoicePanel({
 
       <div className="space-y-1.5 text-xs pt-1 border-t border-border/60">
         <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-mono">{currencySymbol} {subtotal.toFixed(2)}</span></div>
-        <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-mono">{currencySymbol} {taxTotal.toFixed(2)}</span></div>
+        <div className="flex justify-between"><span className="text-muted-foreground">{taxLabel || "Tax"}</span><span className="font-mono">{currencySymbol} {taxTotal.toFixed(2)}</span></div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground">Discount ({currencySymbol})</span>
           <Input type="number" min={0} value={discount} onChange={(e) => onDiscountChange(Math.max(0, Number(e.target.value) || 0))} className="h-7 w-24 text-right font-mono text-xs" />
