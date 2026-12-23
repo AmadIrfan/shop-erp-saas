@@ -13,12 +13,13 @@ import { GoogleIcon } from "@/components/ui/google-icon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
-import { CUSTOMER_SORT_OPTIONS } from "../constants";
-import { useCustomersHandlers } from "../handlers/use-customers-handlers";
+import { CUSTOMER_SEGMENT_TABS, CUSTOMER_SORT_OPTIONS } from "../constants";
+import { exportCustomersCsv, useCustomersHandlers } from "../handlers/use-customers-handlers";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { CustomerFilterPanel } from "./customer-filter-panel";
+import { CustomerKpiStrip } from "./customer-kpi-strip";
 import { buildCustomerDirectoryColumns } from "./customer-directory-columns";
-import type { CustomerDirectoryItem, CustomersPageState } from "../types";
+import type { CustomerDirectoryItem, CustomerSegment, CustomersPageState } from "../types";
 
 export interface CustomersPageViewProps {
   initialCustomers: CustomerDirectoryItem[];
@@ -31,7 +32,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
   const searchParams = useSearchParams();
 
   const [state, setState] = React.useState<CustomersPageState>(() => ({
-    customers: initialCustomers, search: "", sortBy: "RECENT", filters: { tier: "", contact: "", activity: "", credit: "", spent: "" }, isLoading: false, deleteTarget: null, referenceNow: Date.now(),
+    customers: initialCustomers, search: "", sortBy: "RECENT", segment: "ALL", filters: { tier: "", contact: "", activity: "", credit: "", spent: "" }, isLoading: false, deleteTarget: null, referenceNow: Date.now(),
   }));
 
   const { reloadCustomers, handleConfirmDelete } = useCustomersHandlers(
@@ -49,6 +50,13 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
   const filteredCustomers = useMemo(() => {
     const thirtyDaysAgo = (state.referenceNow || 0) - 30 * 86_400_000;
     const list = state.customers.filter((c) => {
+      const bal = Number(c.currentBalance) || 0;
+      const lim = Number(c.creditLimit) || 0;
+      const lastTs = c.lastPurchaseAt ? new Date(c.lastPurchaseAt).getTime() : 0;
+      if (state.segment === "PENDING" && bal <= 0) return false;
+      if (state.segment === "OVER_LIMIT" && !(lim > 0 && bal > lim)) return false;
+      if (state.segment === "VIP_WHOLESALE" && c.tier !== "VIP" && c.tier !== "Wholesale") return false;
+      if (state.segment === "INACTIVE_30D" && lastTs >= thirtyDaysAgo) return false;
       if (state.filters.tier && c.tier !== state.filters.tier) return false;
       if (state.filters.contact === "HAS_WHATSAPP" && !c.whatsappNumber) return false;
       if (state.filters.contact === "HAS_PHONE" && !c.phone) return false;
@@ -56,11 +64,8 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
       if (state.filters.contact === "HAS_EMAIL" && !c.email) return false;
       if (state.filters.activity === "HAS_INVOICES" && c.invoiceCount <= 0) return false;
       if (state.filters.activity === "NO_INVOICES" && c.invoiceCount > 0) return false;
-      const lastTs = c.lastPurchaseAt ? new Date(c.lastPurchaseAt).getTime() : 0;
       if (state.filters.activity === "ACTIVE_30D" && !(lastTs >= thirtyDaysAgo)) return false;
       if (state.filters.activity === "INACTIVE_30D" && lastTs >= thirtyDaysAgo) return false;
-      const bal = Number(c.currentBalance) || 0;
-      const lim = Number(c.creditLimit) || 0;
       if (state.filters.credit === "HAS_BALANCE" && bal <= 0) return false;
       if (state.filters.credit === "OVER_LIMIT" && !(lim > 0 && bal > lim)) return false;
       if (state.filters.credit === "SETTLED" && bal !== 0) return false;
@@ -74,7 +79,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
     if (state.sortBy === "BALANCE_DESC") return [...list].sort((a, b) => (Number(b.currentBalance) || 0) - (Number(a.currentBalance) || 0));
     if (state.sortBy === "SPENT_DESC") return [...list].sort((a, b) => (Number(b.totalSpent) || 0) - (Number(a.totalSpent) || 0));
     return list;
-  }, [state.customers, state.filters, state.sortBy, state.referenceNow]);
+  }, [state.customers, state.segment, state.filters, state.sortBy, state.referenceNow]);
 
   const activeFilters = Object.entries(state.filters).filter(([, v]) => Boolean(v));
   const setFilter = (key: keyof CustomersPageState["filters"], val: string) =>
@@ -93,18 +98,44 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
     <div className="w-full space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3 py-2">
         <div className="flex items-center gap-2.5">
-          <PageBackButton href={ROUTES.DASHBOARD} label="Dashboard" />
+          <PageBackButton href={ROUTES.DASHBOARD} label="Back" />
           <div>
             <h1 className="text-sm font-bold text-foreground flex items-center gap-1.5"><GoogleIcon name="group" className="text-primary text-base" />Customers Directory ({filteredCustomers.length})</h1>
             <p className="text-[11px] text-muted-foreground">Customer profiles, multi-contact details, and linked invoices.</p>
           </div>
         </div>
-        <Button type="button" size="sm" onClick={() => router.push(`${pathname}?action=new`)}>
-          <GoogleIcon name="person_add" className="text-sm" /><span>Add Customer (Alt+N)</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => exportCustomersCsv(filteredCustomers)}>
+            <GoogleIcon name="download" className="text-sm" /><span>Export CSV</span>
+          </Button>
+          <Button type="button" size="sm" onClick={() => router.push(`${pathname}?action=new`)}>
+            <GoogleIcon name="person_add" className="text-sm" /><span>Add Customer (Alt+N)</span>
+          </Button>
+        </div>
       </div>
 
-      <Card className="p-2 bg-card border-border rounded-md space-y-1.5">
+      <CustomerKpiStrip
+        customers={state.customers}
+        currencySymbol={currencySymbol}
+        activeSegment={state.segment}
+        onSelectSegment={(segment: CustomerSegment) => setState((p) => ({ ...p, segment }))}
+      />
+
+      <Card className="p-2 bg-card border-border rounded-md space-y-2">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
+          {CUSTOMER_SEGMENT_TABS.map((tab) => (
+            <Button
+              key={tab.value}
+              type="button"
+              size="sm"
+              variant={state.segment === tab.value ? "default" : "outline"}
+              onClick={() => setState((p) => ({ ...p, segment: tab.value }))}
+            >
+              <GoogleIcon name={tab.icon} className="text-xs" />
+              <span>{tab.label}</span>
+            </Button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="w-full sm:w-80">
             <AppSearchBar value={state.search} onChange={(v) => setState((p) => ({ ...p, search: v }))} isLoading={state.isLoading} placeholder="Search name, phone, WhatsApp, CNIC, email..." />

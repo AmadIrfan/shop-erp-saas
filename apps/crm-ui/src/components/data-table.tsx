@@ -38,6 +38,7 @@ export interface DataTableProps<T> {
     title: string;
     description?: string;
   };
+  onRowClick?: (row: T, index: number) => void;
   className?: string;
 }
 
@@ -48,6 +49,7 @@ export function DataTable<T>({
   isLoading = false,
   skeletonRows = 5,
   emptyState,
+  onRowClick,
   className,
 }: DataTableProps<T>) {
   return (
@@ -107,7 +109,11 @@ export function DataTable<T>({
             </TableRow>
           ) : (
             data.map((row, idx) => (
-              <TableRow key={keyExtractor(row, idx)} className="h-9 text-xs border-b border-border/50 hover:bg-muted/40 transition-colors">
+              <TableRow
+                key={keyExtractor(row, idx)}
+                onClick={onRowClick ? () => onRowClick(row, idx) : undefined}
+                className={cn("h-9 text-xs border-b border-border/50 hover:bg-muted/40 transition-colors", onRowClick && "cursor-pointer")}
+              >
                 {columns.map((col, colIdx) => {
                   const alignCls = col.align === "right" ? "text-right tabular-nums" : col.align === "center" ? "text-center" : "text-left";
                   const edgeCls = colIdx === 0 ? "pl-3" : colIdx === columns.length - 1 ? "pr-3" : "";

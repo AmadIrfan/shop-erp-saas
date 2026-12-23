@@ -2,9 +2,31 @@ import type { CustomerFormValues } from "../types";
 
 export const CUSTOMER_DETAIL_SECTION_OPTIONS = [
   { value: "INVOICES" as const, label: "Invoices", icon: "receipt_long" },
+  { value: "PAYMENTS" as const, label: "Payments", icon: "payments" },
   { value: "LEDGER" as const, label: "Ledger", icon: "account_balance_wallet" },
   { value: "MESSAGES" as const, label: "Messages", icon: "chat" },
   { value: "ACTIVITIES" as const, label: "Activities", icon: "history" },
+  { value: "TREND" as const, label: "Purchase Trend", icon: "trending_up" },
+];
+
+export const CUSTOMER_TYPE_OPTIONS = [
+  { value: "INDIVIDUAL" as const, label: "Individual", icon: "person" },
+  { value: "BUSINESS" as const, label: "Business", icon: "business" },
+];
+
+export const PAYMENT_TERMS_OPTIONS = [
+  { value: "DUE_ON_RECEIPT", label: "Due on Receipt" },
+  { value: "NET_7", label: "Net 7 Days" },
+  { value: "NET_15", label: "Net 15 Days" },
+  { value: "NET_30", label: "Net 30 Days" },
+];
+
+export const CUSTOMER_SEGMENT_TABS = [
+  { value: "ALL" as const, label: "All Customers", icon: "groups" },
+  { value: "PENDING" as const, label: "Pending Balance", icon: "account_balance_wallet" },
+  { value: "OVER_LIMIT" as const, label: "Over Limit", icon: "warning" },
+  { value: "VIP_WHOLESALE" as const, label: "VIP & Wholesale", icon: "verified" },
+  { value: "INACTIVE_30D" as const, label: "Inactive 30d", icon: "schedule" },
 ];
 
 export const CUSTOMER_CHART_PERIOD_OPTIONS = [
@@ -23,6 +45,11 @@ export const INITIAL_CUSTOMER_FORM: CustomerFormValues = {
   email: "",
   secondaryEmails: [],
   address: "",
+  sameShippingAsBilling: true,
+  shippingAddress: "",
+  taxNumber: "",
+  customerType: "INDIVIDUAL",
+  paymentTerms: "DUE_ON_RECEIPT",
   tier: "Regular",
   allowCredit: false,
   creditLimit: "0",

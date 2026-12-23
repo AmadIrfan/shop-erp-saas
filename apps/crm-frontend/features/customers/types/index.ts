@@ -11,6 +11,10 @@ export interface CustomerDirectoryItem {
   email?: string | null;
   secondaryEmails?: string[];
   address?: string | null;
+  shippingAddress?: string | null;
+  taxNumber?: string | null;
+  customerType?: string;
+  paymentTerms?: string;
   tier: string;
   allowCredit?: boolean;
   creditLimit?: string | null;
@@ -95,6 +99,11 @@ export interface CustomerFormValues {
   email: string;
   secondaryEmails: string[];
   address: string;
+  sameShippingAsBilling?: boolean;
+  shippingAddress: string;
+  taxNumber: string;
+  customerType: "INDIVIDUAL" | "BUSINESS";
+  paymentTerms: "DUE_ON_RECEIPT" | "NET_7" | "NET_15" | "NET_30";
   tier: "Regular" | "VIP" | "Wholesale";
   allowCredit: boolean;
   creditLimit: string;
@@ -102,10 +111,13 @@ export interface CustomerFormValues {
   notes: string;
 }
 
+export type CustomerSegment = "ALL" | "PENDING" | "OVER_LIMIT" | "VIP_WHOLESALE" | "INACTIVE_30D";
+
 export interface CustomersPageState {
   customers: CustomerDirectoryItem[];
   search: string;
   sortBy: "RECENT" | "BALANCE_DESC" | "SPENT_DESC";
+  segment: CustomerSegment;
   filters: {
     tier: string;
     contact: string;

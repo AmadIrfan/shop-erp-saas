@@ -37,12 +37,13 @@ export function buildPendingReminderText(
 
 export function buildCustomerDetailColumns(params: {
   sym: string;
+  showWhatsapp?: boolean;
   onOpenOrder: (id: string) => void;
   onCollectPayment: () => void;
   onSendWhatsappInvoice: (inv: PosOrderRecord) => void;
   onPrintReceipt: (inv: PosOrderRecord) => void;
 }) {
-  const { sym, onOpenOrder, onCollectPayment, onSendWhatsappInvoice, onPrintReceipt } = params;
+  const { sym, showWhatsapp = false, onOpenOrder, onCollectPayment, onSendWhatsappInvoice, onPrintReceipt } = params;
 
   const invoiceColumns: Array<DataTableColumn<PosOrderRecord>> = [
     { key: "orderNumber", header: "Invoice #", render: (inv) => <Button type="button" variant="ghost" size="sm" onClick={() => onOpenOrder(inv.id)} className="h-auto p-0 font-mono font-bold text-primary">{inv.orderNumber}</Button> },
@@ -51,11 +52,13 @@ export function buildCustomerDetailColumns(params: {
     { key: "channel", header: "Method & Ref", render: (inv) => <span className="font-mono text-[11px]">{inv.paymentMethod}{inv.payments.map((p) => p.reference).filter(Boolean).join(", ") ? ` • ${inv.payments.map((p) => p.reference).filter(Boolean).join(", ")}` : ""}</span> },
     { key: "total", header: "Total", align: "right", render: (inv) => <span className="font-mono font-semibold tabular-nums">{sym} {Number(inv.total).toFixed(2)}</span> },
     { key: "actions", header: "Actions", align: "right", render: (inv) => (
-      <div className="inline-flex items-center gap-1">
+      <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
         {inv.paymentStatus !== "PAID" && (
           <Button type="button" variant="outline" size="sm" onClick={onCollectPayment} title="Collect Payment"><GoogleIcon name="payments" className="text-sm text-emerald-600" /></Button>
         )}
-        <Button type="button" variant="outline" size="sm" onClick={() => onSendWhatsappInvoice(inv)} title="Send Invoice via WhatsApp (PDF)"><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /></Button>
+        {showWhatsapp && (
+          <Button type="button" variant="outline" size="sm" onClick={() => onSendWhatsappInvoice(inv)} title="Send Invoice via WhatsApp (PDF)"><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /></Button>
+        )}
         <Button type="button" variant="outline" size="sm" onClick={() => onPrintReceipt(inv)} title="Print Receipt"><GoogleIcon name="print" className="text-sm" /></Button>
       </div>
     ) },

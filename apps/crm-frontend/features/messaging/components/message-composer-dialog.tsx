@@ -14,6 +14,7 @@ import { apiClient } from "@/lib/api-client";
 import { showToast } from "@/lib/toast";
 import { sendEmailMessageAction, sendSmsMessageAction, sendWhatsappMessageAction } from "../actions";
 import { fetchMessageTemplatesAction, saveMessageTemplateAction } from "../actions/template-actions";
+import { canSendWhatsapp, useWhatsappConnection } from "../hooks/use-whatsapp-connection";
 import { MESSAGE_CHANNEL_OPTIONS, renderTemplateVariables } from "../constants";
 import type { MessageTemplateItem } from "../types";
 
@@ -40,6 +41,10 @@ export interface MessageComposerDialogProps {
 }
 
 export function MessageComposerDialog(props: MessageComposerDialogProps) {
+  const { isWhatsappConnected } = useWhatsappConnection();
+  const channelOptions = canSendWhatsapp(isWhatsappConnected, props.whatsappNumber)
+    ? MESSAGE_CHANNEL_OPTIONS
+    : MESSAGE_CHANNEL_OPTIONS.filter((o) => o.value !== "WHATSAPP");
   const [state, setState] = React.useState<{
     channel: MessageChannel;
     templates: MessageTemplateItem[];
@@ -149,24 +154,9 @@ export function MessageComposerDialog(props: MessageComposerDialogProps) {
   };
 
   return (
-    <FullScreenDialog
-      isOpen={props.isOpen}
-      onClose={props.onClose}
-      title={`Send Message — ${props.customerName}`}
-      description="Use saved DB templates or custom text with optional Invoice PDF attachment."
-      icon="send"
-      footer={
-        <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={props.onClose}>Cancel</Button>
-          <Button type="button" size="sm" disabled={state.isSending || !state.message.trim()} onClick={() => void handleSend()}>
-            <GoogleIcon name="send" className="text-sm" />
-            <span>{state.isSending ? "Sending..." : `Send via ${state.channel}`}</span>
-          </Button>
-        </div>
-      }
-    >
+    <FullScreenDialog isOpen={props.isOpen} onClose={props.onClose} title={`Send Message — ${props.customerName}`} description="Use saved DB templates or custom text with optional Invoice PDF attachment." icon="send" footer={<div className="flex items-center justify-end gap-2"><Button type="button" variant="outline" size="sm" onClick={props.onClose}>Cancel</Button><Button type="button" size="sm" disabled={state.isSending || !state.message.trim()} onClick={() => void handleSend()}><GoogleIcon name="send" className="text-sm" /><span>{state.isSending ? "Sending..." : `Send via ${state.channel}`}</span></Button></div>}>
       <div className="max-w-2xl mx-auto space-y-3.5">
-        <OptionButtonGroup label="Delivery Channel" value={state.channel} options={MESSAGE_CHANNEL_OPTIONS} columns={3} onChange={(v) => setState((p) => ({ ...p, channel: v }))} />
+        <OptionButtonGroup label="Delivery Channel" value={state.channel} options={channelOptions} columns={channelOptions.length === 3 ? 3 : 2} onChange={(v) => setState((p) => ({ ...p, channel: v }))} />
         {state.channel === "EMAIL" ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <LabeledField label="Recipient Email" required><Input type="email" value={state.recipientEmail} onChange={(e) => setState((p) => ({ ...p, recipientEmail: e.target.value }))} className="h-9 text-xs" /></LabeledField>

@@ -9,6 +9,7 @@ import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
 import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
 import { MessageComposerDialog, type MessageChannel } from "@/features/messaging/components/message-composer-dialog";
+import { canSendWhatsapp, useWhatsappConnection } from "@/features/messaging/hooks/use-whatsapp-connection";
 import { formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
 import { InvoiceItemsTable } from "./invoice-items-table";
@@ -26,6 +27,8 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
     isPrintOpen: false, isCollectOpen: false, composerChannel: null,
   });
   const sym = store?.currencySymbol || "Rs";
+  const { isWhatsappConnected } = useWhatsappConnection();
+  const showWhatsapp = canSendWhatsapp(isWhatsappConnected, order.customer?.whatsappNumber);
   const paidAmt = Number(order.paidAmount) > 0 ? Number(order.paidAmount) : order.paymentStatus === "PAID" ? Number(order.total) : 0;
   const balanceDue = Number(order.balanceDue) > 0 ? Number(order.balanceDue) : Math.max(0, Number(order.total) - paidAmt);
 
@@ -56,7 +59,9 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
             const base = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/api\/?$/, "");
             window.open(`${base}/api/orders/${order.id}/pdf`, "_blank");
           }}><GoogleIcon name="picture_as_pdf" className="text-sm text-destructive" /><span>Download PDF</span></Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP" }))}><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp</span></Button>
+          {showWhatsapp && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "WHATSAPP" }))}><GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp</span></Button>
+          )}
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "SMS" }))}><GoogleIcon name="sms" className="text-sm text-primary" /><span>SMS</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, composerChannel: "EMAIL" }))}><GoogleIcon name="mail" className="text-sm text-primary" /><span>Email</span></Button>
           <Button type="button" size="sm" onClick={() => setState((p) => ({ ...p, isPrintOpen: true }))}><GoogleIcon name="print" className="text-sm" /><span>Print View</span></Button>

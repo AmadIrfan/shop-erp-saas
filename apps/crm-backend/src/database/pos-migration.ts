@@ -2,6 +2,10 @@ import type { Client } from "pg";
 
 export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
   await client.query(`
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "tax_number" text;
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "customer_type" text NOT NULL DEFAULT 'INDIVIDUAL';
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "payment_terms" text NOT NULL DEFAULT 'DUE_ON_RECEIPT';
+    ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "shipping_address" text;
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "invoice_number_format" text NOT NULL DEFAULT 'SERIAL';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "customer_uniqueness_rule" text NOT NULL DEFAULT 'PHONE_OR_CNIC';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "default_country_code" text NOT NULL DEFAULT 'PK';

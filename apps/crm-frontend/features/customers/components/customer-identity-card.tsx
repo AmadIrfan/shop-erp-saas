@@ -57,10 +57,37 @@ export function CustomerIdentityCard({ values, setFieldValue }: CustomerIdentity
         </div>
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold text-foreground block">Customer Type</label>
+          <div className="flex items-center gap-4 h-9 px-3 rounded-md border border-border bg-muted/20">
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={values.customerType === "INDIVIDUAL"}
+                onChange={() => void setFieldValue("customerType", "INDIVIDUAL")}
+                className="h-4 w-4 rounded-sm border-border accent-primary cursor-pointer"
+              />
+              <span>Individual</span>
+            </label>
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={values.customerType === "BUSINESS"}
+                onChange={() => void setFieldValue("customerType", "BUSINESS")}
+                className="h-4 w-4 rounded-sm border-border accent-primary cursor-pointer"
+              />
+              <span>Business / Company</span>
+            </label>
+          </div>
+        </div>
+        <OptionButtonGroup label="Customer Tier" value={values.tier} options={CUSTOMER_TIER_OPTIONS} columns={3} onChange={(v) => void setFieldValue("tier", v)} />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <FormikInput name="name" label="Customer Name" required placeholder="Full legal or business name" />
+        <FormikInput name="name" label={values.customerType === "BUSINESS" ? "Company / Legal Name" : "Customer Name"} required placeholder="Full legal or business name" />
         <FormikInput name="cnic" label="National ID (CNIC)" placeholder="XXXXX-XXXXXXX-X" className="font-mono" />
-        <OptionButtonGroup label="Customer Tier" value={values.tier} options={CUSTOMER_TIER_OPTIONS} onChange={(v) => void setFieldValue("tier", v)} />
+        <FormikInput name="taxNumber" label="Tax / NTN / GST #" placeholder="Optional tax registration" className="font-mono" />
       </div>
     </Card>
   );

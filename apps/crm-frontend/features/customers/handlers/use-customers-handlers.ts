@@ -74,3 +74,22 @@ export async function dispatchCustomerChannelMessage(
     window.location.href = res.data.fallbackSmsUri;
   }
 }
+
+export function exportCustomersCsv(customers: import("../types").CustomerDirectoryItem[]): void {
+  const headers = ["Name", "Type", "Tier", "Phone", "WhatsApp", "Email", "Tax/CNIC", "Payment Terms", "Total Spent", "Current Balance", "Credit Limit"];
+  const escape = (val: string | number | null | undefined) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+  const rows = customers.map((c) => [
+    escape(c.name), escape(c.customerType || "INDIVIDUAL"), escape(c.tier),
+    escape(c.phone), escape(c.whatsappNumber), escape(c.email),
+    escape(c.taxNumber || c.cnic), escape(c.paymentTerms || "DUE_ON_RECEIPT"),
+    escape(c.totalSpent), escape(c.currentBalance || "0"), escape(c.creditLimit || "0"),
+  ].join(","));
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `customers-directory-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}

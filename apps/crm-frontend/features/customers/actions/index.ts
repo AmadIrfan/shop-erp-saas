@@ -52,6 +52,10 @@ export async function saveCustomerProfileAction(input: {
   email?: string;
   secondaryEmails?: string[];
   address?: string;
+  shippingAddress?: string;
+  taxNumber?: string;
+  customerType?: string;
+  paymentTerms?: string;
   tier?: string;
   allowCredit?: boolean;
   creditLimit?: string;

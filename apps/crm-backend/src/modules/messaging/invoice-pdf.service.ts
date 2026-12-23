@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import PDFDocument = require("pdfkit");
-import { eq } from "drizzle-orm";
-import { db, customers, orderItems, orderPayments, orders, storeSettings } from "@/database";
+import { desc, eq } from "drizzle-orm";
+import { db, customerLedger, customers, orderItems, orderPayments, orders, storeSettings } from "@/database";
 
 @Injectable()
 export class InvoicePdfService {
@@ -90,5 +90,60 @@ export class InvoicePdfService {
     });
 
     return { buffer, fileName: `Invoice-${order.orderNumber}.pdf` };
+  }
+
+  async generateCustomerStatementPdf(customerId: string): Promise<{ buffer: Buffer; fileName: string }> {
+    const [customer] = await db.select().from(customers).where(eq(customers.id, customerId)).limit(1);
+    if (!customer) throw new Error("Customer not found for statement PDF.");
+
+    const [ledger, storeRows] = await Promise.all([
+      db.select().from(customerLedger).where(eq(customerLedger.customerId, customerId)).orderBy(desc(customerLedger.createdAt)),
+      db.select().from(storeSettings).where(eq(storeSettings.isActive, true)).limit(1),
+    ]);
+
+    const store = storeRows[0];
+    const sym = store?.currencySymbol || "Rs";
+
+    const buffer = await new Promise<Buffer>((resolve, reject) => {
+      const doc = new PDFDocument({ size: "A4", margin: 40 });
+      const chunks: Buffer[] = [];
+      doc.on("data", (c: Buffer) => chunks.push(c));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
+
+      doc.fontSize(16).font("Helvetica-Bold").text(store?.storeName || "Store Account Statement");
+      if (store?.phone) doc.fontSize(9).font("Helvetica").text(`Tel: ${store.phone}`);
+      doc.moveDown(0.6);
+      doc.fontSize(12).font("Helvetica-Bold").text(`CUSTOMER STATEMENT: ${customer.name}`);
+      doc.fontSize(9).font("Helvetica").text(
+        `Generated: ${new Date().toLocaleString()}   |   Current Balance: ${sym} ${Number(customer.currentBalance || 0).toFixed(2)}`
+      );
+      if (customer.phone) doc.text(`Phone: ${customer.phone}${customer.taxNumber ? `   |   Tax ID: ${customer.taxNumber}` : ""}`);
+      doc.moveDown(0.8);
+
+      doc.font("Helvetica-Bold").fontSize(9);
+      doc.text("Date", 40, doc.y, { continued: true, width: 120 });
+      doc.text("Type", 165, doc.y, { continued: true, width: 70 });
+      doc.text("Details", 240, doc.y, { continued: true, width: 165 });
+      doc.text("Amount", 410, doc.y, { continued: true, width: 70, align: "right" });
+      doc.text("Balance", 485, doc.y, { width: 70, align: "right" });
+      doc.moveTo(40, doc.y + 4).lineTo(555, doc.y + 4).stroke();
+      doc.moveDown(0.6);
+
+      doc.font("Helvetica").fontSize(8.5);
+      for (const row of ledger.slice(0, 60)) {
+        const y = doc.y;
+        doc.text(row.createdAt.toLocaleDateString(), 40, y, { width: 120 });
+        doc.text(row.transactionType, 165, y, { width: 70 });
+        doc.text(row.notes || row.paymentMethod || "—", 240, y, { width: 165 });
+        doc.text(`${row.transactionType === "DEBIT" ? "+" : "-"}${sym} ${Number(row.amount).toFixed(2)}`, 410, y, { width: 70, align: "right" });
+        doc.text(`${sym} ${Number(row.runningBalance).toFixed(2)}`, 485, y, { width: 70, align: "right" });
+        doc.moveDown(0.45);
+      }
+
+      doc.end();
+    });
+
+    return { buffer, fileName: `Statement-${customer.name.replace(/[^a-z0-9]/gi, "_")}.pdf` };
   }
 }

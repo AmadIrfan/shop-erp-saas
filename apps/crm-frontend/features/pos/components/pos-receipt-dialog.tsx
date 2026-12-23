@@ -7,6 +7,7 @@ import { OptionButtonGroup } from "@/components/ui/option-button-group";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { formatLocalDateTime } from "@/lib/date-utils";
 import { MessageComposerDialog } from "@/features/messaging/components/message-composer-dialog";
+import { canSendWhatsapp, useWhatsappConnection } from "@/features/messaging/hooks/use-whatsapp-connection";
 import { PosInvoiceCode } from "./pos-invoice-code";
 import type { PosOrderRecord, PosStoreInfo } from "../types";
 
@@ -25,6 +26,8 @@ const PRINT_FORMAT_OPTIONS = [
 export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceiptDialogProps) {
   const defaultFmt = store?.defaultPrintFormat === "STANDARD_A4" ? "STANDARD" : "THERMAL";
   const [state, setState] = React.useState<{ format: "THERMAL" | "STANDARD"; isWhatsappOpen: boolean }>({ format: defaultFmt, isWhatsappOpen: false });
+  const { isWhatsappConnected } = useWhatsappConnection();
+  const showWhatsapp = canSendWhatsapp(isWhatsappConnected, order?.customer?.whatsappNumber);
 
   React.useEffect(() => {
     if (order && autoPrint) {
@@ -106,7 +109,7 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
         </div>
 
         <DialogFooter>
-          {order.id !== "preview" && (
+          {order.id !== "preview" && showWhatsapp && (
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isWhatsappOpen: true }))}>
               <GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp (PDF)</span>
             </Button>

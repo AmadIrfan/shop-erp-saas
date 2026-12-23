@@ -13,9 +13,13 @@ export interface SaveCustomerProfileInput {
   secondaryPhones?: string[];
   whatsappNumber?: string;
   cnic?: string;
+  taxNumber?: string;
+  customerType?: string;
+  paymentTerms?: string;
   email?: string;
   secondaryEmails?: string[];
   address?: string;
+  shippingAddress?: string;
   tier?: string;
   allowCredit?: boolean;
   creditLimit?: string;
@@ -33,9 +37,13 @@ export async function saveCustomerProfile(input: SaveCustomerProfileInput) {
   const secondaryPhones = (input.secondaryPhones || []).map((p) => p.trim()).filter(Boolean);
   const whatsappNumber = input.whatsappNumber?.trim() || null;
   const cnic = input.cnic?.trim() || null;
+  const taxNumber = input.taxNumber?.trim() || null;
+  const customerType = input.customerType?.trim() || "INDIVIDUAL";
+  const paymentTerms = input.paymentTerms?.trim() || "DUE_ON_RECEIPT";
   const email = input.email?.trim() || null;
   const secondaryEmails = (input.secondaryEmails || []).map((e) => e.trim()).filter(Boolean);
   const address = input.address?.trim() || null;
+  const shippingAddress = input.shippingAddress?.trim() || null;
   const tier = input.tier?.trim() || "Regular";
   const allowCredit = Boolean(input.allowCredit);
   const creditLimit = input.creditLimit ? String(Number(input.creditLimit) || 0) : "0.00";
@@ -69,8 +77,8 @@ export async function saveCustomerProfile(input: SaveCustomerProfileInput) {
     const [updated] = await db
       .update(customers)
       .set({
-        name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, email, secondaryEmails,
-        address, tier, allowCredit, creditLimit, notes,
+        name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, taxNumber, customerType, paymentTerms, email, secondaryEmails,
+        address, shippingAddress, tier, allowCredit, creditLimit, notes,
         updatedById: actor.id, updatedByName: actor.name, updatedByRole: actor.role,
         updatedAt: new Date(),
       })
@@ -98,8 +106,8 @@ export async function saveCustomerProfile(input: SaveCustomerProfileInput) {
   const [created] = await db
     .insert(customers)
     .values({
-      name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, email, secondaryEmails,
-      address, tier, allowCredit: allowCredit || openingBal > 0, creditLimit,
+      name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, taxNumber, customerType, paymentTerms, email, secondaryEmails,
+      address, shippingAddress, tier, allowCredit: allowCredit || openingBal > 0, creditLimit,
       currentBalance: openingBal.toFixed(2), notes,
       createdById: actor.id, createdByName: actor.name, createdByRole: actor.role, createdVia: source,
       updatedById: actor.id, updatedByName: actor.name, updatedByRole: actor.role,
