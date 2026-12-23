@@ -9,6 +9,7 @@ import {
   assignOrderCustomer,
   toggleOrderItemCollected,
   updateOrderFulfillmentStatus,
+  getOrderFulfillmentHistory,
   collectOrderPayment,
   searchPosCustomers,
   upsertPosCustomer,
@@ -71,10 +72,14 @@ export class PosService {
 
   async updateFulfillmentStatus(
     orderId: string,
-    fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED",
+    fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED",
     performedBy: { id?: string; name: string }
   ) {
     return await updateOrderFulfillmentStatus(orderId, fulfillmentStatus, performedBy);
+  }
+
+  async getFulfillmentHistory(orderId: string) {
+    return await getOrderFulfillmentHistory(orderId);
   }
 
   async collectPayment(

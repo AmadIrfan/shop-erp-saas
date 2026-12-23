@@ -102,3 +102,31 @@ export async function assignOrderCustomerAction(
     return handleServerError(error, "Failed to assign customer");
   }
 }
+
+export interface FulfillmentHistoryEntry {
+  id: string;
+  orderId: string;
+  fromStatus?: string | null;
+  toStatus: string;
+  performedByName: string;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export async function fetchOrderFulfillmentHistoryAction(
+  orderId: string
+): Promise<ServerActionResult<FulfillmentHistoryEntry[]>> {
+  try {
+    const res = await apiClient.graphql<{ orderFulfillmentHistory: FulfillmentHistoryEntry[] }>(
+      `query OrderFulfillmentHistory($orderId: String!) { orderFulfillmentHistory(orderId: $orderId) }`,
+      { orderId },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.orderFulfillmentHistory) {
+      return { success: false, error: !res.success ? res.error : "Failed to load history" };
+    }
+    return { success: true, data: res.data.orderFulfillmentHistory };
+  } catch (error) {
+    return handleServerError(error, "Failed to load history");
+  }
+}

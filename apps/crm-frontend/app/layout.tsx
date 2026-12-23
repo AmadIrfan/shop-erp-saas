@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { AppearanceSync } from "@/components/appearance-provider";
 
 export const metadata: Metadata = {
   title: "Shop POS | Retail Store Setup & Sign-In",
@@ -30,6 +31,15 @@ export default function RootLayout({
                 document.documentElement.classList.add(t);
                 document.documentElement.setAttribute('data-theme', t);
                 document.documentElement.style.colorScheme = t;
+                var a = localStorage.getItem('shop_crm_accent');
+                if (a && /^#[0-9a-fA-F]{6}$/.test(a)) {
+                  document.documentElement.style.setProperty('--primary', a);
+                  document.documentElement.style.setProperty('--ring', a);
+                }
+                var fs = Number(localStorage.getItem('shop_crm_font_size'));
+                if (fs >= 12 && fs <= 20) {
+                  document.documentElement.style.fontSize = fs + 'px';
+                }
               } catch (e) {}
             `,
           }}
@@ -45,7 +55,10 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground"
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          <AppearanceSync />
+          {children}
+        </Providers>
       </body>
     </html>
   );

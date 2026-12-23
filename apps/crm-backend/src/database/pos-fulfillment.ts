@@ -1,8 +1,10 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
-import { orderItems, orderPayments, orders } from "./schema";
+import { orderFulfillmentHistory, orderItems, orderPayments, orders } from "./schema";
 import { syncInvoiceBalanceAndActivityTx } from "./pos-partial-ledger";
+
+export type FulfillmentStage = "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED";
 
 export async function toggleOrderItemCollected(
   itemId: string,
@@ -23,16 +25,29 @@ export async function toggleOrderItemCollected(
       .update(orders)
       .set({ fulfillmentStatus: "COLLECTING", collectedByName: performedBy.name, updatedAt: new Date() })
       .where(eq(orders.id, order.id));
+    await db.insert(orderFulfillmentHistory).values({
+      orderId: order.id,
+      fromStatus: "TO_COLLECT",
+      toStatus: "COLLECTING",
+      performedById: performedBy.id,
+      performedByName: performedBy.name,
+      notes: `Started collecting (${item.productName})`,
+    });
   }
   return item;
 }
 
 export async function updateOrderFulfillmentStatus(
   orderId: string,
-  fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED",
+  fulfillmentStatus: FulfillmentStage,
   performedBy: { id?: string; name: string }
 ) {
   await ensureDatabaseAndTablesExist();
+  const [existing] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  if (!existing) throw new Error("Order not found");
+  const prevStatus = existing.fulfillmentStatus || "TO_COLLECT";
+  if (prevStatus === "ARCHIVED") throw new Error("Archived orders cannot be modified");
+
   const now = new Date();
   const [updated] = await db
     .update(orders)
@@ -45,7 +60,26 @@ export async function updateOrderFulfillmentStatus(
     })
     .where(eq(orders.id, orderId))
     .returning();
+
+  if (prevStatus !== fulfillmentStatus) {
+    await db.insert(orderFulfillmentHistory).values({
+      orderId,
+      fromStatus: prevStatus,
+      toStatus: fulfillmentStatus,
+      performedById: performedBy.id,
+      performedByName: performedBy.name,
+    });
+  }
   return updated;
+}
+
+export async function getOrderFulfillmentHistory(orderId: string) {
+  await ensureDatabaseAndTablesExist();
+  return await db
+    .select()
+    .from(orderFulfillmentHistory)
+    .where(eq(orderFulfillmentHistory.orderId, orderId))
+    .orderBy(desc(orderFulfillmentHistory.createdAt));
 }
 
 export async function collectOrderPayment(
@@ -57,6 +91,7 @@ export async function collectOrderPayment(
   return await db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.id, orderId));
     if (!order) throw new Error("Order not found");
+    if (order.status === "VOID") throw new Error("Cannot collect payment on a voided invoice");
     const total = Number(order.total) || 0;
     const prevPaid = Number(order.paidAmount) || 0;
     const remainingDue = Math.max(0, total - prevPaid);

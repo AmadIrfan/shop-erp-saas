@@ -4,6 +4,7 @@ import {
   db,
   users,
   hashPassword,
+  verifyPassword,
   getUserByEmail,
   authenticateUser,
   resetPasswordWithPin,
@@ -125,5 +126,30 @@ export class AuthService {
       .returning({ id: users.id, name: users.name, email: users.email, role: users.role, isActive: users.isActive });
     if (!updated) throw new BadRequestException("User not found.");
     return updated;
+  }
+
+  async verifyUserPin(userId: string, pinCode: string) {
+    const trimmed = (pinCode || "").trim();
+    if (!trimmed) throw new BadRequestException("POS PIN is required.");
+    const rateKey = `pin:${userId}`;
+    this.rateLimiter.assertAllowed(rateKey);
+
+    const matches = (stored: string | null | undefined) =>
+      Boolean(stored && (stored === trimmed || verifyPassword(stored, trimmed)));
+
+    const [current] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+    if (current && current.isActive && matches(current.pinCode)) {
+      this.rateLimiter.reset(rateKey);
+      return { unlocked: true, unlockedBy: current.name };
+    }
+
+    const owners = await db.select().from(users).where(eq(users.role, "OWNER"));
+    const matchedOwner = owners.find((o) => o.isActive && matches(o.pinCode));
+    if (matchedOwner) {
+      this.rateLimiter.reset(rateKey);
+      return { unlocked: true, unlockedBy: matchedOwner.name };
+    }
+
+    throw new BadRequestException("Invalid POS PIN. Please try again.");
   }
 }

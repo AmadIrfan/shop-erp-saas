@@ -6,7 +6,7 @@ import { ThemeToggle } from "@shops/crm-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
-import { signOutAction } from "@/features/auth/actions";
+import { PosLockOverlay } from "@/features/auth/components/pos-lock-overlay";
 import { ROUTES } from "@/lib/routes";
 import { WorkspaceQuickBar } from "./workspace-quick-bar";
 import { WindowControls } from "./window-controls";
@@ -29,27 +29,38 @@ const INITIAL_TAB_BAR_STATE: ElectronTabsPayload = {
 };
 
 export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
-  const [state, setState] = React.useState<ElectronTabsPayload>(INITIAL_TAB_BAR_STATE);
+  const [state, setState] = React.useState<ElectronTabsPayload & { isLocked?: boolean }>(INITIAL_TAB_BAR_STATE);
 
   React.useEffect(() => {
     const api = window.electronAPI;
     if (!api?.getTabsState) return;
+    api.saveSplashMeta?.({ storeName: store?.storeName, appName: store?.appName, branchCode: store?.branchCode });
     api.getTabsState().then((data) => {
-      if (data?.tabs?.length) setState(data);
+      if (data?.tabs?.length) setState((p) => ({ ...p, ...data }));
     });
-    const unsubTabs = api.onTabsUpdated((data) => setState(data));
+    const unsubTabs = api.onTabsUpdated((data) => setState((p) => ({ ...p, ...data })));
     const unsubLimit = api.onTabLimitReached(({ maxTabs }) => {
       toast.info(`Maximum ${maxTabs} Chromium tabs allowed.`);
+    });
+    const unsubLock = api.onAppLockRequested?.(() => {
+      api.setAppLocked?.(true);
+      setState((p) => ({ ...p, isLocked: true }));
     });
     return () => {
       unsubTabs();
       unsubLimit();
+      unsubLock?.();
     };
-  }, []);
+  }, [store?.storeName, store?.appName, store?.branchCode]);
 
-  const handleSignOut = async () => {
-    await signOutAction();
-    window.electronAPI?.navigateTab(ROUTES.LOGIN);
+  const lockApp = () => {
+    window.electronAPI?.setAppLocked?.(true);
+    setState((p) => ({ ...p, isLocked: true }));
+  };
+
+  const unlockApp = () => {
+    window.electronAPI?.setAppLocked?.(false);
+    setState((p) => ({ ...p, isLocked: false }));
   };
 
   const atTabLimit = state.tabs.length >= state.maxTabs;
@@ -151,16 +162,11 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
               <span className="font-medium text-foreground hidden lg:inline text-xs truncate max-w-[100px]">
                 {session?.name || "Cashier"}
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleSignOut}
-                className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                title="Sign Out"
-              >
-                <GoogleIcon name="logout" className="text-sm" />
-              </Button>
+              {session && (
+                <Button type="button" variant="ghost" size="icon" onClick={lockApp} className="h-7 w-7 text-muted-foreground hover:text-primary" title="Lock App (POS PIN)">
+                  <GoogleIcon name="lock" className="text-sm" />
+                </Button>
+              )}
             </div>
           )}
 
@@ -170,6 +176,15 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
 
       {/* Row 2: Back/Forward/Reload + Quick Action Shortcuts Bar */}
       {!isAuthOrSetup && <WorkspaceQuickBar canGoBack={state.canGoBack} canGoForward={state.canGoForward} />}
+      {state.isLocked && session && (
+        <PosLockOverlay
+          storeName={store?.storeName || store?.appName || "Shop POS"}
+          branchCode={store?.branchCode}
+          userId={session.id}
+          userName={session.name}
+          onUnlock={unlockApp}
+        />
+      )}
     </header>
   );
 }

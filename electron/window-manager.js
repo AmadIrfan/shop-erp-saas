@@ -1,5 +1,44 @@
 const { BrowserWindow, Menu, shell } = require("electron");
+const fs = require("fs");
 const path = require("path");
+
+function getSplashFilePath(dataDir) {
+  return path.join(dataDir, "store-splash.json");
+}
+
+function saveSplashMeta(dataDir, meta) {
+  try {
+    fs.mkdirSync(dataDir, { recursive: true });
+    fs.writeFileSync(getSplashFilePath(dataDir), JSON.stringify(meta || {}), "utf8");
+  } catch {}
+}
+
+function createSplashWindow(dataDir, appVersion) {
+  let meta = {};
+  try {
+    const raw = fs.readFileSync(getSplashFilePath(dataDir), "utf8");
+    meta = JSON.parse(raw);
+  } catch {}
+  const splash = new BrowserWindow({
+    width: 440, height: 240, frame: false, resizable: false,
+    alwaysOnTop: true, center: true, backgroundColor: "#09090b",
+    webPreferences: { contextIsolation: true, nodeIntegration: false },
+  });
+  const params = new URLSearchParams({
+    storeName: meta.storeName || meta.appName || "Shop CRM Desktop",
+    branchCode: meta.branchCode || "MAIN-01",
+    version: appVersion || "1.0.0",
+  });
+  void splash.loadFile(path.join(__dirname, "splash.html"), { search: params.toString() });
+  return splash;
+}
+
+function updateSplashStatus(splash, text) {
+  if (!splash || splash.isDestroyed()) return;
+  void splash.webContents.executeJavaScript(
+    `document.getElementById("status-text").textContent = ${JSON.stringify(text)};`
+  );
+}
 
 function createAppWindow(electronToken) {
   const mainWindow = new BrowserWindow({
@@ -53,4 +92,4 @@ function createAppWindow(electronToken) {
   return mainWindow;
 }
 
-module.exports = { createAppWindow };
+module.exports = { createAppWindow, createSplashWindow, saveSplashMeta, updateSplashStatus };

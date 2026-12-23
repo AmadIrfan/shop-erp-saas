@@ -119,7 +119,8 @@ graph TD
 6. **Backend-Owned Database**: The PostgreSQL connection and Drizzle ORM reside exclusively in `crm-backend`.
 7. **Crisp Minimal Border Radius**: Enterprise `--radius: 0.25rem` (4px) standard; large bubble radiuses are forbidden.
 8. **Caching & State Management**:
-   - **Backend (`RedisCacheService`)**: `ioredis` caching for `catalog:metadata`, `catalog:categories:*`, and `catalog:products:*` with automatic in-memory TTL fallback when Redis is unavailable locally, invalidated on all catalog writes.
+   - **Backend (`RedisCacheService`)**: `ioredis` caching for `catalog:metadata`, `catalog:categories:*`, `catalog:products:*`, and `pos:metadata` (default tax rules, locations, currencies, payment methods) with automatic in-memory TTL fallback when Redis is unavailable locally, invalidated on all catalog, POS, and preference/tax writes (`PosModule` & `PreferencesModule`).
    - **Frontend (`useCatalogStore`)**: Zustand store with `localStorage` persistence caching `storeConfig`, `categories`, `units`, `stockLocations`, and `auditReasons` with zero hardcoded store names.
+   - **Settings Shell (`app/(dashboard)/settings/layout.tsx`)**: Full-viewport (`100vw`, `h-[calc(100vh-4.5rem)]`) container with independently scrollable sidebar and settings content pane.
 9. **3NF Normalization & Audit Trail**: Product media (`product_images`) and measurements (`product_measurements`) are normalized into 1:N relational tables, and `catalog-audit-diff.ts` records field-by-field diffs for every creation and update.
 10. **Strict DB-First & Automated Rule Gate**: Zero hardcoded fallback arrays in UI components; all tiles, shortcuts, audit reasons, and store settings load strictly from PostgreSQL, enforced via `npm run verify:rules`.

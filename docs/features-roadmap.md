@@ -75,29 +75,33 @@ This document tracks **all implemented features** currently live in the codebase
 
 ## 2. Planned Features (Roadmap — Next to Implement)
 
-### Phase A — High-Priority Operational & Settings Modules
-| Feature | Target Route | Description |
-|---|---|---|
-| **1-Click Reorder / Clone to POS** | `/orders/[id]`, `/customers/[id]` | Load any historical invoice's items directly into a new `/pos` draft for repeat orders. |
-| **Audit Logs Security Viewer** | `/settings/audit` | Dedicated security filter view over `audit_logs` (logins, failed auth, role changes). |
+### Phase A — High-Priority Operational & POS Counter Modules (Next Sprint)
+| Priority | Feature | Target Route | Description |
+|---|---|---|---|
+| **P0 (High)** | **Concurrent Multi-Cart Tabs on POS** | `/pos` | Keep 2–3 active customer carts open simultaneously in `/pos` tabs (`Cart 1`, `Cart 2`, `Cart 3`) so cashiers can pause one customer and bill the next in 1 click without saving/resuming drafts. |
+| **P0 (High)** | **POS Line-Item Price Override & Margin Guardrail** | `/pos` | Inline unit-price override and per-item `%` or flat discount in the POS cart, with a cost-price warning and Owner/Manager PIN prompt when selling below `costPrice`. |
+| **P0 (High)** | **Returns, Exchanges & Credit Notes** | `/orders/[id]`, `/pos` | Full or partial item returns against an existing 10-digit invoice, restoring stock to the selected store/warehouse and issuing a cash refund or customer credit note (`sales_returns`, `sales_return_items`). |
+| **P0 (High)** | **Purchase Orders (PO) & Supplier Payables** | `/suppliers`, `/purchases` | Vendor/supplier directory (`suppliers`), PO creation (`purchase_orders`, `purchase_order_items`), partial/full receiving into warehouse stock, and supplier bill & payment tracking (`supplier_ledger`). |
+| **P1 (Medium)** | **1-Click Reorder / Clone to POS** | `/orders/[id]`, `/customers/[id]` | Load any historical invoice's items directly into a new `/pos` draft for repeat orders. |
+| **P1 (Medium)** | **Audit Logs Security Viewer** | `/settings/audit` | Dedicated security filter view over `audit_logs` (logins, failed auth, role changes). |
 
-### Phase B — Purchasing, Stock Control & Fine-Grained Access
-| Feature | Target Route | Description |
-|---|---|---|
-| **Suppliers & Purchase Orders** | `/suppliers`, `/purchases` | Supplier directory, purchase order creation, stock receiving into warehouses, and supplier invoice tracking. |
-| **Inter-Warehouse Stock Transfers** | `/inventory/transfers` | Dedicated workflow to move stock between Main Store and Warehouses with transfer receipts. |
-| **Physical Stocktake / Audit** | `/inventory/stocktake` | Count sheet entry per location with variance calculation and `audit_reasons` logging. |
-| **Granular User Permissions** | `/settings/permissions` | Enforce per-role / per-user permission flags across backend GraphQL resolvers and frontend routes. |
-| **Customer Statement Export** | `/customers/[id]` | Printable A4 / PDF account statement of all customer invoices over a custom date range. |
+### Phase B — Stock Control, Shift Reconciliation & Fine-Grained Access
+| Priority | Feature | Target Route | Description |
+|---|---|---|---|
+| **P0 (High)** | **Shift Open / Close (Registers)** | `/pos` | Multi-register cash drawer opening float, mid-shift cash drops, and end-of-shift Expected vs. Counted cash reconciliation. |
+| **P1 (Medium)** | **Physical Stocktake / Audit** | `/inventory/stocktake` | Count sheet entry per location with variance calculation and `audit_reasons` logging. |
+| **P1 (Medium)** | **Inter-Warehouse Stock Transfers** | `/inventory/transfers` | Dedicated workflow to move stock between Main Store and Warehouses with transfer receipts. |
+| **P1 (Medium)** | **Granular User Permissions** | `/settings/permissions` | Enforce per-role / per-user permission flags across backend GraphQL resolvers and frontend routes. |
 
-### Phase C — Hardware Drivers & Open-Source Community Polish
-| Feature | Target Area | Description |
-|---|---|---|
-| **Direct ESC/POS & Cash Drawer** | Electron / `/settings/print` | Native USB/Network ESC/POS silent thermal printing and automatic cash drawer kick from Electron. |
-| **Barcode Label Designer** | `/products` | Batch print SKU/barcode stickers (`38x25mm`, `50x30mm`) with product name and price. |
-| **Shift Open / Close (Registers)** | `/pos` | Multi-register cash drawer opening float, mid-shift cash drops, and closing reconciliation. |
-| **Discount Coupons & Loyalty** | `/pos`, `/customers` | Promo codes, customer tier auto-discounts, and loyalty point redemption (`customers.loyaltyPoints`). |
-| **API & Webhook Integrations** | `/settings/integrations` | Outbound webhooks on order completion/void for external accounting or e-commerce sync. |
+### Phase C — Accounting, Hardware Drivers & Growth Polish
+| Priority | Feature | Target Area | Description |
+|---|---|---|---|
+| **P1 (Medium)** | **Shop Expenses & Net Profit (P&L)** | `/expenses`, `/reports` | Daily shop operating expenses (rent, utilities, salaries, freight) deducted from gross margin to calculate true Net Profit. |
+| **P1 (Medium)** | **Barcode Label Designer** | `/products` | Batch print SKU/barcode stickers (`38x25mm`, `50x30mm`) with product name and price. |
+| **P2 (Nice-to-Have)** | **Product Variants Matrix & Serial/Warranty** | `/products` | Size/color/gauge product matrix under one parent SKU, plus optional serial-number and warranty expiry tracking on sales. |
+| **P2 (Nice-to-Have)** | **Discount Coupons & Loyalty** | `/pos`, `/customers` | Promo codes, customer tier auto-discounts, and loyalty point redemption (`customers.loyaltyPoints`). |
+| **P2 (Nice-to-Have)** | **Direct ESC/POS & Cash Drawer** | Electron / `/settings/print` | Native USB/Network ESC/POS silent thermal printing, automatic cash drawer kick, weighing-scale serial input, and pole display. |
+| **P2 (Nice-to-Have)** | **API & Webhook Integrations** | `/settings/integrations` | Outbound webhooks on order completion/void for external accounting or e-commerce sync. |
 
 ---
 

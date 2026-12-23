@@ -1,6 +1,6 @@
-const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+const { app, ipcMain, dialog, powerMonitor } = require("electron");
 const crypto = require("crypto");
-const { createAppWindow } = require("./window-manager");
+const { createAppWindow, createSplashWindow, saveSplashMeta, updateSplashStatus } = require("./window-manager");
 const { createTabManager } = require("./tab-manager");
 const { ensureBackendRunning, stopBackendServer } = require("./backend-manager");
 const {
@@ -12,14 +12,19 @@ const {
 
 const electronToken = crypto.randomBytes(32).toString("hex");
 let mainWindow = null;
+let splashWindow = null;
 let tabManager = null;
 
 async function launchApplication() {
+  const dataDir = process.env.APP_DATA_DIR || app.getPath("userData");
+  splashWindow = createSplashWindow(dataDir, app.getVersion());
   mainWindow = createAppWindow(electronToken);
 
   try {
+    updateSplashStatus(splashWindow, "Starting PostgreSQL & Backend API...");
     await ensureBackendRunning(app, 4000);
 
+    updateSplashStatus(splashWindow, "Starting desktop interface...");
     const port = await getAvailablePort(3000);
     startStandaloneServer(app, port, electronToken);
 
@@ -29,17 +34,23 @@ async function launchApplication() {
 
     tabManager = createTabManager(mainWindow, prodUrl);
     mainWindow.once("ready-to-show", () => {
+      if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
+      splashWindow = null;
       mainWindow?.show();
       tabManager?.broadcast();
     });
 
     console.log(`[Electron] Loading ${prodUrl}/shell...`);
     await mainWindow.loadURL(`${prodUrl}/shell`);
+    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
+    splashWindow = null;
     if (mainWindow && !mainWindow.isVisible()) {
       mainWindow.show();
     }
     tabManager?.broadcast();
   } catch (err) {
+    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
+    splashWindow = null;
     console.error("[Electron] Startup error:", err);
     dialog.showErrorBox(
       "Shop CRM - Startup Error",
@@ -70,8 +81,17 @@ ipcMain.on("tabs-navigate", (_e, routePath) => tabManager?.navigateActiveTab(rou
 ipcMain.on("tabs-go-back", () => tabManager?.goBack());
 ipcMain.on("tabs-go-forward", () => tabManager?.goForward());
 ipcMain.on("tabs-reload", () => tabManager?.reloadActiveTab());
+ipcMain.on("app-set-locked", (_e, locked) => tabManager?.setLocked(locked));
+ipcMain.on("splash-save-meta", (_e, meta) => {
+  const dataDir = process.env.APP_DATA_DIR || app.getPath("userData");
+  saveSplashMeta(dataDir, meta);
+});
 
-app.whenReady().then(launchApplication);
+app.whenReady().then(() => {
+  powerMonitor.on("suspend", () => mainWindow?.webContents.send("app-lock-requested"));
+  powerMonitor.on("lock-screen", () => mainWindow?.webContents.send("app-lock-requested"));
+  void launchApplication();
+});
 
 app.on("window-all-closed", () => {
   stopStandaloneServer();

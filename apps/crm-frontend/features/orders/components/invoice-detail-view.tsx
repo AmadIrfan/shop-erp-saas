@@ -51,7 +51,7 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {balanceDue > 0.01 && (
+          {balanceDue > 0.01 && order.status !== "VOID" && order.status !== "HOLD" && (
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isCollectOpen: true }))}>
               <GoogleIcon name="payments" className="text-sm text-emerald-600" />
               <span>Collect Installment</span>

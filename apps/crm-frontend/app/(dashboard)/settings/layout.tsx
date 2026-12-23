@@ -5,10 +5,10 @@ import { SettingsSidebar } from "@/features/settings/components/settings-sidebar
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-[calc(100vw-1.5rem)] relative left-1/2 -translate-x-1/2 h-[calc(100vh-4.5rem)] bg-card border border-border rounded-md overflow-hidden flex flex-col">
+    <div className="w-[calc(100vw-1.5rem)] relative left-1/2 -translate-x-1/2 h-[calc(100vh-1rem)] bg-card border border-border rounded-md overflow-hidden flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5 bg-card shrink-0">
         <div className="flex items-center gap-3">
-          <HistoryBackButton label="Back" fallbackHref="/" />
+          {/* <HistoryBackButton label="Back" fallbackHref="/" /> */}
           <div>
             <h1 className="text-sm font-bold text-foreground flex items-center gap-2">
               <GoogleIcon name="settings" className="text-primary text-base" />

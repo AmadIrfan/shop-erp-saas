@@ -6,6 +6,17 @@ export async function ensurePosTablesAndColumns(client: Client): Promise<void> {
     ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "customer_type" text NOT NULL DEFAULT 'INDIVIDUAL';
     ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "payment_terms" text NOT NULL DEFAULT 'DUE_ON_RECEIPT';
     ALTER TABLE "customers" ADD COLUMN IF NOT EXISTS "shipping_address" text;
+    CREATE TABLE IF NOT EXISTS "order_fulfillment_history" (
+      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+      "order_id" uuid NOT NULL REFERENCES "orders"("id") ON DELETE CASCADE,
+      "from_status" text,
+      "to_status" text NOT NULL,
+      "performed_by_id" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+      "performed_by_name" text NOT NULL DEFAULT 'Admin',
+      "notes" text,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS "idx_order_fulfillment_history_order" ON "order_fulfillment_history" ("order_id", "created_at");
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "invoice_number_format" text NOT NULL DEFAULT 'SERIAL';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "customer_uniqueness_rule" text NOT NULL DEFAULT 'PHONE_OR_CNIC';
     ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "default_country_code" text NOT NULL DEFAULT 'PK';

@@ -31,7 +31,7 @@ All components strictly comply with:
 | **`FormikError`** | `components/ui/formik-error.tsx` (`@shops/crm-ui`) | `name: string` | Displays animated, accessible Formik error messages when a field is touched and invalid. |
 | **`GoogleIcon` / `AppIcon`** | `components/ui/google-icon.tsx` (`@shops/crm-ui`) | `name: string`, `className?: string`, `size?: number` | Maps Material Symbol string names stored in PostgreSQL to crisp `@tabler/icons-react` SVG icons via `icon-map.ts`. |
 | **`ThemeToggle`** | `components/ui/theme-toggle.tsx` (`@shops/crm-ui`) | `showLabel?: boolean`, `className?: string` | Dark / Light mode toggle button with Sun/Moon icons and cross-tab `storage` synchronization. |
-| **`PageBackButton`** | `components/page-back-button.tsx` | `href: string`, `label?: string` | Standardized inner-page back navigation button (`← Dashboard`, `← Categories`, `Alt+Left` shortcut). |
+| **`PageBackButton`** | `components/page-back-button.tsx` | `href: string`, `label?: string` | History-aware back navigation button (`router.back()` with `href` fallback, `Alt+Left` shortcut). |
 | **`FullScreenDialog`** | `components/ui/full-screen-dialog.tsx` (`@shops/crm-ui`) | `isOpen`, `onClose`, `title`, `description`, `icon`, `footer` | Full-viewport enterprise overlay for rich product and category creation/editing forms. |
 | **`FilterPopover`** | `components/ui/filter-popover.tsx` (`@shops/crm-ui`) | `filters`, `activeCount`, `onClear` | Unified combined filter popover consolidating multi-parameter table filtering. |
 | **`MultiSelectPopover`** | `components/ui/multi-select-popover.tsx` (`@shops/crm-ui`) | `options`, `selectedValues`, `primaryValue`, `onChange`, `onSetPrimary` | Multi-category & subcategory assignment popover with primary star selector. |
@@ -88,12 +88,13 @@ All components strictly comply with:
 | **`ShortcutsPageView`** | `features/shortcuts/components/shortcuts-page-view.tsx` | Dedicated `/shortcuts` (`F10`) view for recording, enabling/disabling, conflict-checking, and saving all hotkeys to PostgreSQL. |
 | **`LabeledField`** | `apps/crm-ui/src/components/labeled-field.tsx` | Reusable labeled input wrapper with mandatory `*`, `(Optional)` badge, description, and error state. |
 | **`OptionButtonGroup`** | `apps/crm-ui/src/components/option-button-group.tsx` | Button-type selector for 2–4 options (replacing dropdowns in Settings, POS Finalize, and Quantity Popup). |
-| **`DataTable`** | `apps/crm-ui/src/components/data-table.tsx` | High-density declarative table (`py-1.5 px-2.5`, `h-8` header) with built-in column-header filters, `TableSkeleton`, and `EmptyState`. |
+| **`DataTable`** | `apps/crm-ui/src/components/data-table.tsx` | High-density declarative table (`py-1.5 px-2.5`, `h-8` header) with built-in column-header filters, optional `onRowClick`, `TableSkeleton`, and `EmptyState`. |
 | **`AppSearchBar`** | `apps/crm-ui/src/components/app-search-bar.tsx` | Unified search input (`h-8`) with clear button, loading spinner, and optional shortcut badge used across all features. |
 | **`PhoneInput`** | `apps/crm-ui/src/components/phone-input.tsx` | Reusable international phone input powered by `libphonenumber-js` with country dial-code selector and live E.164 validation. |
-| **`MessageComposerDialog`** | `features/messaging/components/message-composer-dialog.tsx` | `<FullScreenDialog>` composer with WhatsApp/SMS/Email channel selector, pre-ready templates (`Invoice Summary`, `Order Ready`, `Thank You`, `Custom`), and `PhoneInput`. |
+| **`MessageComposerDialog`** | `features/messaging/components/message-composer-dialog.tsx` | `<FullScreenDialog>` WhatsApp-only composer with saved DB templates, monospace table formatting (`whatsapp-format.ts`), optional Invoice PDF attachment, and `useWhatsappConnection()` gating. |
 | **`PosTerminalView`** | `features/pos/components/pos-terminal-view.tsx` | 2-panel POS workspace (`/pos`, `F1`) with `PosTopBar`, Left Product Selection (`Alt+S` barcode, `Ctrl+K` search, `Alt+1`/`Alt+2` tabs), and Right auto-saved Draft Invoice (`PosInvoicePanel`). |
-| **`PosTopBar`** | `features/pos/components/pos-top-bar.tsx` | Unified POS top bar holding Store title, 10-digit invoice `#`, sync badge, `New`, `Drafts`, `Save Draft`, `Print View`, `Collection`, `Orders`, and `Save / Print` actions. |
+| **`PosTopBar`** | `features/pos/components/pos-top-bar.tsx` | Single-row POS top bar holding `Back`, Store title, invoice `#`, sync badge, `New`, `Discard`, `Drafts`, `Hold`, `Preview`, and `Save / Print` actions. |
+| **`PosDiscardDialog`** | `features/pos/components/pos-discard-dialog.tsx` | Confirmation dialog to clear the active POS cart and void any auto-saved `HOLD` draft on the server. |
 | **`PosInvoicePanel`** | `features/pos/components/pos-invoice-panel.tsx` | Right-side live draft invoice document with 10-digit invoice `#`, editable temporary name (`Untitled No. __`), line items, and totals. |
 | **`PosFinalizeDialog`** | `features/pos/components/pos-finalize-dialog.tsx` | 2-step Save & Print wizard: Step 1 (`Pay Now` vs `Pay on Delivery`, payment method, conditional Transaction ID for non-cash); Step 2 (debounced customer search/entry & invoice notes). |
 | **`PosSearchDialog`** | `features/pos/components/pos-search-dialog.tsx` | VS Code-style quick-search modal (`Ctrl+K`) with `↑`/`↓` keyboard navigation and `Enter` selection for POS products. |
@@ -127,6 +128,17 @@ All components strictly comply with:
 | **`SettingsTemplatesView`** | `features/messaging/components/settings-templates-view.tsx` | `/settings/templates` (`Alt+M`) DB Message Templates manager with variable token picker and live preview. |
 | **`CollectInstallmentDialog`** | `features/orders/components/collect-installment-dialog.tsx` | Formik modal on `/orders/[id]` to collect partial or full remaining installments on `PARTIALLY_PAID` / `UNPAID` invoices. |
 | **`SettingsBackupsView`** | `features/backups/components/settings-backups-view.tsx` | `/settings/backups` (`Alt+B`) Cloud & Local Backup console with Google/Supabase OAuth redirect, Email Sign-Up/Sign-In, daily incremental delta scheduler, AES-256 encryption, and snapshot restore. |
+| **`CustomerKpiStrip`** | `features/customers/components/customer-kpi-strip.tsx` | 4 clickable KPI cards on `/customers` (`Total Customers`, `Credit & VIP Accounts`, `Total Receivables`, `Over Credit Limit`) filtering directory segments. |
+| **`CustomerCreditRail`** | `features/customers/components/customer-credit-rail.tsx` | Customer 360° profile rail with `Individual`/`Business` & `Payment Terms` badges, live Credit Health utilization meter, and billing/shipping details. |
+| **`CustomerContactCard`** | `features/customers/components/customer-contact-card.tsx` | Customer form section for Primary Phone, WhatsApp-matches-primary toggle, Email, and extra phones/emails. |
+| **`CustomerCreditAddressCard`** | `features/customers/components/customer-credit-address-card.tsx` | Customer form section for Payment Terms, Pay-Later credit limits, Billing/Shipping addresses, and notes. |
+| **`CustomerRecordDetailDialog`** | `features/customers/components/customer-record-detail-dialog.tsx` | Modal displaying full untruncated details when clicking any Payments, Ledger, Message, or Activity row on `/customers/[id]`. |
+| **`AssignCustomerDialog`** | `features/orders/components/assign-customer-dialog.tsx` | Searchable customer picker on `/orders/[id]` to assign Walk-in invoices or reassign invoices with automatic balance/ledger sync. |
+| **`PosLockOverlay`** | `features/auth/components/pos-lock-overlay.tsx` | Full-window POS PIN lock screen triggered manually or on PC `suspend`/`lock-screen`, unlocking via `verifyUserPin` without clearing open tabs or carts. |
+| **`AppearanceSync`** | `components/appearance-provider.tsx` | Real-time custom brand color (`--primary`, `--ring`) and root font-size (`13px`–`18px`) applier with cross-tab `storage` synchronization. |
+| **`PosTerminalSkeleton` / `DirectoryTableSkeleton` / `DetailWorkspaceSkeleton` / `SettingsFormSkeleton`** | `components/ui-skeletons.tsx` | Feature-specific loading skeletons rendered by per-route `loading.tsx` files (`pos`, `customers`, `orders`, `fulfillment`, `settings`, `stores`, `units`). |
+| **`FulfillmentOrderRow`** | `features/fulfillment/components/fulfillment-order-row.tsx` | Full-width list row on `/fulfillment` with expandable line-item checklist, customer details, `Archive` action, and `History` trigger. |
+| **`FulfillmentHistoryDialog`** | `features/fulfillment/components/fulfillment-history-dialog.tsx` | Audit modal displaying `fromStatus → toStatus` fulfillment transitions, actor name, notes, and timestamps from `order_fulfillment_history`. |
 
 ---
 

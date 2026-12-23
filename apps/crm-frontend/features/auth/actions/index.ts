@@ -126,3 +126,24 @@ export async function resetPasswordWithPinAction(payload: {
     return handleServerError(error, "Password reset failed");
   }
 }
+
+export async function verifyUserPinAction(
+  userId: string,
+  pinCode: string
+): Promise<ServerActionResult<{ unlocked: boolean; unlockedBy: string }>> {
+  try {
+    const res = await apiClient.graphql<{ verifyUserPin: { unlocked: boolean; unlockedBy: string } }>(
+      `mutation VerifyUserPin($userId: String!, $pinCode: String!) {
+        verifyUserPin(userId: $userId, pinCode: $pinCode)
+      }`,
+      { userId, pinCode },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.verifyUserPin?.unlocked) {
+      return { success: false, error: !res.success ? res.error : "Invalid POS PIN" };
+    }
+    return { success: true, data: res.data.verifyUserPin };
+  } catch (error) {
+    return handleServerError(error, "Invalid POS PIN");
+  }
+}

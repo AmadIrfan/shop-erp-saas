@@ -86,10 +86,15 @@ export class PosResolver {
   @Mutation(() => GraphQLJSON)
   async updateOrderFulfillmentStatus(
     @Args("orderId") orderId: string,
-    @Args("fulfillmentStatus") fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED",
+    @Args("fulfillmentStatus") fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED",
     @Args("performedBy", { type: () => GraphQLJSON }) performedBy: { id?: string; name: string }
   ) {
     return await this.posService.updateFulfillmentStatus(orderId, fulfillmentStatus, performedBy);
+  }
+
+  @Query(() => [GraphQLJSON])
+  async orderFulfillmentHistory(@Args("orderId") orderId: string) {
+    return await this.posService.getFulfillmentHistory(orderId);
   }
 
   @Mutation(() => GraphQLJSON)

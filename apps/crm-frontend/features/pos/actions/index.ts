@@ -142,7 +142,7 @@ export async function toggleOrderItemCollectedAction(
 
 export async function updateOrderFulfillmentStatusAction(
   orderId: string,
-  fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED"
+  fulfillmentStatus: "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED"
 ): Promise<ServerActionResult<{ id: string }>> {
   try {
     const performedBy = await resolveAuditActor();

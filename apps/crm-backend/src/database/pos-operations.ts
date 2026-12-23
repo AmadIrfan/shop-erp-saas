@@ -3,7 +3,7 @@ import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
 import {
   orderItems, orderPayments, orders, productActivities,
-  productLocationStock, products, storeSettings,
+  productLocationStock, products, storeSettings, taxRules,
 } from "./schema";
 import { generate10DigitInvoiceNumber } from "./pos-customer-operations";
 import { syncInvoiceBalanceAndActivityTx } from "./pos-partial-ledger";
@@ -42,19 +42,22 @@ export async function createPosOrder(input: CreatePosOrderInput) {
   const isHold = input.status === "HOLD";
   if (!isHold && !input.items.length) throw new Error("Cart is empty");
 
-  let subtotal = 0;
-  let taxTotal = 0;
+  const [defaultTax] = await db.select().from(taxRules).where(and(eq(taxRules.isActive, true), eq(taxRules.isDefault, true))).limit(1);
+  const isTaxInclusive = Boolean(defaultTax?.isInclusive);
+  const defaultRate = defaultTax ? Number(defaultTax.rate) || 0 : 0;
+
+  let subtotal = 0, taxTotal = 0;
   const computedItems = input.items.map((item) => {
     const qty = Math.max(0.001, Number(item.quantity) || 1);
     const lineSub = qty * Number(item.unitPrice);
-    const taxAmt = lineSub * ((Number(item.taxRate) || 0) / 100);
-    subtotal += lineSub;
-    taxTotal += taxAmt;
-    return { ...item, qty, taxAmt, lineTotal: lineSub + taxAmt };
+    const rate = defaultRate > 0 ? defaultRate : (Number(item.taxRate) || 0);
+    const taxAmt = isTaxInclusive ? lineSub - lineSub / (1 + rate / 100) : lineSub * (rate / 100);
+    subtotal += lineSub; taxTotal += taxAmt;
+    return { ...item, qty, taxAmt, lineTotal: isTaxInclusive ? lineSub : lineSub + taxAmt };
   });
 
   const discount = Math.max(0, Number(input.discount) || 0);
-  const total = Math.max(0, subtotal + taxTotal - discount);
+  const total = Math.max(0, (isTaxInclusive ? subtotal : subtotal + taxTotal) - discount);
   const tendered = input.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const isPaid = input.status === "COMPLETED";
   const isPartial = !isHold && !isPaid && tendered > 0;

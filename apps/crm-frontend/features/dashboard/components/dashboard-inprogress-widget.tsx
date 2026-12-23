@@ -61,7 +61,7 @@ export function DashboardInProgressWidget({
           className="shadow-md bg-card border-border gap-2 h-8 px-3"
         >
           <span className={`h-2 w-2 rounded-full ${count > 0 ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`} />
-          <span className="text-xs font-semibold">In Progress ({count})</span>
+          <span className="text-xs font-semibold">Progress &amp; Events ({count})</span>
           <GoogleIcon name="expand_less" className="text-sm text-muted-foreground" />
         </Button>
       ) : (
@@ -69,7 +69,7 @@ export function DashboardInProgressWidget({
           <div className="px-3 py-2 border-b border-border flex items-center justify-between bg-muted/30">
             <div className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${count > 0 ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`} />
-              <span className="text-xs font-bold text-foreground">In Progress ({count})</span>
+              <span className="text-xs font-bold text-foreground">Progress &amp; Events ({count})</span>
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="icon" onClick={() => void handleRefresh()} className="h-6 w-6" title="Refresh">

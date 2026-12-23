@@ -136,3 +136,20 @@ export const messageTemplates = pgTable(
 
 export type MessageTemplate = typeof messageTemplates.$inferSelect;
 export type NewMessageTemplate = typeof messageTemplates.$inferInsert;
+
+export const orderFulfillmentHistory = pgTable(
+  "order_fulfillment_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    performedById: uuid("performed_by_id").references(() => users.id, { onDelete: "set null" }),
+    performedByName: text("performed_by_name").notNull().default("Admin"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("idx_order_fulfillment_history_order").on(table.orderId, table.createdAt)]
+);
+
+export type OrderFulfillmentHistoryRecord = typeof orderFulfillmentHistory.$inferSelect;

@@ -5,7 +5,7 @@ import type { ServerActionResult } from "@/lib/error-handler";
 
 export interface DashboardInProgressItem {
   id: string;
-  kind: "HELD_BILL" | "TO_COLLECT" | "LOW_STOCK";
+  kind: "HELD_BILL" | "TO_COLLECT" | "LOW_STOCK" | "SCHEDULED";
   title: string;
   subtitle: string;
   route: string;
@@ -27,11 +27,10 @@ export async function fetchInProgressItemsAction(
   currencySymbol = "Rs",
   lowStockCount = 0
 ): Promise<ServerActionResult<DashboardInProgressItem[]>> {
-  const res = await apiClient.graphql<{ orders: RawOrderRow[] }>(
-    `query InProgressOrders { orders }`,
-    undefined,
-    { silent: true }
-  );
+  const [res, backupRes] = await Promise.all([
+    apiClient.graphql<{ orders: RawOrderRow[] }>(`query InProgressOrders { orders }`, undefined, { silent: true }),
+    apiClient.graphql<{ backupStatus: { cloudConnected: boolean; config: { isAutoBackupEnabled: boolean; frequency: string; backupTime: string } } }>(`query BackupStatus { backupStatus }`, undefined, { silent: true }),
+  ]);
 
   const items: DashboardInProgressItem[] = [];
 
@@ -59,6 +58,19 @@ export async function fetchInProgressItemsAction(
         });
       }
     }
+  }
+
+  if (backupRes.success && backupRes.data?.backupStatus?.config?.isAutoBackupEnabled) {
+    const { config, cloudConnected } = backupRes.data.backupStatus;
+    items.push({
+      id: "scheduled-backup",
+      kind: "SCHEDULED",
+      title: `Auto-Backup (${config.frequency})`,
+      subtitle: `Next run at ${config.backupTime} • ${cloudConnected ? "Local + Global" : "Local"}`,
+      route: "/settings/backups",
+      icon: "schedule",
+      badge: "UPCOMING",
+    });
   }
 
   if (lowStockCount > 0) {

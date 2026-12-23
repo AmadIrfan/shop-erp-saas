@@ -25,4 +25,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.on("tab-limit-reached", handler);
     return () => ipcRenderer.removeListener("tab-limit-reached", handler);
   },
+  saveSplashMeta: (meta) => ipcRenderer.send("splash-save-meta", meta),
+  setAppLocked: (locked) => ipcRenderer.send("app-set-locked", locked),
+  onAppLockRequested: (cb) => {
+    const handler = () => cb();
+    ipcRenderer.on("app-lock-requested", handler);
+    return () => ipcRenderer.removeListener("app-lock-requested", handler);
+  },
 });

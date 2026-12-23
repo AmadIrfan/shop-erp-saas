@@ -1,5 +1,3 @@
-import type { ProductItem } from "@/features/products/types";
-
 export interface PosStoreLocation {
   id: string;
   name: string;
@@ -26,6 +24,8 @@ export interface PosDenomination {
 
 export interface PosStoreInfo {
   storeName: string;
+  receiptHeader?: string | null;
+  receiptFooter?: string | null;
   phone?: string | null;
   taxRegistrationNumber?: string | null;
   currencyCode?: string;

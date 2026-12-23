@@ -32,6 +32,9 @@ export interface ElectronDesktopAPI {
   getTabsState: () => Promise<ElectronTabsPayload>;
   onTabsUpdated: (cb: (data: ElectronTabsPayload) => void) => () => void;
   onTabLimitReached: (cb: (data: { maxTabs: number }) => void) => () => void;
+  saveSplashMeta?: (meta: { storeName?: string; appName?: string; branchCode?: string }) => void;
+  setAppLocked?: (locked: boolean) => void;
+  onAppLockRequested?: (cb: () => void) => () => void;
 }
 
 declare global {

@@ -62,4 +62,12 @@ export class AuthResolver {
   ) {
     return await this.authService.toggleStoreUserStatus(id, isActive);
   }
+
+  @Mutation(() => GraphQLJSON)
+  async verifyUserPin(
+    @Args("userId") userId: string,
+    @Args("pinCode") pinCode: string
+  ) {
+    return await this.authService.verifyUserPin(userId, pinCode);
+  }
 }

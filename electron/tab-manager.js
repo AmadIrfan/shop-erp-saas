@@ -31,6 +31,7 @@ function createTabManager(mainWindow, baseUrl) {
   let tabs = [];
   let activeTabId = null;
   let tabSeq = 1;
+  let isLocked = false;
 
   function getNavFlags() {
     const active = tabs.find((t) => t.id === activeTabId);
@@ -60,7 +61,7 @@ function createTabManager(mainWindow, baseUrl) {
     const active = tabs.find((t) => t.id === activeTabId);
     const barHeight = active && isAuthOrSetupPath(active.path) ? COMPACT_BAR_HEIGHT : TOP_BAR_HEIGHT;
     for (const tab of tabs) {
-      if (tab.id === activeTabId) {
+      if (!isLocked && tab.id === activeTabId) {
         tab.view.setBounds({ x: 0, y: barHeight, width, height: Math.max(0, height - barHeight) });
         tab.view.setVisible(true);
       } else {
@@ -216,11 +217,16 @@ function createTabManager(mainWindow, baseUrl) {
     };
   }
 
+  function setLocked(locked) {
+    isLocked = Boolean(locked);
+    layoutActiveView();
+  }
+
   attachShortcuts(mainWindow.webContents, false);
   mainWindow.on("resize", layoutActiveView);
   createTab("/", true);
 
-  return { createTab, switchTab, closeTab, navigateActiveTab, goBack, goForward, reloadActiveTab, getTabsState, broadcast };
+  return { createTab, switchTab, closeTab, navigateActiveTab, goBack, goForward, reloadActiveTab, getTabsState, broadcast, setLocked };
 }
 
 module.exports = { createTabManager };
