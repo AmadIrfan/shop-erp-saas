@@ -54,11 +54,14 @@ export function CustomerPaymentDialog({
 
   const invoiceOptions = useMemo(
     () => [
-      { value: "", label: "General Account Payment (Reduce Balance)" },
-      ...unpaidInvoices.map((o) => ({
-        value: o.id,
-        label: `Settle Invoice #${o.orderNumber} (${currencySymbol} ${Number(o.total).toFixed(2)})`,
-      })),
+      { value: "", label: "Auto-Allocate Oldest Invoices First (FIFO)" },
+      ...unpaidInvoices.map((o) => {
+        const due = Number(o.balanceDue ?? o.total);
+        return {
+          value: o.id,
+          label: `Invoice #${o.orderNumber} (Due: ${currencySymbol} ${due.toFixed(2)})`,
+        };
+      }),
     ],
     [unpaidInvoices, currencySymbol]
   );

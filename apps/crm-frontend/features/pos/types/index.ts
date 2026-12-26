@@ -139,8 +139,10 @@ export interface PosOrderRecord {
   }>;
   payments: Array<{
     id?: string;
+    installmentNumber?: number | null;
     paymentMethodCode: string;
     amount: string | number;
+    balanceAfter?: string | number | null;
     reference?: string | null;
     collectedByName?: string | null;
     notes?: string | null;

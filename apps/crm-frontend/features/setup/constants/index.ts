@@ -25,6 +25,17 @@ export const INITIAL_SETUP_VALUES: SetupFormValues = {
   receiptHeader: "Bismillah-ir-Rahman-ir-Rahim",
   receiptFooter: "Shukriya! Thank you for shopping with us. JazakAllah Khair.",
   receiptPaperWidth: "80mm",
+  thermalPrinterName: "",
+  a4PrinterName: "",
+  loadSampleProducts: false,
+  cloudVaultEnabled: false,
+  cloudSupabaseUrl: "",
+  cloudSupabaseAnonKey: "",
+  cloudSupabaseBucket: "shop-backups",
+  cloudEmail: "",
+  cloudPassword: "",
+  cloudAuthMode: "SIGNIN",
+  cloudConnectedEmail: "",
   showTaxNumberOnReceipt: true,
   showContactOnReceipt: true,
   ownerName: "",
@@ -136,14 +147,12 @@ export const APP_ICON_PRESETS = [
   { name: "Bakery", icon: "local_dining" },
 ];
 
-export const TOTAL_STEPS = 5;
+export const TOTAL_STEPS = 3;
 
 export const SETUP_STEPS = [
-  { step: 1, label: "Store & Region", icon: "storefront", desc: "Brand & Regional Profile" },
-  { step: 2, label: "Shop & Godowns", icon: "warehouse", desc: "Inventory Warehouses" },
-  { step: 3, label: "POS & Receipt", icon: "point_of_sale", desc: "Tenders, Tax & Thermal" },
-  { step: 4, label: "Cashier Hotkeys", icon: "keyboard", desc: "Speed Billing Shortcuts" },
-  { step: 5, label: "Security & Backup", icon: "shield_person", desc: "Admin PIN & Auto-Backup" },
+  { step: 1, label: "Store & Tax", icon: "storefront", desc: "Identity, Region & Tax" },
+  { step: 2, label: "Owner & Cloud", icon: "shield_person", desc: "Offline Login & Cloud Vault" },
+  { step: 3, label: "Printer & Launch", icon: "rocket_launch", desc: "Printers, Sample Data & Go" },
 ] as const;
 
 export const BACKUP_DESTINATION_OPTIONS = [

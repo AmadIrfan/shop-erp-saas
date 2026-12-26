@@ -104,13 +104,26 @@ export async function collectOrderPayment(
     const isFullyPaid = nextBalance <= 0.01;
     const primaryMethod = payments.length > 1 ? "SPLIT" : payments[0]?.paymentMethodCode || "CASH";
 
+    const existingPayments = await tx.select({ id: orderPayments.id }).from(orderPayments).where(eq(orderPayments.orderId, orderId));
+    const baseSeq = existingPayments.length;
+
+    let runningBalance = remainingDue;
     await tx.insert(orderPayments).values(
-      payments.map((p) => ({
-        orderId, paymentMethodCode: p.paymentMethodCode,
-        amount: Math.min(Number(p.amount), applied).toFixed(2),
-        reference: p.reference || null, collectedByName: performedBy.name,
-        notes: isFullyPaid ? "Final settlement" : "Partial installment",
-      }))
+      payments.map((p, idx) => {
+        const chunk = Math.min(Number(p.amount) || 0, runningBalance > 0 ? runningBalance : Number(p.amount) || 0);
+        runningBalance = Math.max(0, runningBalance - chunk);
+        return {
+          orderId,
+          customerId: order.customerId || null,
+          installmentNumber: baseSeq + idx + 1,
+          paymentMethodCode: p.paymentMethodCode,
+          amount: chunk.toFixed(2),
+          balanceAfter: runningBalance.toFixed(2),
+          reference: p.reference || null,
+          collectedByName: performedBy.name,
+          notes: runningBalance <= 0.01 ? "Final settlement" : `Installment #${baseSeq + idx + 1}`,
+        };
+      })
     );
 
     const [updated] = await tx

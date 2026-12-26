@@ -1,8 +1,9 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
-import { customerLedger, customers, orderPayments, orders } from "./schema";
+import { customerLedger, customers } from "./schema";
 import { logCustomerActivity } from "./activity-queries";
+import { allocateCustomerPaymentToOrdersTx } from "./order-payment-allocation";
 
 export interface LedgerActor {
   id?: string;
@@ -122,40 +123,18 @@ export async function recordCustomerPayment(input: {
       })
       .where(eq(customers.id, cust.id));
 
-    if (input.orderId) {
-      const [ord] = await tx.select().from(orders).where(eq(orders.id, input.orderId)).limit(1);
-      if (ord && ord.paymentStatus !== "PAID") {
-        const total = Number(ord.total) || 0;
-        const prevPaid = Number(ord.paidAmount) || 0;
-        const applied = Math.min(Math.max(0, total - prevPaid), amt);
-        const nextPaid = Math.min(total, prevPaid + applied);
-        const nextBalance = Math.max(0, total - nextPaid);
-        const fullyPaid = nextBalance <= 0.01;
-        await tx.insert(orderPayments).values({
-          orderId: ord.id,
-          paymentMethodCode: input.paymentMethod || "CASH",
-          amount: applied.toFixed(2),
-          reference: input.reference?.trim() || null,
-          collectedByName: actorName,
-          notes: fullyPaid ? "Final settlement" : "Partial installment",
-        });
-        await tx
-          .update(orders)
-          .set({
-            status: fullyPaid ? "COMPLETED" : "PENDING_PAYMENT",
-            paymentStatus: fullyPaid ? "PAID" : "PARTIALLY_PAID",
-            paidAmount: nextPaid.toFixed(2),
-            balanceDue: nextBalance.toFixed(2),
-            paymentMethod: input.paymentMethod || "CASH",
-            amountTendered: ((Number(ord.amountTendered) || 0) + amt).toFixed(2),
-            updatedAt: new Date(),
-          })
-          .where(eq(orders.id, ord.id));
-      }
-    }
+    const allocatedOrderNumbers = await allocateCustomerPaymentToOrdersTx(tx, {
+      customerId: cust.id,
+      orderId: input.orderId,
+      amount: amt,
+      paymentMethod: input.paymentMethod,
+      reference: input.reference,
+      actorName,
+    });
 
     const noteParts = [
       input.reference?.trim() ? `Ref: ${input.reference.trim()}` : "Account Payment Received",
+      allocatedOrderNumbers.length > 0 ? `Invoices: ${allocatedOrderNumbers.join(", ")}` : "",
       input.notes?.trim() || "",
     ].filter(Boolean);
 

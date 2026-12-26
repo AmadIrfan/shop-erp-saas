@@ -127,9 +127,10 @@ export async function createPosOrder(input: CreatePosOrderInput) {
 
     if (!isHold) {
       if ((isPaid || isPartial) && input.payments.length > 0) {
-        await tx.insert(orderPayments).values(input.payments.map((p) => ({
-          orderId: savedOrder.id, paymentMethodCode: p.paymentMethodCode, amount: Number(p.amount).toFixed(2),
-          reference: p.reference || null, collectedByName: input.performedBy.name, notes: isPartial ? "Upfront partial payment" : "Checkout payment",
+        await tx.insert(orderPayments).values(input.payments.map((p, idx) => ({
+          orderId: savedOrder.id, customerId: input.customerId || null, installmentNumber: idx + 1, paymentMethodCode: p.paymentMethodCode,
+          amount: Number(p.amount).toFixed(2), balanceAfter: balanceDue.toFixed(2), reference: p.reference || null,
+          collectedByName: input.performedBy.name, notes: isPartial ? "Upfront partial payment" : "Paid in full at checkout",
         })));
       }
       if (!isPaid && input.customerId && balanceDue > 0) {

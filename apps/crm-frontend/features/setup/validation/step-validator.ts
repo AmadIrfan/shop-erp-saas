@@ -104,16 +104,9 @@ export function validateStepValues(
         step1Schema.parse(values);
         break;
       case 2:
-        step2Schema.parse(values);
+        step5Schema.parse(values);
         break;
       case 3:
-        step3Schema.parse(values);
-        break;
-      case 4:
-        step4Schema.parse(values);
-        break;
-      case 5:
-        step5Schema.parse(values);
         break;
       default:
         break;

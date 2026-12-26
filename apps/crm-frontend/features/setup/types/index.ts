@@ -83,6 +83,17 @@ export interface SetupFormValues {
   backupTime: string;
   backupRetentionDays: number;
   backupIncludeLedgers: boolean;
+  thermalPrinterName?: string;
+  a4PrinterName?: string;
+  loadSampleProducts?: boolean;
+  cloudVaultEnabled?: boolean;
+  cloudSupabaseUrl?: string;
+  cloudSupabaseAnonKey?: string;
+  cloudSupabaseBucket?: string;
+  cloudEmail?: string;
+  cloudPassword?: string;
+  cloudAuthMode?: "SIGNIN" | "SIGNUP";
+  cloudConnectedEmail?: string;
   backupIncludeSalesHistory: boolean;
   isAutoBackupEnabled: boolean;
 }

@@ -5,6 +5,7 @@ import {
   registers,
   users,
   categories,
+  products,
   industryTemplates,
   auditLogs,
   stockLocations,
@@ -52,6 +53,8 @@ export async function initializeStore(payload: SetupPayload) {
         decimalPlaces: payload.decimalPlaces ?? 2,
         receiptHeader: payload.receiptHeader || payload.storeName,
         receiptFooter: payload.receiptFooter || "Thank you for shopping with us! Please come again.",
+        thermalPrinterName: payload.thermalPrinterName || null,
+        a4PrinterName: payload.a4PrinterName || null,
         isInitialized: true,
       })
       .returning();
@@ -143,6 +146,17 @@ export async function initializeStore(payload: SetupPayload) {
         storeId: createdSettings.id,
         ...payload.backupConfiguration,
       });
+    }
+
+    if (payload.loadSampleProducts) {
+      const sampleItems = [
+        { name: "Sample Item 1 (Standard)", sku: "SAMPLE-001", price: "250.00", costPrice: "180.00", stockQuantity: 50, unit: "PCS" },
+        { name: "Sample Item 2 (Hardware)", sku: "SAMPLE-002", price: "1200.00", costPrice: "900.00", stockQuantity: 25, unit: "PCS" },
+        { name: "Sample Item 3 (Bulk)", sku: "SAMPLE-003", price: "450.00", costPrice: "320.00", stockQuantity: 100, unit: "KG" },
+      ];
+      for (const sp of sampleItems) {
+        await tx.insert(products).values(sp).onConflictDoNothing();
+      }
     }
 
     return { success: true, store: createdSettings, owner };

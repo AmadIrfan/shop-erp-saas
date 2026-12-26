@@ -19,6 +19,9 @@ export interface SetupPayload {
   taxInclusive?: boolean;
   receiptHeader?: string;
   receiptFooter?: string;
+  thermalPrinterName?: string;
+  a4PrinterName?: string;
+  loadSampleProducts?: boolean;
   ownerName: string;
   ownerEmail: string;
   ownerPassword?: string;

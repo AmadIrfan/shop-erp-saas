@@ -14,6 +14,7 @@ import { formatWhatsappInvoiceTable } from "@/features/messaging/constants/whats
 import { formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
 import { InvoiceItemsTable } from "./invoice-items-table";
+import { InvoicePaymentsTable } from "./invoice-payments-table";
 import { CollectInstallmentDialog } from "./collect-installment-dialog";
 import { AssignCustomerDialog } from "./assign-customer-dialog";
 import { ReturnOrderDialog } from "./return-order-dialog";
@@ -106,19 +107,19 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">Product Line Items ({order.items.length})</span>
           <InvoiceItemsTable items={order.items} currencySymbol={sym} />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60 text-xs">
-            <div className="space-y-1">
-              <p className="font-bold uppercase text-[10px] text-muted-foreground">Payments</p>
-              {order.payments.length === 0 ? (
-                <p className="text-muted-foreground">{order.paymentMethod}</p>
-              ) : (
-                order.payments.map((p, idx) => (
-                  <div key={idx} className="flex justify-between font-mono"><span>{p.paymentMethodCode}{p.reference ? ` (${p.reference})` : ""}</span><span>{sym} {Number(p.amount).toFixed(2)}</span></div>
-                ))
-              )}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-border/60 text-xs">
+            <div className="sm:col-span-7 space-y-1.5">
+              <p className="font-bold uppercase text-[10px] text-muted-foreground">
+                Payment Installments ({order.payments.length})
+              </p>
+              <InvoicePaymentsTable
+                payments={order.payments}
+                fallbackMethod={order.paymentMethod}
+                currencySymbol={sym}
+              />
               {order.notes && <p className="pt-1 text-muted-foreground italic">Note: {order.notes}</p>}
             </div>
-            <div className="space-y-1 font-mono">
+            <div className="sm:col-span-5 space-y-1 font-mono">
               <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{sym} {Number(order.subtotal).toFixed(2)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{sym} {Number(order.tax).toFixed(2)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>-{sym} {Number(order.discount).toFixed(2)}</span></div>

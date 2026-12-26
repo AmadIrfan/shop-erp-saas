@@ -133,8 +133,11 @@ export const orderPayments = pgTable("order_payments", {
   orderId: uuid("order_id")
     .notNull()
     .references(() => orders.id, { onDelete: "cascade" }),
+  customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+  installmentNumber: integer("installment_number").notNull().default(1),
   paymentMethodCode: text("payment_method_code").notNull(),
   amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+  balanceAfter: numeric("balance_after", { precision: 10, scale: 2 }),
   reference: text("reference"),
   collectedByName: text("collected_by_name"),
   notes: text("notes"),

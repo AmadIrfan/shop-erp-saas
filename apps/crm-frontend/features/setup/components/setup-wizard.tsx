@@ -11,10 +11,8 @@ import { SetupHeader } from "./setup-header";
 import { SetupGateway } from "./setup-gateway";
 import { SetupResumeBanner } from "./setup-resume-banner";
 import { StepStoreProfile } from "./step-store-profile";
-import { StepStockLocations } from "./step-stock-locations";
-import { StepPosBillingReceipt } from "./step-pos-billing-receipt";
-import { StepKeyboardShortcuts } from "./step-keyboard-shortcuts";
-import { StepSecurityBackup } from "./step-security-backup";
+import { StepOwnerCloud } from "./step-owner-cloud";
+import { StepPrinterLaunch } from "./step-printer-launch";
 import { StepBackupImport } from "./step-backup-import";
 import { ThermalReceiptPreview } from "./thermal-receipt-preview";
 import { SetupNavigation } from "./setup-navigation";
@@ -125,10 +123,8 @@ export function SetupWizard() {
                     {/* Full-Height Form Viewport (No Inner Scrollbar) */}
                     <Form id="setup-form" className="space-y-6">
                       {currentStep === 1 && <StepStoreProfile values={values} setFieldValue={setFieldValue} {...meta} />}
-                      {currentStep === 2 && <StepStockLocations values={values} setFieldValue={setFieldValue} {...meta} />}
-                      {currentStep === 3 && <StepPosBillingReceipt values={values} setFieldValue={setFieldValue} {...meta} />}
-                      {currentStep === 4 && <StepKeyboardShortcuts values={values} setFieldValue={setFieldValue} {...meta} />}
-                      {currentStep === 5 && <StepSecurityBackup values={values} setFieldValue={setFieldValue} {...meta} />}
+                      {currentStep === 2 && <StepOwnerCloud values={values} setFieldValue={setFieldValue} />}
+                      {currentStep === 3 && <StepPrinterLaunch values={values} setFieldValue={setFieldValue} />}
                     </Form>
 
                     {/* Bottom Navigation Controls */}

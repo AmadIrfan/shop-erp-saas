@@ -138,7 +138,7 @@ export async function ensureDatabaseAndTablesExist(connectionString?: string): P
 
     try {
       await client.query('CREATE EXTENSION IF NOT EXISTS "pgcrypto";');
-      await runDrizzleMigrations(pool, client);
+      await runDrizzleMigrations(pool);
 
       // Synchronize baseline metadata presets (idempotent upserts)
       await seedInitialData(client);

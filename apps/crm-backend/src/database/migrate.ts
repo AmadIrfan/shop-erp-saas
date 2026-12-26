@@ -48,7 +48,7 @@ async function runMigration() {
     }
 
     // 3. Apply Drizzle migrations
-    await runDrizzleMigrations(pool, client);
+    await runDrizzleMigrations(pool);
 
     // 4. Seed Currencies
     for (const c of INITIAL_CURRENCIES) {

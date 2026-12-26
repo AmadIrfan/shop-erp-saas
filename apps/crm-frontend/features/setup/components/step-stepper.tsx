@@ -12,7 +12,7 @@ export interface StepStepperProps {
   setupSteps?: SetupStep[];
 }
 
-export function StepStepper({ currentStep, onSelectStep, setupSteps }: StepStepperProps) {
+export function StepStepper({ currentStep, onSelectStep }: StepStepperProps) {
   if (currentStep === "gateway") {
     return null;
   }
@@ -44,14 +44,7 @@ export function StepStepper({ currentStep, onSelectStep, setupSteps }: StepStepp
     );
   }
 
-  const stepsToRender = setupSteps && setupSteps.length > 0
-    ? setupSteps.map((s) => ({
-        step: s.stepNumber,
-        label: s.title,
-        desc: s.subtitle,
-        icon: s.icon,
-      }))
-    : SETUP_STEPS;
+  const stepsToRender = SETUP_STEPS;
 
   return (
     <div className="w-full flex items-center justify-between gap-4">

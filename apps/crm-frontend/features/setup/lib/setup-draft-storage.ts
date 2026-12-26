@@ -77,6 +77,9 @@ export function mergeSetupDrafts(
 export function buildSetupPayload(values: SetupFormValues) {
   return {
     ...values,
+    thermalPrinterName: values.thermalPrinterName || undefined,
+    a4PrinterName: values.a4PrinterName || undefined,
+    loadSampleProducts: Boolean(values.loadSampleProducts),
     backupConfiguration: {
       backupDestination: values.backupDestination,
       destinationPath: values.destinationPath,
