@@ -223,11 +223,16 @@ function createTabManager(mainWindow, baseUrl) {
     layoutActiveView();
   }
 
+  function getActiveWebContents() {
+    const active = tabs.find((t) => t.id === activeTabId) || tabs[0];
+    return active?.view?.webContents || mainWindow.webContents;
+  }
+
   attachShortcuts(mainWindow.webContents, false);
   mainWindow.on("resize", layoutActiveView);
   createTab("/", true);
 
-  return { createTab, switchTab, closeTab, navigateActiveTab, goBack, goForward, reloadActiveTab, getTabsState, broadcast, setLocked };
+  return { createTab, switchTab, closeTab, navigateActiveTab, goBack, goForward, reloadActiveTab, getTabsState, broadcast, setLocked, getActiveWebContents };
 }
 
 module.exports = { createTabManager };

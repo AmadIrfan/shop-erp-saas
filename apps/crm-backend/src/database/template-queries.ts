@@ -43,31 +43,7 @@ export const STARTER_MESSAGE_TEMPLATES = [
   },
 ];
 
-export async function ensureMessageTemplatesTableAndSeeds(client: Client): Promise<void> {
-  await client.query(`
-    CREATE TABLE IF NOT EXISTS "message_templates" (
-      "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      "code" text NOT NULL UNIQUE,
-      "name" text NOT NULL,
-      "category" text NOT NULL DEFAULT 'CUSTOM',
-      "channel" text NOT NULL DEFAULT 'ALL',
-      "subject" text,
-      "body" text NOT NULL,
-      "is_default" boolean NOT NULL DEFAULT false,
-      "is_active" boolean NOT NULL DEFAULT true,
-      "created_by_id" uuid,
-      "created_by_name" text,
-      "created_by_role" text,
-      "created_via" text NOT NULL DEFAULT 'SEED',
-      "updated_by_id" uuid,
-      "updated_by_name" text,
-      "updated_by_role" text,
-      "created_at" timestamp NOT NULL DEFAULT now(),
-      "updated_at" timestamp NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS "idx_message_templates_cat_chan" ON "message_templates"("category", "channel");
-  `);
-
+export async function seedMessageTemplates(client: Client): Promise<void> {
   for (const t of STARTER_MESSAGE_TEMPLATES) {
     await client.query(
       `INSERT INTO "message_templates" ("code", "name", "category", "channel", "subject", "body", "is_default", "is_active", "created_via", "created_by_name", "created_by_role")

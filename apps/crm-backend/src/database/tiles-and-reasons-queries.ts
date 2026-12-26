@@ -6,7 +6,7 @@ import {
   type AuditReason,
 } from "./schema";
 import { eq, and, asc } from "drizzle-orm";
-import { INITIAL_TILES, INITIAL_AUDIT_REASONS } from "./tiles-and-reasons-migration";
+import { INITIAL_TILES, INITIAL_AUDIT_REASONS } from "./tiles-and-reasons-seeds";
 
 /**
  * Loads dashboard metro tiles from database with fallback presets.

@@ -9,6 +9,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { apiClient } from "@/lib/api-client";
+import { kickCashDrawerClient, printWithSettings } from "@/lib/print-client";
 import { updatePrintAndDeviceSettingsAction } from "../actions";
 import type { StoreMetadataSummary } from "@/features/dashboard/types";
 
@@ -119,7 +120,34 @@ export function SettingsPrintView({ store }: { store: StoreMetadataSummary | nul
         <LabeledField label="Receipt Footer Text" optional><Input value={state.receiptFooter} onChange={(e) => setState((p) => ({ ...p, receiptFooter: e.target.value }))} placeholder="Thank you for your business!" className="h-8 text-xs" /></LabeledField>
       </div>
 
-      <div className="flex justify-end border-t border-border/60 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              void printWithSettings({
+                defaultPrintFormat: state.defaultPrintFormat,
+                thermalPrinterName: state.thermalPrinterName,
+                a4PrinterName: state.a4PrinterName,
+                printCopies: 1,
+              })
+            }
+          >
+            <GoogleIcon name="print" className="text-sm" />
+            <span>Test Print</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void kickCashDrawerClient(state.thermalPrinterName)}
+          >
+            <GoogleIcon name="point_of_sale" className="text-sm" />
+            <span>Kick Cash Drawer</span>
+          </Button>
+        </div>
         <Button type="button" size="sm" disabled={state.isSaving} onClick={() => void handleSave()}>
           <GoogleIcon name="save" className="text-sm" /><span>{state.isSaving ? "Saving..." : "Save Print Settings"}</span>
         </Button>

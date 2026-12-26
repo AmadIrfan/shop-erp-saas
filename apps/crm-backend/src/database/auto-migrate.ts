@@ -1,14 +1,10 @@
 import { Pool, type Client } from "pg";
-import { CREATE_TABLES_SQL } from "./ddl";
 import { parseDbConfig } from "./index";
 import { env } from "./env";
-import { ensureCatalogTablesAndSeeds } from "./catalog-migration";
-import { ensureTilesAndReasonsTablesAndSeeds } from "./tiles-and-reasons-migration";
-import { ensurePosTablesAndColumns } from "./pos-migration";
-import { ensureProvenanceColumns } from "./provenance-migration";
-import { ensureMessageTemplatesTableAndSeeds } from "./template-queries";
-import { ensureBackupTablesAndColumns } from "./backup-migration";
-import { ensureSystemLogsTable } from "./system-logs-migration";
+import { runDrizzleMigrations } from "./drizzle-runner";
+import { seedCatalogDefaults } from "./catalog-seeds";
+import { seedTilesAndReasons } from "./tiles-and-reasons-seeds";
+import { seedMessageTemplates } from "./template-queries";
 import { ensureLeastPrivilegeAppRole } from "./role-security";
 import {
   INITIAL_CURRENCIES,
@@ -142,41 +138,15 @@ export async function ensureDatabaseAndTablesExist(connectionString?: string): P
 
     try {
       await client.query('CREATE EXTENSION IF NOT EXISTS "pgcrypto";');
+      await runDrizzleMigrations(pool, client);
 
-      const tableCheck = await client.query(
-        `SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'setup_steps'`
-      );
-
-      if (tableCheck.rowCount === 0) {
-        console.log("[AutoMigrate] Tables not found. Executing initial DDL schema...");
-        await client.query(CREATE_TABLES_SQL);
-      } else {
-        await client.query(`
-          ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "app_name" text NOT NULL DEFAULT 'Shop POS';
-          ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "app_icon" text NOT NULL DEFAULT 'storefront';
-          CREATE TABLE IF NOT EXISTS "user_preferences" (
-            "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-            "user_id" uuid REFERENCES "users"("id") ON DELETE CASCADE,
-            "preference_key" text NOT NULL DEFAULT 'dashboard_tiles',
-            "pinned_tile_ids" jsonb NOT NULL DEFAULT '[]'::jsonb,
-            "updated_at" timestamp NOT NULL DEFAULT now(),
-            "created_at" timestamp NOT NULL DEFAULT now()
-          );
-          CREATE UNIQUE INDEX IF NOT EXISTS "idx_user_preferences_key_user" ON "user_preferences"("user_id", "preference_key");
-        `);
-      }
-
-      // Always synchronize baseline metadata presets (idempotent upserts)
+      // Synchronize baseline metadata presets (idempotent upserts)
       await seedInitialData(client);
-      await ensureCatalogTablesAndSeeds(client);
-      await ensureTilesAndReasonsTablesAndSeeds(client);
-      await ensurePosTablesAndColumns(client);
-      await ensureProvenanceColumns(client);
-      await ensureMessageTemplatesTableAndSeeds(client);
-      await ensureBackupTablesAndColumns(client);
-      await ensureSystemLogsTable(client);
+      await seedCatalogDefaults(client);
+      await seedTilesAndReasons(client);
+      await seedMessageTemplates(client);
       await ensureLeastPrivilegeAppRole(client);
-      console.log("[AutoMigrate] Baseline metadata, catalog, tiles & reasons synchronized successfully.");
+      console.log("[AutoMigrate] Drizzle migrations & baseline seeds synchronized successfully.");
 
       isDbReady = true;
       return true;

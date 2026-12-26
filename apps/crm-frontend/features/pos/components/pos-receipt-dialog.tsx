@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { formatLocalDateTime } from "@/lib/date-utils";
+import { kickCashDrawerClient, printWithSettings } from "@/lib/print-client";
 import { MessageComposerDialog } from "@/features/messaging/components/message-composer-dialog";
 import { canSendWhatsapp, useWhatsappConnection } from "@/features/messaging/hooks/use-whatsapp-connection";
 import type { PosOrderRecord, PosStoreInfo } from "../types";
@@ -23,10 +24,10 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
 
   React.useEffect(() => {
     if (order && autoPrint) {
-      const t = setTimeout(() => window.print(), 250);
+      const t = setTimeout(() => void printWithSettings(store), 250);
       return () => clearTimeout(t);
     }
-  }, [order, autoPrint]);
+  }, [order, autoPrint, store]);
 
   if (!order) return null;
   const isStandardA4 = store?.defaultPrintFormat === "STANDARD_A4";
@@ -117,7 +118,12 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
               <GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp (PDF)</span>
             </Button>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
+          {store?.thermalPrinterName && (
+            <Button type="button" variant="outline" size="sm" onClick={() => void kickCashDrawerClient(store.thermalPrinterName)}>
+              <GoogleIcon name="point_of_sale" className="text-sm" /><span>Kick Drawer</span>
+            </Button>
+          )}
+          <Button type="button" variant="outline" size="sm" onClick={() => void printWithSettings(store)}>
             <GoogleIcon name="print" className="text-sm" /><span>Print</span>
           </Button>
           <Button type="button" size="sm" onClick={onClose}>Close</Button>

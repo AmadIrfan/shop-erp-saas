@@ -85,6 +85,6 @@ export * from "./customer-ledger-operations";
 export * from "./template-queries";
 export * from "./backup-operations";
 export * from "./industry-taxonomy-seeds";
-export * from "./tiles-and-reasons-migration";
+export * from "./tiles-and-reasons-seeds";
 export * from "./tiles-and-reasons-queries";
 export { eq, and, or, inArray, desc, asc } from "drizzle-orm";

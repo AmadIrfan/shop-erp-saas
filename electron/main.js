@@ -2,6 +2,7 @@ const { app, ipcMain, dialog, powerMonitor } = require("electron");
 const crypto = require("crypto");
 const { createAppWindow, createSplashWindow, saveSplashMeta, updateSplashStatus } = require("./window-manager");
 const { createTabManager } = require("./tab-manager");
+const { printSilent, kickCashDrawer } = require("./printer-manager");
 const { ensureBackendRunning, stopBackendServer } = require("./backend-manager");
 const {
   getAvailablePort,
@@ -84,6 +85,8 @@ ipcMain.handle("system-get-printers", async () => {
     return [];
   }
 });
+ipcMain.handle("system-print-silent", (_e, opts) => printSilent(tabManager, mainWindow, opts));
+ipcMain.handle("system-kick-cash-drawer", (_e, deviceName) => kickCashDrawer(deviceName));
 ipcMain.on("tabs-switch", (_e, tabId) => tabManager?.switchTab(tabId));
 ipcMain.on("tabs-close", (_e, tabId) => tabManager?.closeTab(tabId));
 ipcMain.on("tabs-navigate", (_e, routePath) => tabManager?.navigateActiveTab(routePath));

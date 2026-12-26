@@ -41,6 +41,8 @@ export interface PosStoreInfo {
   showCashierName?: boolean | null;
   showInvoiceNotes?: boolean | null;
   thermalPaperWidth?: string | null;
+  thermalPrinterName?: string | null;
+  a4PrinterName?: string | null;
 }
 
 export interface PosCustomerRecord {

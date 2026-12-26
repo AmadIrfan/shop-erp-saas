@@ -57,6 +57,11 @@ function prepareBackendStage() {
   fs.cpSync(backendDistSrc, path.join(backendStage, "dist"), { recursive: true });
   fs.copyFileSync(backendPkgPath, path.join(backendStage, "package.json"));
 
+  const drizzleSrc = path.join(backendDir, "drizzle");
+  if (fs.existsSync(drizzleSrc)) {
+    fs.cpSync(drizzleSrc, path.join(backendStage, "drizzle"), { recursive: true });
+  }
+
   const backendEnv = path.join(backendDir, ".env");
   const rootEnv = path.join(rootDir, ".env");
   const envToCopy = fs.existsSync(backendEnv) ? backendEnv : rootEnv;

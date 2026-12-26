@@ -1,45 +1,5 @@
 import type { Client } from "pg";
 
-const CREATE_TILES_AND_REASONS_SQL = `
-CREATE TABLE IF NOT EXISTS "dashboard_tiles" (
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "tile_code" text NOT NULL UNIQUE,
-  "title" text NOT NULL,
-  "subtitle" text,
-  "icon" text NOT NULL DEFAULT 'dashboard',
-  "color" text NOT NULL DEFAULT 'blue',
-  "size" text NOT NULL DEFAULT 'standard',
-  "col_span" integer NOT NULL DEFAULT 1,
-  "row_span" integer NOT NULL DEFAULT 1,
-  "route" text NOT NULL,
-  "metric_key" text,
-  "badge_type" text NOT NULL DEFAULT 'none',
-  "hotkey" text,
-  "required_role" text NOT NULL DEFAULT 'CASHIER',
-  "display_order" integer NOT NULL DEFAULT 0,
-  "is_system" boolean NOT NULL DEFAULT false,
-  "is_active" boolean NOT NULL DEFAULT true,
-  "created_at" timestamp NOT NULL DEFAULT now(),
-  "updated_at" timestamp NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS "idx_dashboard_tiles_order" ON "dashboard_tiles"("display_order");
-CREATE INDEX IF NOT EXISTS "idx_dashboard_tiles_active" ON "dashboard_tiles"("is_active");
-
-CREATE TABLE IF NOT EXISTS "audit_reasons" (
-  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "code" text NOT NULL UNIQUE,
-  "name" text NOT NULL,
-  "category" text NOT NULL DEFAULT 'PRICE',
-  "requires_note" boolean NOT NULL DEFAULT false,
-  "display_order" integer NOT NULL DEFAULT 0,
-  "is_active" boolean NOT NULL DEFAULT true,
-  "created_at" timestamp NOT NULL DEFAULT now(),
-  "updated_at" timestamp NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS "idx_audit_reasons_cat_active" ON "audit_reasons"("category", "is_active");
-CREATE INDEX IF NOT EXISTS "idx_audit_reasons_order" ON "audit_reasons"("display_order");
-`;
-
 export const INITIAL_TILES = [
   { code: "products", title: "Products Catalog", subtitle: "Inventory Items, Barcodes & SKUs", icon: "inventory_2", color: "amber", size: "wide", route: "/products", metricKey: "totalProducts", badgeType: "counter", hotkey: "F2", order: 1, active: true },
   { code: "categories", title: "Categories", subtitle: "Store Verticals & Groups", icon: "category", color: "orange", size: "standard", route: "/categories", metricKey: "totalCategories", badgeType: "counter", hotkey: "F3", order: 2, active: true },
@@ -73,23 +33,17 @@ export const INITIAL_AUDIT_REASONS = [
   { code: "CUSTOMER_RETURN", name: "Customer product return / exchange", category: "RETURN", order: 8 },
 ];
 
-export async function ensureTilesAndReasonsTablesAndSeeds(client: Client): Promise<void> {
-  await client.query(CREATE_TILES_AND_REASONS_SQL);
-  await client.query(`
-    ALTER TABLE "dashboard_tiles" ADD COLUMN IF NOT EXISTS "col_span" integer NOT NULL DEFAULT 1;
-    ALTER TABLE "dashboard_tiles" ADD COLUMN IF NOT EXISTS "row_span" integer NOT NULL DEFAULT 1;
-  `);
-
+export async function seedTilesAndReasons(client: Client): Promise<void> {
   for (const t of INITIAL_TILES) {
     await client.query(
-      `INSERT INTO dashboard_tiles (tile_code, title, subtitle, icon, color, size, route, metric_key, badge_type, hotkey, display_order, is_system, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, true, $12)
+      `INSERT INTO dashboard_tiles (tile_code, title, subtitle, icon, color, size, col_span, row_span, route, metric_key, badge_type, hotkey, display_order, is_system, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, $10, $11, $12, true, $13)
        ON CONFLICT (tile_code) DO UPDATE SET
          title = EXCLUDED.title, subtitle = EXCLUDED.subtitle, icon = EXCLUDED.icon,
-         color = EXCLUDED.color, size = EXCLUDED.size, route = EXCLUDED.route,
+         color = EXCLUDED.color, route = EXCLUDED.route,
          metric_key = EXCLUDED.metric_key, badge_type = EXCLUDED.badge_type, hotkey = EXCLUDED.hotkey,
          is_active = EXCLUDED.is_active`,
-      [t.code, t.title, t.subtitle, t.icon, t.color, t.size, t.route, t.metricKey || null, t.badgeType || "none", t.hotkey || null, t.order, t.active]
+      [t.code, t.title, t.subtitle, t.icon, t.color, t.size, t.size === "wide" ? 2 : 1, t.route, t.metricKey || null, t.badgeType || "none", t.hotkey || null, t.order, t.active]
     );
   }
 
@@ -103,4 +57,3 @@ export async function ensureTilesAndReasonsTablesAndSeeds(client: Client): Promi
     );
   }
 }
-

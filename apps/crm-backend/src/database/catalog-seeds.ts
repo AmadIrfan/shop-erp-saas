@@ -1,3 +1,5 @@
+import type { Client } from "pg";
+
 export const INITIAL_UNITS_OF_MEASURE = [
   { code: "PCS", name: "Piece / Item", category: "COUNT", symbol: "pcs", allowDecimal: false, conversionFactor: "1.0000", displayOrder: 1 },
   { code: "DOZEN", name: "Dozen (12 Pcs)", category: "COUNT", symbol: "doz", allowDecimal: false, baseUnitCode: "PCS", conversionFactor: "12.0000", displayOrder: 2 },
@@ -28,3 +30,25 @@ export const INITIAL_HARDWARE_CATEGORIES = [
   { name: "Adhesives & Sealants", slug: "adhesives-sealants", icon: "hardware", description: "SamadBond, silicon sealants, wood glue, and epoxy", displayOrder: 8 },
 ];
 
+export async function seedCatalogDefaults(client: Client): Promise<void> {
+  for (const u of INITIAL_UNITS_OF_MEASURE) {
+    await client.query(
+      `INSERT INTO units_of_measure (code, name, category, symbol, allow_decimal, base_unit_code, conversion_factor, display_order, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)
+       ON CONFLICT (code) DO UPDATE SET
+         name = EXCLUDED.name, category = EXCLUDED.category, symbol = EXCLUDED.symbol,
+         allow_decimal = EXCLUDED.allow_decimal, conversion_factor = EXCLUDED.conversion_factor, display_order = EXCLUDED.display_order`,
+      [u.code, u.name, u.category, u.symbol, u.allowDecimal, u.baseUnitCode || null, u.conversionFactor, u.displayOrder]
+    );
+  }
+
+  for (const cat of INITIAL_HARDWARE_CATEGORIES) {
+    await client.query(
+      `INSERT INTO categories (name, slug, icon, description, display_order, is_active)
+       VALUES ($1, $2, $3, $4, $5, true)
+       ON CONFLICT (slug) DO UPDATE SET
+         name = EXCLUDED.name, icon = EXCLUDED.icon, description = EXCLUDED.description, display_order = EXCLUDED.display_order`,
+      [cat.name, cat.slug, cat.icon, cat.description, cat.displayOrder]
+    );
+  }
+}

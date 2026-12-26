@@ -7,7 +7,7 @@ import {
   INITIAL_DENOMINATIONS,
   INITIAL_SETUP_STEPS,
 } from "./seeds";
-import { CREATE_TABLES_SQL } from "./ddl";
+import { runDrizzleMigrations } from "./drizzle-runner";
 
 const TABLES_TO_RESET = [
   "customer_ledger",
@@ -47,8 +47,8 @@ async function runMigration() {
       await client.query(`DROP TABLE IF EXISTS "${tbl}" CASCADE;`);
     }
 
-    // 3. Create all tables with native PostgreSQL UUID primary keys
-    await client.query(CREATE_TABLES_SQL);
+    // 3. Apply Drizzle migrations
+    await runDrizzleMigrations(pool, client);
 
     // 4. Seed Currencies
     for (const c of INITIAL_CURRENCIES) {

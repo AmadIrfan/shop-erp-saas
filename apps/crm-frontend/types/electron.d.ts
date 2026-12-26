@@ -35,6 +35,8 @@ export interface ElectronDesktopAPI {
   saveSplashMeta?: (meta: { storeName?: string; appName?: string; branchCode?: string }) => void;
   setAppLocked?: (locked: boolean) => void;
   getPrinters?: () => Promise<Array<{ name: string; displayName: string; isDefault: boolean }>>;
+  printSilent?: (opts: { deviceName?: string; copies?: number; silent?: boolean }) => Promise<{ success: boolean; error?: string }>;
+  kickCashDrawer?: (deviceName?: string) => Promise<{ success: boolean; error?: string }>;
   onAppLockRequested?: (cb: () => void) => () => void;
 }
 
