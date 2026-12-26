@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "./button";
-import { GoogleIcon } from "./google-icon";
+import { DynamicIcon } from "./app-icon";
 import { LabeledField } from "./labeled-field";
 import { cn } from "../lib/utils";
 
@@ -64,7 +64,7 @@ export function OptionButtonGroup<T extends string = string>({
           >
             <div className="w-full flex items-center justify-between gap-1.5">
               <span className="flex items-center gap-1.5 text-xs font-semibold">
-                {opt.icon && <GoogleIcon name={opt.icon} className="text-sm shrink-0" />}
+                {opt.icon && <DynamicIcon name={opt.icon} className="text-sm shrink-0" />}
                 <span>{opt.label}</span>
               </span>
               {opt.badge && (

@@ -3,6 +3,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
 import { ROUTES } from "@/lib/routes";
@@ -43,7 +44,7 @@ export function CategoryDetailsHeader({
           className="h-10 w-10 rounded-md flex items-center justify-center shrink-0 border border-border"
           style={{ backgroundColor: `${category.colorBadge || "#4f46e5"}15`, color: category.colorBadge || "#4f46e5" }}
         >
-          <GoogleIcon name={category.icon || "category"} className="text-xl" />
+          <DynamicIcon name={category.icon || "category"} className="text-xl" />
         </div>
 
         <div className="flex flex-col">

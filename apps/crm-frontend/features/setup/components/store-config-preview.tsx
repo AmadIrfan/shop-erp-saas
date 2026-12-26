@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Badge } from "@/components/ui/badge";
 import type { SetupFormValues } from "../types";
@@ -46,7 +47,7 @@ export function StoreConfigPreview({
         <div className="flex items-start justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
-              <GoogleIcon name={values.appIcon || selectedIndustry?.icon || "storefront"} className="text-xl" />
+              <DynamicIcon name={values.appIcon || selectedIndustry?.icon || "storefront"} className="text-xl" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">

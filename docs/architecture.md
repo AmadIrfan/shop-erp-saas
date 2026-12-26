@@ -23,6 +23,8 @@ shops-app/
 │   │   │   ├── inventory/low-stock/ # Low Stock Alerts, Warehouse Comparison & Restock (Alt+L)
 │   │   │   ├── reports/page.tsx     # Daily Sales & End-of-Day Z-Report Analytics (Alt+Z)
 │   │   │   ├── customers/           # Customers Directory (Alt+K) & Customer 360° Ledger Workspace
+│   │   │   ├── suppliers/           # Suppliers Directory (Alt+V) & Vendor Ledger (/suppliers/[id])
+│   │   │   ├── purchases/           # Purchase Orders, Stock Receiving & Payables (Alt+U)
 │   │   │   ├── categories/page.tsx  # Category Hierarchy & Activity View (F3)
 │   │   │   ├── units/page.tsx       # Stock Units & Migration Manager (F5)
 │   │   │   ├── stores/page.tsx      # Dynamic Store Locations Manager (F6)
@@ -35,6 +37,8 @@ shops-app/
 │   │   │   ├── inventory/           # Low stock alerts, warehouse restock & inter-warehouse transfer
 │   │   │   ├── reports/             # Date-range Z-Report, tender breakdown, CSV export & print
 │   │   │   ├── customers/           # Customer 360°, previous pending bills, ledger & installment collection
+│   │   │   ├── purchasing/          # Suppliers directory, vendor ledger, PO lifecycle & stock receiving
+│   │   │   ├── tour/                # Interactive spotlight guided tours persisted per user in DB
 │   │   │   ├── messaging/           # WhatsApp/SMS/Email composer, DB templates & optional PDF
 │   │   │   ├── backups/             # Encrypted incremental backups, Google/Supabase OAuth & restore
 │   │   │   ├── units/               # Stock unit CRUD, deactivation & product migration

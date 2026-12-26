@@ -2,6 +2,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { FormikInput } from "@/components/ui/formik-field";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Badge } from "@/components/ui/badge";
 import { StoreIdentityFields } from "./store-identity-fields";
@@ -86,7 +87,7 @@ export function StepStoreProfile({
                       isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    <GoogleIcon name={preset.icon || "construction"} className="text-base" />
+                    <DynamicIcon name={preset.icon || "construction"} className="text-base" />
                   </div>
                   <span className="text-xs font-bold text-foreground truncate select-none pointer-events-none">
                     {preset.name}

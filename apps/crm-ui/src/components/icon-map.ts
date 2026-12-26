@@ -18,10 +18,11 @@ import {
   IconSun, IconMoon, IconMinus, IconSquare, IconRuler2, IconCalculator,
   IconSquarePlus, IconAppWindow, IconSparkles, IconTruck, IconPlayerPause,
   IconBrandWhatsapp, IconMessage, IconMessageDots, IconUsers, IconSend,
-  IconFilter, IconUserPlus, IconAward, IconInbox, IconId, type TablerIcon,
+  IconFilter, IconUserPlus, IconAward, IconInbox, IconId, IconCopy, IconHelpCircle, IconBuildingFactory2, type TablerIcon,
 } from "@tabler/icons-react";
+import { EXTRA_ICON_MAP } from "./icon-map-extra";
 
-export const ICON_MAP: Record<string, TablerIcon> = {
+const BASE_ICON_MAP = {
   storefront: IconBuildingStore,
   store: IconBuildingStore,
   warehouse: IconBuildingWarehouse,
@@ -150,7 +151,15 @@ export const ICON_MAP: Record<string, TablerIcon> = {
   event_busy: IconCalendarOff,
   schedule: IconClock,
   location_on: IconMapPin,
+  inventory: IconPackage,
+  factory: IconBuildingFactory2,
+  lock: IconLock,
   lock_reset: IconLock,
+  content_copy: IconCopy,
+  copy: IconCopy,
+  help_outline: IconHelpCircle,
+  help: IconHelpCircle,
+  cancel: IconX,
   logout: IconLogout,
   mail: IconMail,
   email: IconMail,
@@ -167,4 +176,15 @@ export const ICON_MAP: Record<string, TablerIcon> = {
   drag_indicator: IconGripVertical,
   drag_handle: IconGripVertical,
   grip_vertical: IconGripVertical,
-};
+} as const satisfies Record<string, TablerIcon>;
+
+export const ICON_MAP = {
+  ...BASE_ICON_MAP,
+  ...EXTRA_ICON_MAP,
+} as const satisfies Record<string, TablerIcon>;
+
+export type IconName = keyof typeof ICON_MAP;
+
+export function toIconName(value?: string | null): IconName | null {
+  return value && value in ICON_MAP ? (value as IconName) : null;
+}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
 import { PosReceiptDialog } from "@/features/pos/components/pos-receipt-dialog";
@@ -116,7 +117,7 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
               <div className="flex flex-wrap items-center gap-1">
                 {CUSTOMER_DETAIL_SECTION_OPTIONS.map((opt) => (
                   <Button key={opt.value} type="button" size="sm" variant={state.tab === opt.value ? "default" : "ghost"} onClick={() => setState((p) => ({ ...p, tab: opt.value }))}>
-                    <GoogleIcon name={opt.icon} className="text-xs" /><span>{opt.label}</span>
+                    <DynamicIcon name={opt.icon} className="text-xs" /><span>{opt.label}</span>
                   </Button>
                 ))}
               </div>

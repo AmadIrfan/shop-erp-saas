@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import { Button } from "./button";
 import { cn } from "../lib/utils";
@@ -77,7 +78,7 @@ export function CustomToast({
           config.iconClass
         )}
       >
-        <GoogleIcon name={config.icon} className="text-base" />
+        <DynamicIcon name={config.icon} className="text-base" />
       </div>
 
       <div className="flex-1 min-w-0 pr-1">

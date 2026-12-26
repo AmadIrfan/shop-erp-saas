@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Card } from "@/components/ui/card";
-import { GoogleIcon } from "@/components/ui/google-icon";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import type { DailySalesSummary } from "../types";
 
 export interface ReportsKpiStripProps {
@@ -30,7 +30,7 @@ export function ReportsKpiStrip({ summary, currencySymbol }: ReportsKpiStripProp
             <p className={`text-sm font-bold font-mono tabular-nums mt-0.5 ${c.accent}`}>{c.value}</p>
             <p className="text-[10px] text-muted-foreground truncate mt-0.5">{c.sub}</p>
           </div>
-          <GoogleIcon name={c.icon} className={`text-lg shrink-0 ${c.accent}`} />
+          <DynamicIcon name={c.icon} className={`text-lg shrink-0 ${c.accent}`} />
         </Card>
       ))}
     </div>

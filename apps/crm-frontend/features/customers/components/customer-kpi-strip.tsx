@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Card } from "@/components/ui/card";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { CustomerDirectoryItem, CustomerSegment } from "../types";
 
@@ -90,7 +91,7 @@ export function CustomerKpiStrip({
                 <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{kpi.subtext}</p>
               </div>
               <div className="h-8 w-8 rounded-md bg-muted/60 flex items-center justify-center shrink-0">
-                <GoogleIcon name={kpi.icon} size={18} className={kpi.tone} />
+                <DynamicIcon name={kpi.icon} size={18} className={kpi.tone} />
               </div>
             </div>
           </Card>

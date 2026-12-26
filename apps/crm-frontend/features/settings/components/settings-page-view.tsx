@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { PageBackButton } from "@/components/page-back-button";
@@ -62,7 +63,7 @@ export function SettingsPageView({ store, locations }: SettingsPageViewProps) {
             {SIDEBAR_ITEMS.map((item) => (
               <Button key={item.id} type="button" variant={state.activeTab === item.id ? "default" : "ghost"} size="sm"
                 onClick={() => setState({ activeTab: item.id })} className="w-full justify-start text-xs">
-                <GoogleIcon name={item.icon} className="text-sm shrink-0" />
+                <DynamicIcon name={item.icon} className="text-sm shrink-0" />
                 <span className="truncate">{item.label}</span>
               </Button>
             ))}
@@ -71,7 +72,7 @@ export function SettingsPageView({ store, locations }: SettingsPageViewProps) {
             <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Navigate to Page</p>
             {QUICK_PAGES.map((pg) => (
               <Button key={pg.route} type="button" variant="outline" size="sm" onClick={() => router.push(pg.route)} className="w-full justify-between text-xs">
-                <span className="flex items-center gap-2 truncate"><GoogleIcon name={pg.icon} className="text-sm text-primary shrink-0" />{pg.label}</span>
+                <span className="flex items-center gap-2 truncate"><DynamicIcon name={pg.icon} className="text-sm text-primary shrink-0" />{pg.label}</span>
                 <GoogleIcon name="arrow_forward" className="text-xs text-muted-foreground shrink-0" />
               </Button>
             ))}

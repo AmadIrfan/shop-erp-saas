@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import {
   DropdownMenu,
@@ -78,7 +79,7 @@ export function ProductsTableRow({
       <TableCell className="py-1.5 whitespace-nowrap">
         {product.category ? (
           <Badge variant="outline" className="text-[10px] font-normal gap-1">
-            <GoogleIcon name={product.category.icon || "category"} className="text-[11px] text-primary" />
+            <DynamicIcon name={product.category.icon || "category"} className="text-[11px] text-primary" />
             <span>{product.category.name}</span>
           </Badge>
         ) : (

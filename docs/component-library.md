@@ -29,7 +29,7 @@ All components strictly comply with:
 | **`FormikInput`** | `components/ui/formik-field.tsx` (`@shops/crm-ui`) | `name: string`, `label?: string`, `labelAction?: ReactNode`, `description?: string`, `required?: boolean` | Formik-bound input wrapper with automatic red `*` required indicator, touch state, and validation error messages. |
 | **`FormikSelect`** | `components/ui/formik-select.tsx` (`@shops/crm-ui`) | `name: string`, `options: SelectOption[]`, `label?: string`, `labelAction?: ReactNode`, `triggerClassName?: string` | Formik-bound select wrapper with automatic red `*` required indicator and validation error rendering. |
 | **`FormikError`** | `components/ui/formik-error.tsx` (`@shops/crm-ui`) | `name: string` | Displays animated, accessible Formik error messages when a field is touched and invalid. |
-| **`GoogleIcon` / `AppIcon`** | `components/ui/google-icon.tsx` (`@shops/crm-ui`) | `name: string`, `className?: string`, `size?: number` | Maps Material Symbol string names stored in PostgreSQL to crisp `@tabler/icons-react` SVG icons via `icon-map.ts`. |
+| **`GoogleIcon` / `AppIcon` / `DynamicIcon`** | `components/ui/google-icon.tsx`, `components/ui/app-icon.tsx` (`@shops/crm-ui`) | `name: IconName` (required, strictly typed) / `DynamicIcon` (`name?: string \| null`) | Maps icon names to `@tabler/icons-react` SVG icons via `icon-map.ts` & `icon-map-extra.ts`. No silent `IconBox` fallback; unmapped static names fail `tsc` and unknown dynamic names return `null`. |
 | **`ThemeToggle`** | `components/ui/theme-toggle.tsx` (`@shops/crm-ui`) | `showLabel?: boolean`, `className?: string` | Dark / Light mode toggle button with Sun/Moon icons and cross-tab `storage` synchronization. |
 | **`PageBackButton`** | `components/page-back-button.tsx` | `href: string`, `label?: string` | History-aware back navigation button (`router.back()` with `href` fallback, `Alt+Left` shortcut). |
 | **`FullScreenDialog`** | `components/ui/full-screen-dialog.tsx` (`@shops/crm-ui`) | `isOpen`, `onClose`, `title`, `description`, `icon`, `footer` | Full-viewport enterprise overlay for rich product and category creation/editing forms. |
@@ -142,6 +142,19 @@ All components strictly comply with:
 
 ---
 
+## 3b. Purchasing, Suppliers & Guided Tours (`features/purchasing/`, `features/tour/`)
+
+| Component | File Path | Description |
+| :--- | :--- | :--- |
+| **`SuppliersView`** | `features/purchasing/components/suppliers-view.tsx` | Vendor directory (`/suppliers`) with search, total payable summary, Pay, Ledger link, Edit, and Disable actions. |
+| **`SupplierDetailView`** | `features/purchasing/components/supplier-detail-view.tsx` | Vendor profile (`/suppliers/[id]`) displaying payable balance, chronological `supplier_ledger`, and linked Purchase Orders. |
+| **`SupplierFormDialog` / `SupplierPaymentDialog`** | `features/purchasing/components/supplier-*.tsx` | Formik supplier CRUD modal and DB-driven payment method + PO allocation payment dialog. |
+| **`PurchasesView`** | `features/purchasing/components/purchases-view.tsx` | Purchase Orders workspace (`/purchases`) with status tabs (`ALL`, `ORDERED`, `PARTIAL_RECEIVED`, `RECEIVED`, `CANCELLED`) and supplier filter. |
+| **`PoCreateDialog` / `PoReceiveDialog` / `PoDetailDialog`** | `features/purchasing/components/po-*.tsx` | Multi-item PO builder, partial/full stock receiving with optional `costPrice` sync, and PO detail/print/cancel modal. |
+| **`AppTourOverlay` & `TourTriggerButton`** | `features/tour/components/app-tour-overlay.tsx`, `tour-trigger-button.tsx` | Interactive spotlight walkthrough (`dashboard`, `pos`, `customers`, `fulfillment`) persisted per user in `user_preferences` (`completed_tours`), with `Esc`/`←`/`→` navigation and reset in `/settings/profile`. |
+
+---
+
 ## 4. Design Tokens & Constraint Checklist
 
 - **Border Radius Standard**:
@@ -150,5 +163,5 @@ All components strictly comply with:
   - `rounded-lg`: 6px (`0.375rem`) - Maximum outer layout containers.
   - `rounded-full`: Exclusively reserved for circular avatars and spinning progress loaders.
 - **Color Variables**: Uses HSL theme variables defined in `globals.css` (`--background`, `--foreground`, `--primary`, `--primary-foreground`, `--muted`, `--border`, `--input`, `--ring`).
-- **Icons**: Strictly rendered via `<GoogleIcon name="..." />` using Google Material Symbols Outlined. Icon names are stored as strings in PostgreSQL.
+- **Icons**: Static icons use `<GoogleIcon name="..." />` / `<AppIcon name="..." />` with strictly required `IconName` (`keyof typeof ICON_MAP` in `icon-map.ts` + `icon-map-extra.ts`). Dynamic database-stored icon strings render via `<DynamicIcon name={...} />` (`toIconName()`), returning `null` if unmapped with zero `IconBox` fallback.
 

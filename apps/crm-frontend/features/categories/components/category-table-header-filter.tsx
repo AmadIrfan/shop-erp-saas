@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { cn } from "@/lib/utils";
 
@@ -87,7 +88,7 @@ export function CategoryTableHeaderFilter({
                   )}
                 >
                   <div className="flex items-center gap-1.5">
-                    {opt.icon && <GoogleIcon name={opt.icon} className="text-xs" />}
+                    {opt.icon && <DynamicIcon name={opt.icon} className="text-xs" />}
                     <span>{opt.label}</span>
                   </div>
                   {isSelected && <GoogleIcon name="check" className="text-xs" />}

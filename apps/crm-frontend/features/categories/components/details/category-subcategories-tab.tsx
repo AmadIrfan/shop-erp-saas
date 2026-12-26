@@ -4,6 +4,7 @@ import React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CategoryItem } from "../../types";
@@ -75,7 +76,7 @@ export function CategorySubcategoriesTab({
                           color: sub.colorBadge || "#4f46e5",
                         }}
                       >
-                        <GoogleIcon name={sub.icon || "category"} className="text-xs" />
+                        <DynamicIcon name={sub.icon || "category"} className="text-xs" />
                       </div>
                       <span className="font-semibold text-xs text-foreground">{sub.name}</span>
                     </div>

@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { signOutAction } from "@/features/auth/actions";
 import { ROUTES } from "@/lib/routes";
@@ -81,7 +82,7 @@ export function SettingsSidebar() {
                 onClick={() => router.push(item.href)}
                 className="w-full justify-start text-xs h-7 px-2"
               >
-                <GoogleIcon name={item.icon} className="text-sm shrink-0" />
+                <DynamicIcon name={item.icon} className="text-sm shrink-0" />
                 <span className="truncate">{item.label}</span>
               </Button>
             );

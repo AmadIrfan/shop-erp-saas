@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { LoadingState } from "@/components/ui/loading-state";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -94,7 +95,7 @@ export function DashboardTrashDialog({
               >
                 <div className="flex items-center gap-2.5">
                   <div className="h-7 w-7 rounded-sm bg-muted text-muted-foreground flex items-center justify-center shrink-0">
-                    <GoogleIcon name={cat.icon || "category"} className="text-sm" />
+                    <DynamicIcon name={cat.icon || "category"} className="text-sm" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">

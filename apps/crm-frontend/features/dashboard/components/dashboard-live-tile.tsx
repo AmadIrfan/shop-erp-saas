@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AppIcon } from "@/components/ui/app-icon";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { METRO_COLOR_CLASSES, DASHBOARD_LABELS } from "../constants";
 import type { DashboardTileConfig, DashboardKpiMetrics } from "../types";
 
@@ -69,7 +69,7 @@ export function DashboardLiveTile({
       {/* Top Bar: Icon + Live Badge or Hotkey */}
       <div className="flex items-start justify-between gap-2">
         <div className="h-10 w-10 rounded-sm bg-white/15 flex items-center justify-center shrink-0">
-          <AppIcon name={tile.icon} className="text-2xl text-white" />
+          <DynamicIcon name={tile.icon} className="text-2xl text-white" />
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap justify-end">

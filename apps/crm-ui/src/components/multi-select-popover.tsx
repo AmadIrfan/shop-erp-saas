@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Button } from "./button";
 import { Badge } from "./badge";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import { cn } from "../lib/utils";
 
@@ -106,7 +107,7 @@ export function MultiSelectPopover({
                       variant="outline"
                       className="text-[10px] py-0 px-1.5 gap-1 bg-muted/60 text-foreground border-border/80"
                     >
-                      {opt.icon && <GoogleIcon name={opt.icon} className="text-[10px]" />}
+                      {opt.icon && <DynamicIcon name={opt.icon} className="text-[10px]" />}
                       <span>{opt.label}</span>
                       {isPrimary && (
                         <span className="text-[9px] font-bold text-amber-500" title="Primary">★</span>
@@ -166,7 +167,7 @@ export function MultiSelectPopover({
                       )}>
                         {isSelected && <GoogleIcon name="check" className="text-[10px]" />}
                       </div>
-                      {opt.icon && <GoogleIcon name={opt.icon} className="text-xs text-muted-foreground" />}
+                      {opt.icon && <DynamicIcon name={opt.icon} className="text-xs text-muted-foreground" />}
                       <span className="truncate">{opt.label}</span>
                     </div>
 

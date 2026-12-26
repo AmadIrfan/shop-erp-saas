@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Badge } from "./badge";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import { LoadingState } from "./loading-state";
 import { EmptyState } from "./empty-state";
@@ -137,7 +138,7 @@ export function ActivityTimeline({
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <Badge variant="outline" className="text-[10px] font-semibold py-0 px-1.5 gap-1">
-                          <GoogleIcon name={meta.icon} className="text-[10px]" />
+                          <DynamicIcon name={meta.icon} className="text-[10px]" />
                           <span>{meta.label}</span>
                         </Badge>
                         {act.categoryName && (

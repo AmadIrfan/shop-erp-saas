@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import { cn } from "../lib/utils";
 
@@ -69,7 +70,7 @@ export function SearchInput({
       )}
     >
       <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
-        <GoogleIcon name={icon} className="text-xs" />
+        <DynamicIcon name={icon} className="text-xs" />
       </div>
 
       <input

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { usePaymentMethodsHandlers } from "../handlers/use-payment-methods-handlers";
 import { SettingsPaymentDialog } from "./settings-payment-dialog";
@@ -30,7 +31,7 @@ export function SettingsPaymentsView({ initialMethods }: SettingsPaymentsViewPro
       header: "Payment Tender",
       render: (m) => (
         <div className="flex items-center gap-2">
-          <GoogleIcon name={m.icon || "payments"} className="text-base text-primary" />
+          <DynamicIcon name={m.icon || "payments"} className="text-base text-primary" />
           <span className="font-semibold">{m.displayName}</span>
         </div>
       ),

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ThemeToggle } from "@shops/crm-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PosLockOverlay } from "@/features/auth/components/pos-lock-overlay";
 import { ROUTES } from "@/lib/routes";
@@ -95,23 +96,11 @@ export function WorkspaceTabBar({ store, session }: WorkspaceTabBarProps) {
                 }`}
                 title={`${tab.title} (Ctrl+${tab.index})`}
               >
-                <GoogleIcon name={tab.icon} className={`text-xs ${isActive ? "text-primary" : ""}`} />
+                <DynamicIcon name={tab.icon} className={`text-xs ${isActive ? "text-primary" : ""}`} />
                 <span className="truncate max-w-28.75">{tab.title}</span>
-                <kbd className="text-[9px] font-mono text-muted-foreground/70 hidden md:inline">
-                  ^{tab.index}
-                </kbd>
+                <kbd className="text-[9px] font-mono text-muted-foreground/70 hidden md:inline">^{tab.index}</kbd>
                 {!tab.pinned && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      window.electronAPI?.closeTab(tab.id);
-                    }}
-                    className="h-5 w-5"
-                    title="Close tab (Ctrl+W)"
-                  >
+                  <Button type="button" variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); window.electronAPI?.closeTab(tab.id); }} className="h-5 w-5" title="Close tab (Ctrl+W)">
                     <GoogleIcon name="close" className="text-[11px]" />
                   </Button>
                 )}

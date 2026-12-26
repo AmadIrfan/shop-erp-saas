@@ -1,8 +1,10 @@
 import * as React from "react";
-import { AppIcon } from "./app-icon";
+import { AppIcon, type IconName } from "./app-icon";
+
+export type { IconName };
 
 export interface GoogleIconProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "size"> {
-  name: string;
+  name: IconName;
   filled?: boolean;
   size?: number | string;
 }

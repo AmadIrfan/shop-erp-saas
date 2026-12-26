@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Card } from "@/components/ui/card";
-import { GoogleIcon } from "@/components/ui/google-icon";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import type { LowStockReportSummary } from "../types";
 
 export interface LowStockKpiStripProps {
@@ -26,7 +26,7 @@ export function LowStockKpiStrip({ summary, currencySymbol }: LowStockKpiStripPr
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{c.label}</p>
             <p className={`text-sm font-bold font-mono tabular-nums mt-0.5 ${c.accent}`}>{c.value}</p>
           </div>
-          <GoogleIcon name={c.icon} className={`text-lg ${c.accent}`} />
+          <DynamicIcon name={c.icon} className={`text-lg ${c.accent}`} />
         </Card>
       ))}
     </div>

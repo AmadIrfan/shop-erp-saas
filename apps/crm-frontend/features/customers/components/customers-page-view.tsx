@@ -9,6 +9,7 @@ import { AppSearchBar } from "@/components/ui/app-search-bar";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { FilterPopover } from "@/components/ui/filter-popover";
 import { DataTable } from "@/components/ui/data-table";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { PageBackButton } from "@/components/page-back-button";
@@ -134,7 +135,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
               variant={state.segment === tab.value ? "default" : "outline"}
               onClick={() => setState((p) => ({ ...p, segment: tab.value }))}
             >
-              <GoogleIcon name={tab.icon} className="text-xs" />
+              <DynamicIcon name={tab.icon} className="text-xs" />
               <span>{tab.label}</span>
             </Button>
           ))}

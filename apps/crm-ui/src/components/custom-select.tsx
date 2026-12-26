@@ -10,6 +10,7 @@ import {
 } from "./select";
 import { Input } from "./input";
 import { Label } from "./label";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import { cn } from "../lib/utils";
 
@@ -138,7 +139,7 @@ export function CustomSelect({
                   <div className="flex items-center justify-between w-full gap-2">
                     <div className="flex items-center gap-2 truncate">
                       {opt.icon && (
-                        <GoogleIcon name={opt.icon} className="text-sm text-primary shrink-0" />
+                        <DynamicIcon name={opt.icon} className="text-sm text-primary shrink-0" />
                       )}
                       <span className="truncate">{opt.label}</span>
                     </div>

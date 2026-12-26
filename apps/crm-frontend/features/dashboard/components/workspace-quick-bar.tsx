@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { useOptionalShortcutsContext } from "@/features/shortcuts/context/shortcuts-context";
 import { ROUTES } from "@/lib/routes";
@@ -55,7 +56,7 @@ export function WorkspaceQuickBar({ canGoBack = false, canGoForward = false }: W
           onClick={() => window.electronAPI?.navigateTab(sc.path)}
           className="h-6 px-2 text-[11px] gap-1.5 shrink-0"
         >
-          <GoogleIcon name={sc.icon} className="text-xs text-primary" />
+          <DynamicIcon name={sc.icon} className="text-xs text-primary" />
           <span>{sc.label}</span>
           {sc.hotkey && (
             <kbd className="px-1 py-0 text-[9px] font-mono rounded-sm bg-muted border border-border">

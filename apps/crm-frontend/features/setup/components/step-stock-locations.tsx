@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,7 +87,7 @@ export function StepStockLocations({ values, setFieldValue }: SetupStepProps) {
                       isShop ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    <GoogleIcon name={isShop ? "storefront" : typeMeta.icon} />
+                    <DynamicIcon name={isShop ? "storefront" : typeMeta.icon} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">

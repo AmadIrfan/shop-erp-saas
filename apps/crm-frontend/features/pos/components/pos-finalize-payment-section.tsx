@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LabeledField } from "@/components/ui/labeled-field";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { PosDenomination, PosPaymentEntry, PosPaymentMethod } from "../types";
 
@@ -50,7 +51,7 @@ export function PosFinalizePaymentSection({
               {paymentMethods.map((m) => (
                 <Button key={m.code} type="button" variant={selectedCode === m.code ? "default" : "outline"} size="sm"
                   onClick={() => onSelectMethod(m.code)} className="justify-start text-xs">
-                  <GoogleIcon name={m.icon} className="text-sm shrink-0" /><span className="truncate">{m.displayName}</span>
+                  <DynamicIcon name={m.icon} className="text-sm shrink-0" /><span className="truncate">{m.displayName}</span>
                 </Button>
               ))}
             </div>

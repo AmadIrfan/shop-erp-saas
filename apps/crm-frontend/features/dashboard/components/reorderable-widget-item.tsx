@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AppIcon } from "@/components/ui/app-icon";
+import { AppIcon, DynamicIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -55,7 +55,7 @@ export function ReorderableWidgetItem({
         <div
           className={`h-7 w-7 rounded-sm flex items-center justify-center text-white shrink-0 ${colorClass}`}
         >
-          <AppIcon name={tile.icon} className="text-sm" />
+          <DynamicIcon name={tile.icon} className="text-sm" />
         </div>
 
         <div className="flex flex-col min-w-0">

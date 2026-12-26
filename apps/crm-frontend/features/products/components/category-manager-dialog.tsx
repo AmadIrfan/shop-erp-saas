@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { FormikInput } from "@/components/ui/formik-field";
 import { FormikTextarea } from "@/components/ui/formik-textarea";
 import { FormikSelect } from "@/components/ui/formik-select";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { SelectOption } from "@/components/ui/custom-select";
 import { categoryValidationSchema } from "../validation/schema";
@@ -141,7 +142,7 @@ export function CategoryManagerDialog({
                 <div key={p.id} className="p-2 bg-card border border-border rounded-md text-xs">
                   <div className="flex items-center justify-between font-medium">
                     <div className="flex items-center gap-2">
-                      <GoogleIcon name={p.icon || "category"} className="text-primary text-base" />
+                      <DynamicIcon name={p.icon || "category"} className="text-primary text-base" />
                       <span>{p.name}</span>
                       <span className="text-muted-foreground text-[10px]">({p.slug})</span>
                     </div>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AppIcon } from "./app-icon";
+import { DynamicIcon } from "./app-icon";
 import { cn } from "../lib/utils";
 
 export interface LoadingStateProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -43,7 +43,7 @@ export function LoadingState({
       {...props}
     >
       <div className="animate-spin text-primary flex items-center justify-center">
-        <AppIcon name={icon} size={variant.iconSize} />
+        <DynamicIcon name={icon} size={variant.iconSize} />
       </div>
       {message && <span className="font-medium">{message}</span>}
     </div>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import { Button } from "./button";
 import { cn } from "../lib/utils";
@@ -42,7 +43,7 @@ export function FullScreenDialog({
             <div className="flex items-center gap-2.5">
               {icon && (
                 <div className="p-1.5 rounded-sm bg-primary/10 text-primary">
-                  <GoogleIcon name={icon} className="text-base" />
+                  <DynamicIcon name={icon} className="text-base" />
                 </div>
               )}
               <div>

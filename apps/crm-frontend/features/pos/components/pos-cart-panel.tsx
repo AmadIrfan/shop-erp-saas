@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { CategoryItem, ProductItem } from "@/features/products/types";
 
@@ -120,7 +121,7 @@ export function PosCartPanel({
                 size="sm"
                 onClick={() => onSelectCategory(cat.id)}
               >
-                <GoogleIcon name={cat.icon || "category"} className="text-sm" />
+                <DynamicIcon name={cat.icon || "category"} className="text-sm" />
                 <span>{cat.name}</span>
               </Button>
             ))}

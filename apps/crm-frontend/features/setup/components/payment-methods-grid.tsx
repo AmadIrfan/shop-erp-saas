@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export function PaymentMethodsGrid({
                     isEnabled ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  <GoogleIcon name={pm.icon || "payments"} className="text-base" />
+                  <DynamicIcon name={pm.icon || "payments"} className="text-base" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-foreground truncate">{pm.displayName}</div>

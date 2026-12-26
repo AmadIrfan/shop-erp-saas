@@ -1,5 +1,6 @@
 import * as React from "react";
 import { FormikInput } from "@/components/ui/formik-field";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -130,7 +131,7 @@ export function StepAdminRegister({
                     : "bg-card/40 border-border/50 text-muted-foreground opacity-60"
                 }`}
               >
-                <GoogleIcon name={pm.icon || "payments"} className="text-indigo-400 text-lg shrink-0" />
+                <DynamicIcon name={pm.icon || "payments"} className="text-indigo-400 text-lg shrink-0" />
                 <span className="font-medium text-[11px] truncate">{pm.displayName}</span>
               </Button>
             );

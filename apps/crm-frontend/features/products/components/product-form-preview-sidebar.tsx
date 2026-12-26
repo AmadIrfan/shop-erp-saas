@@ -4,6 +4,7 @@ import React from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { LiveBarcodeQrCard } from "./live-barcode-qr-card";
 import type { CategoryItem, ProductFormValues, UnitOfMeasureItem } from "../types";
@@ -114,7 +115,7 @@ export function ProductFormPreviewSidebar({
           <div className="flex flex-wrap items-center gap-1 pt-0.5">
             {primaryCategory && (
               <Badge variant="secondary" className="text-[10px] gap-1">
-                <GoogleIcon name={primaryCategory.icon || "category"} className="text-[11px]" />
+                <DynamicIcon name={primaryCategory.icon || "category"} className="text-[11px]" />
                 <span>{primaryCategory.name}</span>
               </Badge>
             )}

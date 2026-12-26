@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Button } from "./button";
+import { DynamicIcon } from "./app-icon";
 import { GoogleIcon } from "./google-icon";
 import {
   ICON_CATALOG,
@@ -79,7 +80,7 @@ export function IconPickerPopover({
             className="w-full justify-between h-8 px-2 text-xs font-normal border-border bg-card hover:bg-muted/50 rounded-md"
           >
             <div className="flex items-center gap-2 truncate">
-              <GoogleIcon name={activeIcon} className="text-sm text-primary shrink-0" />
+              <DynamicIcon name={activeIcon} className="text-sm text-primary shrink-0" />
               <span className="truncate">{currentItem ? currentItem.label : activeIcon}</span>
             </div>
             <GoogleIcon name="chevron_down" className="text-xs text-muted-foreground ml-1 shrink-0" />
@@ -144,7 +145,7 @@ export function IconPickerPopover({
                       isSelected && "bg-primary/15 text-primary border border-primary/40 shadow-2xs"
                     )}
                   >
-                    <GoogleIcon name={item.name} className="text-base" />
+                    <DynamicIcon name={item.name} className="text-base" />
                   </button>
                 );
               })}
@@ -158,7 +159,7 @@ export function IconPickerPopover({
             {/* Footer with Selected Preview */}
             <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1 border-t border-border/50">
               <div className="flex items-center gap-1">
-                <GoogleIcon name={activeIcon} className="text-xs text-primary" />
+                <DynamicIcon name={activeIcon} className="text-xs text-primary" />
                 <span className="font-mono">{activeIcon}</span>
               </div>
               <span>{filteredIcons.length} available</span>

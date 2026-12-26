@@ -11,7 +11,7 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 4. **Universal Soft Delete (`is_active`)**: All entities feature an `is_active boolean NOT NULL DEFAULT true` column. Hard deletes (`DELETE FROM ...`) are strictly prohibited in standard operations; records are non-destructively archived by setting `is_active = false` and updating `updated_at`.
 5. **Dynamic Setup Steps & Draft Progress**: Onboarding steps are persisted in `setup_steps`, and intermediate form drafts are saved in `setup_progress` for 1-click crash resume.
 6. **Separation of Existence vs. Operational State**: `is_active` represents record lifecycle/existence (active vs soft-deleted), while `is_enabled` (e.g. payment tenders, hotkeys) or `is_available` (e.g. inventory products) manage business on/off toggles without archiving.
-7. **Google Material Symbols**: Icons are stored as clean string names (e.g. `"payments"`, `"credit_card"`, `"checkroom"`, `"storefront"`) and rendered dynamically by `<GoogleIcon name={...} />`.
+7. **Strict Icon Mapping**: Icons are stored as clean string names (e.g. `"payments"`, `"credit_card"`, `"checkroom"`, `"storefront"`) and rendered dynamically via `<DynamicIcon name={...} />` (`toIconName()`), while static `<GoogleIcon>` / `<AppIcon>` calls enforce `IconName` at compile time with no silent fallback icon.
 8. **Resilient Local Indexing**: Compound indexes on foreign keys, action codes, step numbers, and timestamps accelerate real-time offline retail queries and POS lookup speeds.
 
 ---
@@ -38,12 +38,16 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 | **`categories`** | `id` (UUID) | `name`, `slug` (Unique), `description`, `icon` (Google Icon) | `is_active`, `created_at`, `updated_at` | Product catalog hierarchy |
 | **`products`** | `id` (UUID) | `name`, `sku` (Unique), `barcode`, `category_id` (UUID FK), `primary_unit_id`, `secondary_unit_id`, `allow_loose_sale`, `pack_conversion_factor`, `loose_price`, `price`, `cost_price`, `stock_quantity` | `is_active`, `created_at`, `updated_at` | Inventory records, pack pricing, and loose/cut selling |
 | **`product_specifications`** | `id` (UUID) | `product_id` (UUID FK), `dimension_length`, `dimension_width`, `dimension_thickness`, `dimension_unit`, `measurements` (JSONB) | `created_at`, `updated_at` | Optional dynamic measurements (length, width, weight, volume, pack qty) |
-| **`user_preferences`** | `id` (UUID) | `user_id` (UUID FK), `preference_key`, `pinned_tile_ids` (JSONB) | `created_at`, `updated_at` | Per-user dashboard tile layout & preferences |
+| **`user_preferences`** | `id` (UUID) | `user_id` (UUID FK), `preference_key`, `pinned_tile_ids` (JSONB) | `created_at`, `updated_at` | Per-user dashboard tile layout & preferences (`pinned_tiles`, `completed_tours`) |
 | **`customers`** | `id` (UUID) | `name`, `image_url`, `email`, `secondary_emails` (JSONB), `phone` (Unique active), `secondary_phones` (JSONB), `whatsapp_number`, `cnic` (Unique active), `tax_number`, `customer_type`, `payment_terms`, `address`, `shipping_address`, `tier`, `notes` | `is_active`, `created_at`, `updated_at` | CRM profiles (1 customer links to many invoices) |
 | **`customer_ledger`** | `id` (UUID) | `customer_id` (UUID FK), `order_id` (UUID FK), `transaction_type`, `amount`, `running_balance`, `payment_method` | `is_active`, `created_at`, `updated_at` | Customer Credit ledger history |
 | **`orders`** | `id` (UUID) | `order_number` (10-digit Unique), `draft_title`, `customer_id` (UUID FK), `cashier_id` (UUID FK), `total`, `status` | `is_active`, `created_at`, `updated_at` | Sales transaction & draft invoice headers |
 | **`order_items`** | `id` (UUID) | `order_id` (UUID FK), `product_id` (UUID FK), `product_name`, `quantity`, `unit_price`, `line_total` | `is_active`, `created_at`, `updated_at` | Line item details per transaction |
 | **`audit_logs`** | `id` (UUID) | `category`, `action`, `performed_by`, `details` (JSONB), `ip_address` | `is_active`, `created_at`, `updated_at` | Immutable audit trail with batched buffer ingestion |
+| **`suppliers`** | `id` (UUID) | `name`, `company`, `phone`, `email`, `tax_number`, `address`, `current_payable`, `notes` | `is_active`, `created_at`, `updated_at` | Vendor/supplier directory and running payable balance |
+| **`purchase_orders`** | `id` (UUID) | `po_number`, `supplier_id` (UUID FK), `store_location_id` (UUID FK), `status`, `total`, `paid_amount`, `balance_due`, `created_by_name` | `is_active`, `created_at`, `updated_at` | Purchase orders (`ORDERED`, `PARTIAL_RECEIVED`, `RECEIVED`, `CANCELLED`) |
+| **`purchase_order_items`** | `id` (UUID) | `purchase_order_id` (UUID FK), `product_id` (UUID FK), `product_name`, `ordered_qty`, `received_qty`, `unit_cost`, `line_total` | `created_at`, `updated_at` | Line-item order & receiving quantities per PO |
+| **`supplier_ledger`** | `id` (UUID) | `supplier_id` (UUID FK), `purchase_order_id` (UUID FK), `transaction_type` (`BILL`, `PAYMENT`), `amount`, `running_payable`, `payment_method`, `notes` | `created_at`, `updated_at` | Chronological supplier payable bills and payments |
 
 ---
 
@@ -72,3 +76,4 @@ The database resides directly inside the backend API service (`apps/crm-backend/
 * **`setup-finance-sync.ts` (`syncSetupFinanceConfig`)**: Ensures store setup atomically enforces a single `is_default = true` tax rule, syncs enabled/disabled `payment_methods`, and syncs `currencies.is_default`.
 * **`pos-order-customer.ts` (`assignOrderCustomer`)**: Assigns Walk-in orders or reassigns existing orders to a customer in a transaction, syncing `balance_due` and `customer_ledger` / `customer_activities`.
 * **`InvoicePdfService.generateCustomerStatementPdf`**: Exposes `GET /api/customers/:customerId/statement-pdf` for A4 customer ledger PDF statements.
+* **`purchasing-operations.ts` & `purchasing-queries.ts`**: Manage `suppliers`, `purchase_orders`, `purchase_order_items`, and `supplier_ledger` (PO creation, partial/full receiving with stock & optional `costPrice` sync, PO cancellation, FIFO/PO-linked supplier payments, and vendor ledger queries).

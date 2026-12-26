@@ -4,6 +4,7 @@ import React from "react";
 import { useFormikContext } from "formik";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { HARDWARE_TAXONOMY_SUGGESTIONS, type TaxonomySuggestion } from "../constants";
 import type { CategoryFormValues } from "../types";
@@ -120,7 +121,7 @@ export function CategoryFormSmartTab({
                   className="flex items-center justify-between text-xs p-1.5 bg-muted/30 rounded-sm"
                 >
                   <div className="flex items-center gap-1.5">
-                    <GoogleIcon
+                    <DynamicIcon
                       name={sub.icon || "subdirectory_arrow_right"}
                       className="text-primary text-xs"
                     />

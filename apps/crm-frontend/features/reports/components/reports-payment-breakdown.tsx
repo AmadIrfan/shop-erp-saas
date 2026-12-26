@@ -3,6 +3,7 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { PaymentBreakdownItem } from "../types";
 
@@ -33,7 +34,7 @@ export function ReportsPaymentBreakdown({
             <div key={pm.code} className="border border-border/70 rounded-md p-2.5 bg-muted/20 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <GoogleIcon name={pm.icon || "payments"} className="text-sm text-primary" />
+                  <DynamicIcon name={pm.icon || "payments"} className="text-sm text-primary" />
                   <span className="text-xs font-semibold truncate">{pm.displayName}</span>
                 </div>
                 <p className="text-sm font-bold font-mono tabular-nums mt-1">

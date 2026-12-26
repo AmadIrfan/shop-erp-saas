@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { ROUTES } from "@/lib/routes";
 import type { ProductItem } from "../../types";
@@ -44,7 +45,7 @@ export function ProductDetailsHeader({
           {product.categories && product.categories.length > 0 ? (
             product.categories.map((c) => (
               <Badge key={c.id} variant="outline" className="text-xs gap-1">
-                <GoogleIcon name={c.icon || "category"} className="text-xs text-primary" />
+                <DynamicIcon name={c.icon || "category"} className="text-xs text-primary" />
                 <span>{c.name}</span>
                 {c.isPrimary && <span className="text-[10px] text-amber-500 font-bold" title="Primary Category">★</span>}
               </Badge>

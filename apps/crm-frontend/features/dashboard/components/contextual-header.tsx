@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { ThemeToggle } from "@shops/crm-ui";
 import { useShortcutsContext } from "@/features/shortcuts";
@@ -78,12 +79,12 @@ export function ContextualHeader({ store, session }: ContextualHeaderProps) {
                   href={crumb.href}
                   className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors truncate"
                 >
-                  <GoogleIcon name={crumb.icon} className="text-xs" />
+                  <DynamicIcon name={crumb.icon} className="text-xs" />
                   <span>{crumb.label}</span>
                 </Link>
               ) : (
                 <div className="flex items-center gap-1 text-xs font-semibold text-foreground truncate">
-                  <GoogleIcon name={crumb.icon} className="text-xs text-primary" />
+                  <DynamicIcon name={crumb.icon} className="text-xs text-primary" />
                   <span>{crumb.label}</span>
                 </div>
               )}

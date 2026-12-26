@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AppIcon } from "@/components/ui/app-icon";
+import { AppIcon, DynamicIcon } from "@/components/ui/app-icon";
 import { Badge } from "@/components/ui/badge";
 import { METRO_COLOR_CLASSES } from "../constants";
 import type { DashboardTileConfig } from "../types";
@@ -41,7 +41,7 @@ export function ConfigureWidgetItem({
         <div
           className={`h-7 w-7 rounded-sm flex items-center justify-center shrink-0 ${colorClass}`}
         >
-          <AppIcon name={tile.icon} className="text-base text-white" />
+          <DynamicIcon name={tile.icon} className="text-base text-white" />
         </div>
 
         <div className="min-w-0 text-left">

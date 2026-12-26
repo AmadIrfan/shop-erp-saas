@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AppIcon } from "./app-icon";
+import { DynamicIcon } from "./app-icon";
 import { cn } from "../lib/utils";
 
 export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -73,7 +73,7 @@ export function EmptyState({
             : "bg-muted text-muted-foreground/80 border border-border/60"
         )}
       >
-        <AppIcon name={icon} />
+        <DynamicIcon name={icon} />
       </div>
 
       <div className="space-y-1">

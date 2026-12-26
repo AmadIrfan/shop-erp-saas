@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Card } from "@/components/ui/card";
-import { GoogleIcon } from "@/components/ui/google-icon";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { ROUTES } from "@/lib/routes";
 import type { DashboardKpiMetrics } from "../types";
 
@@ -77,7 +77,7 @@ export function DashboardKpiStrip({
             <p className="text-sm font-bold font-mono tabular-nums text-foreground truncate mt-0.5">{c.value}</p>
             <p className="text-[10px] text-muted-foreground truncate">{c.sub}</p>
           </div>
-          <GoogleIcon name={c.icon} className={`text-lg shrink-0 ${c.tone}`} />
+          <DynamicIcon name={c.icon} className={`text-lg shrink-0 ${c.tone}`} />
         </Card>
       ))}
     </div>

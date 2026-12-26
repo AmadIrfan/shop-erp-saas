@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { apiClient } from "@/lib/api-client";
 import { signOutAction } from "@/features/auth/actions";
@@ -118,7 +119,7 @@ export function AppSidebar({ store, session }: AppSidebarProps) {
                   }`}
                   title={item.label}
                 >
-                  <GoogleIcon name={item.icon} className={`text-base shrink-0 ${isActive ? "text-primary" : ""}`} />
+                  <DynamicIcon name={item.icon} className={`text-base shrink-0 ${isActive ? "text-primary" : ""}`} />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </div>
               </Link>

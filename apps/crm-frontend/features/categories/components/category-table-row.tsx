@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { ROUTES } from "@/lib/routes";
 import type { CategoryItem } from "../types";
@@ -76,7 +77,7 @@ export function CategoryTableRow({
               color: cat.colorBadge || "#4f46e5",
             }}
           >
-            <GoogleIcon name={cat.icon || "category"} className="text-xs" />
+            <DynamicIcon name={cat.icon || "category"} className="text-xs" />
           </div>
           <div className="flex flex-col min-w-0">
             <Link href={ROUTES.CATEGORY_DETAILS(cat.id)} className="font-semibold text-xs text-foreground hover:text-primary transition-colors truncate">

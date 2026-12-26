@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DynamicIcon } from "@/components/ui/app-icon";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import type { PosDenomination, PosPaymentEntry, PosPaymentMethod } from "../types";
 
@@ -119,7 +120,7 @@ export function PosCheckoutPanel({
                 setState({ customAmount: "" });
               }}
             >
-              <GoogleIcon name={m.icon || "payments"} className="text-sm text-primary" />
+              <DynamicIcon name={m.icon || "payments"} className="text-sm text-primary" />
               <span>{m.displayName}</span>
             </Button>
           ))}
