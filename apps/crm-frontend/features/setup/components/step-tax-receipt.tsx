@@ -92,33 +92,14 @@ export function StepTaxReceipt({ values, setFieldValue }: SetupStepProps) {
             <Label className="text-xs font-semibold text-foreground block">
               Paper Roll Width
             </Label>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant={values.receiptPaperWidth === "80mm" ? "secondary" : "outline"}
-                size="sm"
-                onClick={() => setFieldValue("receiptPaperWidth", "80mm")}
-                className={`text-xs h-9 justify-center ${
-                  values.receiptPaperWidth === "80mm"
-                    ? "bg-primary/10 text-primary border-primary font-semibold ring-1 ring-primary"
-                    : ""
-                }`}
-              >
-                80mm (Standard POS)
-              </Button>
-              <Button
-                type="button"
-                variant={values.receiptPaperWidth === "58mm" ? "secondary" : "outline"}
-                size="sm"
-                onClick={() => setFieldValue("receiptPaperWidth", "58mm")}
-                className={`text-xs h-9 justify-center ${
-                  values.receiptPaperWidth === "58mm"
-                    ? "bg-primary/10 text-primary border-primary font-semibold ring-1 ring-primary"
-                    : ""
-                }`}
-              >
-                58mm (Compact Mini)
-              </Button>
+            <div className="grid grid-cols-3 gap-2">
+              {([["84mm", "84mm (Wide)"], ["80mm", "80mm (Standard)"], ["58mm", "58mm (Compact)"]] as const).map(([val, label]) => (
+                <Button key={val} type="button" variant={values.receiptPaperWidth === val ? "secondary" : "outline"} size="sm"
+                  onClick={() => setFieldValue("receiptPaperWidth", val)}
+                  className={`text-xs h-9 justify-center ${values.receiptPaperWidth === val ? "bg-primary/10 text-primary border-primary font-semibold ring-1 ring-primary" : ""}`}>
+                  {label}
+                </Button>
+              ))}
             </div>
           </div>
 

@@ -102,7 +102,16 @@ export function StepPosBillingReceipt({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-foreground block">Paper Roll Width</Label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                type="button"
+                variant={values.receiptPaperWidth === "84mm" ? "secondary" : "outline"}
+                size="sm"
+                onClick={() => setFieldValue("receiptPaperWidth", "84mm")}
+                className={`text-xs h-9 ${values.receiptPaperWidth === "84mm" ? "bg-primary/10 text-primary border-primary font-semibold ring-1 ring-primary" : ""}`}
+              >
+                84mm (Wide)
+              </Button>
               <Button
                 type="button"
                 variant={values.receiptPaperWidth === "80mm" ? "secondary" : "outline"}
@@ -110,7 +119,7 @@ export function StepPosBillingReceipt({
                 onClick={() => setFieldValue("receiptPaperWidth", "80mm")}
                 className={`text-xs h-9 ${values.receiptPaperWidth === "80mm" ? "bg-primary/10 text-primary border-primary font-semibold ring-1 ring-primary" : ""}`}
               >
-                80mm (Standard POS)
+                80mm (Standard)
               </Button>
               <Button
                 type="button"
@@ -119,7 +128,7 @@ export function StepPosBillingReceipt({
                 onClick={() => setFieldValue("receiptPaperWidth", "58mm")}
                 className={`text-xs h-9 ${values.receiptPaperWidth === "58mm" ? "bg-primary/10 text-primary border-primary font-semibold ring-1 ring-primary" : ""}`}
               >
-                58mm (Compact Mini)
+                58mm (Compact)
               </Button>
             </div>
           </div>

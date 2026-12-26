@@ -60,7 +60,7 @@ export interface SetupFormValues {
   taxInclusive: boolean;
   receiptHeader: string;
   receiptFooter: string;
-  receiptPaperWidth: "80mm" | "58mm";
+  receiptPaperWidth: "84mm" | "80mm" | "58mm";
   showTaxNumberOnReceipt: boolean;
   showContactOnReceipt: boolean;
 

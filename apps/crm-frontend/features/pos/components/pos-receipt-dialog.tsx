@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { formatLocalDateTime } from "@/lib/date-utils";
 import { kickCashDrawerClient, printWithSettings } from "@/lib/print-client";
+import { fetchPosMetadataAction } from "../actions";
 import { MessageComposerDialog } from "@/features/messaging/components/message-composer-dialog";
 import { canSendWhatsapp, useWhatsappConnection } from "@/features/messaging/hooks/use-whatsapp-connection";
 import type { PosOrderRecord, PosStoreInfo } from "../types";
@@ -18,25 +19,42 @@ export interface PosReceiptDialogProps {
 }
 
 export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceiptDialogProps) {
-  const [state, setState] = React.useState<{ isWhatsappOpen: boolean }>({ isWhatsappOpen: false });
+  const [state, setState] = React.useState<{ isWhatsappOpen: boolean; liveStore: PosStoreInfo | null }>({
+    isWhatsappOpen: false,
+    liveStore: null,
+  });
   const { isWhatsappConnected } = useWhatsappConnection();
   const showWhatsapp = canSendWhatsapp(isWhatsappConnected, order?.customer?.whatsappNumber);
 
   React.useEffect(() => {
+    if (!order) return;
+    let cancelled = false;
+    void fetchPosMetadataAction().then((res) => {
+      if (!cancelled && res.success && res.data?.store) {
+        setState((p) => ({ ...p, liveStore: res.data!.store }));
+      }
+    });
+    return () => { cancelled = true; };
+  }, [order]);
+
+  const activeStore = state.liveStore || store;
+
+  React.useEffect(() => {
     if (order && autoPrint) {
-      const t = setTimeout(() => void printWithSettings(store), 250);
+      const t = setTimeout(() => void printWithSettings(activeStore), 250);
       return () => clearTimeout(t);
     }
-  }, [order, autoPrint, store]);
+  }, [order, autoPrint, activeStore]);
 
   if (!order) return null;
-  const isStandardA4 = store?.defaultPrintFormat === "STANDARD_A4";
-  const sym = store?.currencySymbol || "Rs";
-  const widthLabel = store?.thermalPaperWidth || "80mm";
-  const showPhone = store?.showStorePhone ?? true;
-  const showTax = store?.showTaxNumber ?? true;
-  const showCashier = store?.showCashierName ?? true;
-  const showNotes = store?.showInvoiceNotes ?? true;
+  const isStandardA4 = activeStore?.defaultPrintFormat === "STANDARD_A4";
+  const sym = activeStore?.currencySymbol || "Rs";
+  const widthLabel = activeStore?.thermalPaperWidth || "80mm";
+  const thermalMaxW = widthLabel === "58mm" ? "max-w-[240px]" : widthLabel === "84mm" ? "max-w-[340px]" : "max-w-[320px]";
+  const showPhone = activeStore?.showStorePhone ?? true;
+  const showTax = activeStore?.showTaxNumber ?? true;
+  const showCashier = activeStore?.showCashierName ?? true;
+  const showNotes = activeStore?.showInvoiceNotes ?? true;
 
   return (
     <Dialog open={Boolean(order)} onOpenChange={(open) => !open && onClose()}>
@@ -48,12 +66,12 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
           </DialogTitle>
         </DialogHeader>
 
-        <div className={`p-4 bg-white text-zinc-900 rounded-md border border-border space-y-2.5 ${isStandardA4 ? "font-sans text-xs" : "font-mono text-[11px]"}`}>
+        <div className={`mx-auto w-full p-4 bg-white text-zinc-900 rounded-md border border-border space-y-2.5 ${isStandardA4 ? "font-sans text-xs" : `${thermalMaxW} font-mono text-[11px]`}`}>
           <div className="text-center border-b border-dashed border-zinc-400 pb-2 space-y-0.5">
-            {store?.receiptHeader && <p className="text-[10px] text-zinc-600">{store.receiptHeader}</p>}
-            <p className="font-bold text-sm tracking-tight">{store?.storeName || "Store POS"}</p>
-            {showPhone && store?.phone && <p className="text-[10px] text-zinc-600">Tel: {store.phone}</p>}
-            {showTax && store?.taxRegistrationNumber && <p className="text-[10px] text-zinc-600">Tax #: {store.taxRegistrationNumber}</p>}
+            {activeStore?.receiptHeader && <p className="text-[10px] text-zinc-600">{activeStore.receiptHeader}</p>}
+            <p className="font-bold text-sm tracking-tight">{activeStore?.storeName || "Store POS"}</p>
+            {showPhone && activeStore?.phone && <p className="text-[10px] text-zinc-600">Tel: {activeStore.phone}</p>}
+            {showTax && activeStore?.taxRegistrationNumber && <p className="text-[10px] text-zinc-600">Tax #: {activeStore.taxRegistrationNumber}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-2 border-b border-dashed border-zinc-400 pb-2 text-[10px]">
@@ -111,23 +129,23 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
             )}
             {showNotes && order.notes && <p className="pt-1 text-[10px] italic">Note: {order.notes}</p>}
             <p className="text-center pt-2 text-[10px] text-zinc-600">
-              {showCashier ? `Cashier: ${order.cashierName || "Admin"} • ` : ""}{store?.receiptFooter || "Thank you!"}
+              {showCashier ? `Cashier: ${order.cashierName || "Admin"} • ` : ""}{activeStore?.receiptFooter || "Thank you!"}
             </p>
           </div>
         </div>
 
         <DialogFooter>
           {order.id !== "preview" && showWhatsapp && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setState({ isWhatsappOpen: true })}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isWhatsappOpen: true }))}>
               <GoogleIcon name="whatsapp" className="text-sm text-emerald-600" /><span>WhatsApp (PDF)</span>
             </Button>
           )}
-          {store?.thermalPrinterName && (
-            <Button type="button" variant="outline" size="sm" onClick={() => void kickCashDrawerClient(store.thermalPrinterName)}>
+          {activeStore?.thermalPrinterName && (
+            <Button type="button" variant="outline" size="sm" onClick={() => void kickCashDrawerClient(activeStore.thermalPrinterName)}>
               <GoogleIcon name="point_of_sale" className="text-sm" /><span>Kick Drawer</span>
             </Button>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={() => void printWithSettings(store)}>
+          <Button type="button" variant="outline" size="sm" onClick={() => void printWithSettings(activeStore)}>
             <GoogleIcon name="print" className="text-sm" /><span>Print</span>
           </Button>
           <Button type="button" size="sm" onClick={onClose}>Close</Button>
@@ -146,8 +164,8 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
           phone={order.customer?.phone}
           whatsappNumber={order.customer?.whatsappNumber}
           email={order.customer?.email}
-          storeName={store?.storeName}
-          onClose={() => setState({ isWhatsappOpen: false })}
+          storeName={activeStore?.storeName}
+          onClose={() => setState((p) => ({ ...p, isWhatsappOpen: false }))}
         />
       )}
     </Dialog>

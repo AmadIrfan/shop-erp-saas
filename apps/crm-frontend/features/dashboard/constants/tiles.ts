@@ -146,7 +146,7 @@ export const METRO_DASHBOARD_TILES: DashboardTileConfig[] = [
   {
     id: "printer",
     title: "Thermal Printer",
-    subtitle: "80mm ESC/POS Active",
+    subtitle: "Thermal ESC/POS Active",
     icon: "print",
     color: "teal",
     size: "standard",
