@@ -2,6 +2,7 @@ import { Resolver, Query, Mutation, Args } from "@nestjs/graphql";
 import GraphQLJSON from "graphql-type-json";
 import { WhatsAppService } from "./whatsapp.service";
 import { InvoicePdfService } from "./invoice-pdf.service";
+import type { StatementFilterOptions } from "./statement-pdf.helper";
 import {
   MessagingService,
   type SaveEmailAccountInput,
@@ -38,11 +39,16 @@ export class MessagingResolver {
     @Args("message") message: string,
     @Args("customerId", { nullable: true }) customerId?: string,
     @Args("orderId", { nullable: true }) orderId?: string,
-    @Args("attachInvoicePdf", { nullable: true }) attachInvoicePdf?: boolean
+    @Args("attachInvoicePdf", { nullable: true }) attachInvoicePdf?: boolean,
+    @Args("attachStatementPdf", { nullable: true }) attachStatementPdf?: boolean,
+    @Args("statementFilters", { type: () => GraphQLJSON, nullable: true }) statementFilters?: StatementFilterOptions
   ) {
-    const attachment = attachInvoicePdf && orderId
-      ? { ...(await this.invoicePdf.generateInvoicePdf(orderId)), mimetype: "application/pdf" }
-      : undefined;
+    let attachment: { buffer: Buffer; fileName: string; mimetype: string } | undefined;
+    if (attachInvoicePdf && orderId) {
+      attachment = { ...(await this.invoicePdf.generateInvoicePdf(orderId)), mimetype: "application/pdf" };
+    } else if (attachStatementPdf && customerId) {
+      attachment = { ...(await this.invoicePdf.generateCustomerStatementPdf(customerId, statementFilters)), mimetype: "application/pdf" };
+    }
     return await this.whatsapp.sendMessage(phone, message, { customerId, orderId, attachment });
   }
 

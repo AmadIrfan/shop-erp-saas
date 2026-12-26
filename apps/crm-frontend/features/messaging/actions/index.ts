@@ -65,14 +65,28 @@ export async function disconnectWhatsappAction(): Promise<ServerActionResult<Wha
 export async function sendWhatsappMessageAction(
   phone: string,
   message: string,
-  meta?: { customerId?: string; orderId?: string; attachInvoicePdf?: boolean }
+  meta?: {
+    customerId?: string;
+    orderId?: string;
+    attachInvoicePdf?: boolean;
+    attachStatementPdf?: boolean;
+    statementFilters?: Record<string, unknown>;
+  }
 ): Promise<ServerActionResult<{ success: boolean }>> {
   try {
     const res = await apiClient.graphql<{ sendWhatsappMessage: { success: boolean } }>(
-      `mutation SendWhatsappMessage($phone: String!, $message: String!, $customerId: String, $orderId: String, $attachInvoicePdf: Boolean) {
-        sendWhatsappMessage(phone: $phone, message: $message, customerId: $customerId, orderId: $orderId, attachInvoicePdf: $attachInvoicePdf)
+      `mutation SendWhatsappMessage($phone: String!, $message: String!, $customerId: String, $orderId: String, $attachInvoicePdf: Boolean, $attachStatementPdf: Boolean, $statementFilters: JSON) {
+        sendWhatsappMessage(phone: $phone, message: $message, customerId: $customerId, orderId: $orderId, attachInvoicePdf: $attachInvoicePdf, attachStatementPdf: $attachStatementPdf, statementFilters: $statementFilters)
       }`,
-      { phone, message, customerId: meta?.customerId, orderId: meta?.orderId, attachInvoicePdf: meta?.attachInvoicePdf },
+      {
+        phone,
+        message,
+        customerId: meta?.customerId,
+        orderId: meta?.orderId,
+        attachInvoicePdf: meta?.attachInvoicePdf,
+        attachStatementPdf: meta?.attachStatementPdf,
+        statementFilters: meta?.statementFilters,
+      },
       { silent: true }
     );
     if (!res.success) return { success: false, error: res.error };

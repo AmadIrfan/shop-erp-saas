@@ -20,6 +20,7 @@ import { CustomerTradespeopleCard } from "./customer-tradespeople-card";
 import { CustomerSalesChart } from "./customer-sales-chart";
 import { CustomerPendingBillDialog } from "./customer-pending-bill-dialog";
 import { CustomerPaymentDialog } from "./customer-payment-dialog";
+import { CustomerStatementDialog, type StatementFilterValues } from "./customer-statement-dialog";
 import { CustomerRecordDetailDialog, type CustomerDetailRecordSelection } from "./customer-record-detail-dialog";
 import { buildCustomerDetailColumns, buildPendingReminderText } from "./customer-detail-columns";
 import type { CustomerDetailsPayload } from "../types";
@@ -35,10 +36,11 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
   const router = useRouter();
   const [state, setState] = React.useState<{
     data: CustomerDetailsPayload; tab: "INVOICES" | "PAYMENTS" | "LEDGER" | "MESSAGES" | "ACTIVITIES" | "TREND";
-    isEditOpen: boolean; isPendingBillOpen: boolean; isPaymentOpen: boolean;
+    isEditOpen: boolean; isPendingBillOpen: boolean; isPaymentOpen: boolean; isStatementOpen: boolean;
     receiptOrder: PosOrderRecord | null; composerChannel: MessageChannel | null; composerBody?: string; composerOrder?: PosOrderRecord | null;
+    attachStatementPdf?: boolean; statementFilters?: StatementFilterValues;
     selectedRecord: CustomerDetailRecordSelection;
-  }>({ data: initialData, tab: "INVOICES", isEditOpen: false, isPendingBillOpen: false, isPaymentOpen: false, receiptOrder: null, composerChannel: null, composerOrder: null, selectedRecord: null });
+  }>({ data: initialData, tab: "INVOICES", isEditOpen: false, isPendingBillOpen: false, isPaymentOpen: false, isStatementOpen: false, receiptOrder: null, composerChannel: null, composerOrder: null, selectedRecord: null });
 
   const { customer, invoices, activities = [], messageLogs = [], ledgerEntries = [] } = state.data;
   const sym = store?.currencySymbol || "Rs";
@@ -75,7 +77,7 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3.5 py-2">
         <div className="flex items-center gap-2.5"><PageBackButton href={ROUTES.CUSTOMERS} label="Back" /><h1 className="text-sm font-bold text-foreground">Customer 360° Workspace</h1></div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button type="button" variant="outline" size="sm" onClick={() => window.open(`${apiBase}/api/customers/${customer.id}/statement-pdf`, "_blank")}><GoogleIcon name="picture_as_pdf" className="text-sm text-destructive" /><span>Statement PDF</span></Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isStatementOpen: true }))}><GoogleIcon name="picture_as_pdf" className="text-sm text-destructive" /><span>Statement / History</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isPendingBillOpen: true }))}><GoogleIcon name="add_circle" className="text-sm text-amber-600" /><span>Previous Bill</span></Button>
           <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isPaymentOpen: true }))}><GoogleIcon name="payments" className="text-sm text-emerald-600" /><span>Collect Payment</span></Button>
           {showWhatsapp && (
@@ -133,6 +135,26 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
       <CustomerFormDialog isOpen={state.isEditOpen} editingCustomer={customer} onClose={() => setState((p) => ({ ...p, isEditOpen: false }))} onSaved={reloadDetails} />
       <CustomerPendingBillDialog isOpen={state.isPendingBillOpen} customerId={customer.id} customerName={customer.name} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, isPendingBillOpen: false }))} onSaved={reloadDetails} />
       <CustomerPaymentDialog isOpen={state.isPaymentOpen} customerId={customer.id} customerName={customer.name} currentBalance={currentBalance} currencySymbol={sym} unpaidInvoices={unpaidInvoices} paymentMethods={paymentMethods} onClose={() => setState((p) => ({ ...p, isPaymentOpen: false }))} onSaved={reloadDetails} />
+      <CustomerStatementDialog
+        isOpen={state.isStatementOpen}
+        customerId={customer.id}
+        customerName={customer.name}
+        invoices={invoices}
+        currencySymbol={sym}
+        apiBase={apiBase}
+        canSendWhatsapp={showWhatsapp}
+        onClose={() => setState((p) => ({ ...p, isStatementOpen: false }))}
+        onSendWhatsappPdf={(filters) =>
+          setState((p) => ({
+            ...p,
+            composerChannel: "WHATSAPP",
+            composerOrder: null,
+            attachStatementPdf: true,
+            statementFilters: filters,
+            composerBody: `Hello ${customer.name}, please find attached your account statement (${store?.storeName || "Shop CRM"}). Current Balance: ${sym} ${currentBalance.toFixed(2)}.`,
+          }))
+        }
+      />
       <CustomerRecordDetailDialog record={state.selectedRecord} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, selectedRecord: null }))} onOpenOrder={(id) => router.push(ROUTES.ORDER_DETAILS(id))} />
       <PosReceiptDialog order={state.receiptOrder} store={store} onClose={() => setState((p) => ({ ...p, receiptOrder: null }))} />
       <MessageComposerDialog
@@ -150,7 +172,9 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
         email={customer.email}
         storeName={store?.storeName}
         invoiceSummary={state.composerBody}
-        onClose={() => { setState((p) => ({ ...p, composerChannel: null, composerBody: undefined, composerOrder: null })); void reloadDetails(); }}
+        attachStatementPdf={state.attachStatementPdf}
+        statementFilters={state.statementFilters as Record<string, unknown> | undefined}
+        onClose={() => { setState((p) => ({ ...p, composerChannel: null, composerBody: undefined, composerOrder: null, attachStatementPdf: false, statementFilters: undefined })); void reloadDetails(); }}
       />
     </div>
   );

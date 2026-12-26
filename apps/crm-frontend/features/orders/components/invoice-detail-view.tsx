@@ -16,6 +16,7 @@ import { ROUTES } from "@/lib/routes";
 import { InvoiceItemsTable } from "./invoice-items-table";
 import { InvoicePaymentsTable } from "./invoice-payments-table";
 import { InvoiceReturnsCard } from "./invoice-returns-card";
+import { InvoiceCustomerCard } from "./invoice-customer-card";
 import { CollectInstallmentDialog } from "./collect-installment-dialog";
 import { AssignCustomerDialog } from "./assign-customer-dialog";
 import { ReturnOrderDialog } from "./return-order-dialog";
@@ -28,8 +29,12 @@ export interface InvoiceDetailViewProps {
 
 export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
   const router = useRouter();
-  const [state, setState] = React.useState<{ isPrintOpen: boolean; isCollectOpen: boolean; isAssignOpen: boolean; isReturnOpen: boolean; composerChannel: MessageChannel | null }>({
-    isPrintOpen: false, isCollectOpen: false, isAssignOpen: false, isReturnOpen: false, composerChannel: null,
+  const [state, setState] = React.useState<{
+    isPrintOpen: boolean; isCollectOpen: boolean; isAssignOpen: boolean; isReturnOpen: boolean;
+    isCustomerOpen: boolean; composerChannel: MessageChannel | null;
+  }>({
+    isPrintOpen: false, isCollectOpen: false, isAssignOpen: false, isReturnOpen: false,
+    isCustomerOpen: true, composerChannel: null,
   });
   const sym = store?.currencySymbol || "Rs";
   const { isWhatsappConnected } = useWhatsappConnection();
@@ -56,6 +61,10 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
+          <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isCustomerOpen: !p.isCustomerOpen }))}>
+            <GoogleIcon name={state.isCustomerOpen ? "visibility_off" : "person"} className="text-sm" />
+            <span>{state.isCustomerOpen ? "Hide Customer" : "Show Customer"}</span>
+          </Button>
           {balanceDue > 0.01 && order.status !== "VOID" && order.status !== "HOLD" && (
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isCollectOpen: true }))}>
               <GoogleIcon name="payments" className="text-sm text-emerald-600" />
@@ -79,47 +88,26 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
-        <Card className="lg:col-span-4 p-3.5 bg-card border-border rounded-md space-y-2">
-          <div className="flex items-center justify-between border-b border-border/60 pb-2 gap-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Customer Details</span>
-            <div className="flex items-center gap-1">
-              {order.status !== "VOID" && (
-                <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isAssignOpen: true }))}>
-                  {order.customer ? "Change" : "Assign Customer"}
-                </Button>
-              )}
-              {order.customer && <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(order.customer!.id))}>View Profile</Button>}
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+        {state.isCustomerOpen && (
+          <div className="lg:col-span-4">
+            <InvoiceCustomerCard
+              customer={order.customer}
+              tradesperson={order.tradesperson}
+              canEditCustomer={order.status !== "VOID"}
+              onAssignCustomer={() => setState((p) => ({ ...p, isAssignOpen: true }))}
+              onOpenProfile={(id) => router.push(ROUTES.CUSTOMER_DETAILS(id))}
+              onCollapse={() => setState((p) => ({ ...p, isCustomerOpen: false }))}
+            />
           </div>
-          {order.customer ? (
-            <div className="space-y-1 text-xs">
-              <p className="font-bold text-sm text-foreground">{order.customer.name}</p>
-              {order.customer.phone && <p className="font-mono text-muted-foreground">Phone: {order.customer.phone}</p>}
-              {order.customer.whatsappNumber && <p className="font-mono text-emerald-600 dark:text-emerald-400">WhatsApp: {order.customer.whatsappNumber}</p>}
-              {order.customer.cnic && <p className="font-mono text-muted-foreground">CNIC: {order.customer.cnic}</p>}
-              {order.customer.email && <p className="text-muted-foreground">Email: {order.customer.email}</p>}
-              {order.customer.address && <p className="text-muted-foreground pt-1">{order.customer.address}</p>}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">Walk-in Customer</p>
-          )}
-          {order.tradesperson && (
-            <div className="pt-2 mt-2 border-t border-border/60 text-xs flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Ordered By:</span>
-              <Button type="button" variant="ghost" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(order.tradesperson!.id))} className="h-auto p-0 font-semibold text-primary">
-                {order.tradesperson.name} ({order.tradesperson.tradeSpecialty || "CONTRACTOR"})
-              </Button>
-            </div>
-          )}
-        </Card>
+        )}
 
-        <Card className="lg:col-span-8 p-3.5 bg-card border-border rounded-md space-y-2.5">
+        <Card className={`${state.isCustomerOpen ? "lg:col-span-8" : "lg:col-span-12"} p-3.5 bg-card border-border rounded-md space-y-2.5`}>
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">Product Line Items ({order.items.length})</span>
           <InvoiceItemsTable items={order.items} currencySymbol={sym} />
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-border/60 text-xs">
-            <div className="sm:col-span-7 space-y-1.5">
+            <div className="sm:col-span-8 space-y-1.5">
               <p className="font-bold uppercase text-[10px] text-muted-foreground">
                 Payment Installments ({order.payments.length})
               </p>
@@ -130,7 +118,7 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
               />
               {order.notes && <p className="pt-1 text-muted-foreground italic">Note: {order.notes}</p>}
             </div>
-            <div className="sm:col-span-5 space-y-1 font-mono">
+            <div className="sm:col-span-4 space-y-1 font-mono">
               <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{sym} {Number(order.subtotal).toFixed(2)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{sym} {Number(order.tax).toFixed(2)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>-{sym} {Number(order.discount).toFixed(2)}</span></div>

@@ -48,6 +48,8 @@ export interface PosStoreInfo {
 export interface PosCustomerRecord {
   id: string;
   name: string;
+  imageUrl?: string | null;
+  tier?: string | null;
   phone?: string | null;
   whatsappNumber?: string | null;
   cnic?: string | null;

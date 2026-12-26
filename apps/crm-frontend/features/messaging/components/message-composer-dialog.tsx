@@ -34,6 +34,8 @@ export interface MessageComposerDialogProps {
   paymentStatus?: string;
   pendingBalance?: string;
   invoiceSummary?: string;
+  attachStatementPdf?: boolean;
+  statementFilters?: Record<string, unknown>;
   onClose: () => void;
 }
 
@@ -44,6 +46,7 @@ export function MessageComposerDialog(props: MessageComposerDialogProps) {
     recipientPhone: string;
     message: string;
     attachInvoicePdf: boolean;
+    attachStatementPdf: boolean;
     saveTemplateName: string;
     isSavingTemplate: boolean;
     isSending: boolean;
@@ -53,6 +56,7 @@ export function MessageComposerDialog(props: MessageComposerDialogProps) {
     recipientPhone: props.whatsappNumber || props.phone || "",
     message: props.invoiceSummary || `Hello ${props.customerName || "Customer"}, `,
     attachInvoicePdf: Boolean(props.orderId),
+    attachStatementPdf: Boolean(props.attachStatementPdf),
     saveTemplateName: "",
     isSavingTemplate: false,
     isSending: false,
@@ -116,10 +120,16 @@ export function MessageComposerDialog(props: MessageComposerDialogProps) {
   const handleSend = async () => {
     if (!state.message.trim()) return;
     setState((p) => ({ ...p, isSending: true }));
-    const meta = { customerId: props.customerId, orderId: props.orderId, attachInvoicePdf: state.attachInvoicePdf };
+    const meta = {
+      customerId: props.customerId,
+      orderId: props.orderId,
+      attachInvoicePdf: state.attachInvoicePdf,
+      attachStatementPdf: !props.orderId && Boolean(props.attachStatementPdf || state.attachStatementPdf),
+      statementFilters: props.statementFilters,
+    };
     await apiClient.execute(
       () => sendWhatsappMessageAction(state.recipientPhone, state.message, meta),
-      { loadingMessage: state.attachInvoicePdf && props.orderId ? "Generating PDF & sending via WhatsApp..." : "Sending WhatsApp message...", successMessage: "WhatsApp message sent", toastId: "msg-send" }
+      { loadingMessage: (state.attachInvoicePdf && props.orderId) || meta.attachStatementPdf ? "Generating PDF & sending via WhatsApp..." : "Sending WhatsApp message...", successMessage: "WhatsApp message sent", toastId: "msg-send" }
     );
     setState((p) => ({ ...p, isSending: false }));
     props.onClose();
@@ -130,6 +140,11 @@ export function MessageComposerDialog(props: MessageComposerDialogProps) {
       <div className="max-w-2xl mx-auto space-y-3.5">
         <PhoneInput label="Recipient WhatsApp Number" required defaultCountry={props.defaultCountryCode || "PK"} value={state.recipientPhone} onChange={(v) => setState((p) => ({ ...p, recipientPhone: v }))} />
         <CustomSelect label="Message Template" value={state.selectedTemplateId} options={templateOptions} onChange={handleSelectTemplate} />
+        {!props.orderId && props.customerId && props.attachStatementPdf && (
+          <div className="flex items-center justify-between p-2.5 rounded-md border border-border bg-muted/20">
+            <div className="flex items-center gap-2"><GoogleIcon name="picture_as_pdf" className="text-base text-destructive" /><div><p className="text-xs font-semibold">Filtered Statement PDF Attached</p><p className="text-[11px] text-muted-foreground">Includes selected invoices, dates &amp; ledger</p></div></div>
+          </div>
+        )}
         {props.orderId && (
           <div className="flex items-center justify-between p-2.5 rounded-md border border-border bg-muted/20">
             <div className="flex items-center gap-2"><GoogleIcon name="description" className="text-base text-primary" /><div><p className="text-xs font-semibold">Attach Invoice PDF (Optional)</p><p className="text-[11px] text-muted-foreground">Auto-generates Invoice-{props.invoiceNumber || "PDF"}.pdf</p></div></div>
