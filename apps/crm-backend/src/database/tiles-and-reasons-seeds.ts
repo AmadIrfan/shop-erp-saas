@@ -20,6 +20,8 @@ export const INITIAL_TILES = [
   { code: "messages", title: "Messages & Alerts", subtitle: "System Notices & Shifts", icon: "notifications", color: "cyan", size: "standard", route: "/messages", metricKey: "unreadMessagesCount", badgeType: "counter", order: 13, active: false },
   { code: "printer", title: "Thermal Printer", subtitle: "80mm ESC/POS Active", icon: "print", color: "teal", size: "standard", route: "/settings/printer", metricKey: "isPrinterConnected", badgeType: "status", order: 14, active: false },
   { code: "backups", title: "Cloud & Local Backup", subtitle: "Encrypted Daily & Delta Sync", icon: "backup", color: "emerald", size: "standard", route: "/settings/backups", metricKey: "isBackupConfigured", badgeType: "status", hotkey: "Alt+B", order: 15, active: true },
+  { code: "suppliers", title: "Suppliers & Vendors", subtitle: "Vendor Payables & Ledgers", icon: "factory", color: "indigo", size: "standard", route: "/suppliers", hotkey: "Alt+V", order: 16, active: true },
+  { code: "purchases", title: "Purchase Orders", subtitle: "Stock Receiving & GRN", icon: "inventory", color: "amber", size: "standard", route: "/purchases", hotkey: "Alt+U", order: 17, active: true },
 ];
 
 export const INITIAL_AUDIT_REASONS = [

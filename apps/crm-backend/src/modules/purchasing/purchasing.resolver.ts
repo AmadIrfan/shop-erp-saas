@@ -9,9 +9,19 @@ export class PurchasingResolver {
   @Query(() => [GraphQLJSON])
   async suppliers() { return await this.purchasingService.listSuppliers(); }
 
+  @Query(() => GraphQLJSON, { nullable: true })
+  async supplierDetail(@Args("supplierId") supplierId: string) {
+    return await this.purchasingService.supplierDetail(supplierId);
+  }
+
   @Mutation(() => GraphQLJSON)
   async saveSupplier(@Args("input", { type: () => GraphQLJSON }) input: Parameters<PurchasingService["upsertSupplier"]>[0]) {
     return await this.purchasingService.upsertSupplier(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async disableSupplier(@Args("supplierId") supplierId: string) {
+    return await this.purchasingService.removeSupplier(supplierId);
   }
 
   @Query(() => [GraphQLJSON])
@@ -23,12 +33,18 @@ export class PurchasingResolver {
   }
 
   @Mutation(() => GraphQLJSON)
+  async cancelPurchaseOrder(@Args("poId") poId: string) {
+    return await this.purchasingService.cancelPo(poId);
+  }
+
+  @Mutation(() => GraphQLJSON)
   async receivePurchaseOrder(
     @Args("poId") poId: string,
     @Args("items", { type: () => [GraphQLJSON] }) items: Array<{ poItemId: string; receiveQty: number }>,
-    @Args("performedBy", { type: () => GraphQLJSON }) performedBy: { id?: string; name: string; role?: string }
+    @Args("performedBy", { type: () => GraphQLJSON }) performedBy: { id?: string; name: string; role?: string },
+    @Args("updateCostPrice", { nullable: true }) updateCostPrice?: boolean
   ) {
-    return await this.purchasingService.receivePo(poId, items, performedBy);
+    return await this.purchasingService.receivePo(poId, items, performedBy, updateCostPrice ?? true);
   }
 
   @Mutation(() => GraphQLJSON)
@@ -36,8 +52,9 @@ export class PurchasingResolver {
     @Args("supplierId") supplierId: string,
     @Args("amount") amount: number,
     @Args("paymentMethod") paymentMethod: string,
-    @Args("notes", { nullable: true }) notes?: string
+    @Args("notes", { nullable: true }) notes?: string,
+    @Args("purchaseOrderId", { nullable: true }) purchaseOrderId?: string
   ) {
-    return await this.purchasingService.paySupplier(supplierId, amount, paymentMethod, notes);
+    return await this.purchasingService.paySupplier(supplierId, amount, paymentMethod, notes, purchaseOrderId);
   }
 }

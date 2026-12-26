@@ -78,12 +78,16 @@ export async function createPurchaseOrder(input: {
 export async function receivePurchaseOrder(
   poId: string,
   receivedItems: Array<{ poItemId: string; receiveQty: number }>,
-  performedBy: { id?: string; name: string; role?: string }
+  performedBy: { id?: string; name: string; role?: string },
+  updateCostPrice = true
 ) {
   await ensureDatabaseAndTablesExist();
   return await db.transaction(async (tx) => {
     const [po] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, poId)).limit(1);
     if (!po) throw new Error("Purchase order not found.");
+    if (po.status === "CANCELLED" || po.status === "RECEIVED") {
+      throw new Error(`Cannot receive items for a ${po.status} purchase order.`);
+    }
     const poItems = await tx.select().from(purchaseOrderItems).where(eq(purchaseOrderItems.purchaseOrderId, po.id));
 
     let receivedValue = 0;
@@ -105,7 +109,11 @@ export async function receivePurchaseOrder(
         const addInt = Math.ceil(delta);
         if (locStock) await tx.update(productLocationStock).set({ quantity: prevQty + addInt, updatedAt: new Date() }).where(eq(productLocationStock.id, locStock.id));
         else await tx.insert(productLocationStock).values({ productId: prod.id, locationId: po.storeLocationId, quantity: addInt });
-        await tx.update(products).set({ stockQuantity: prod.stockQuantity + addInt, costPrice: item.unitCost, updatedAt: new Date() }).where(eq(products.id, prod.id));
+        await tx.update(products).set({
+          stockQuantity: prod.stockQuantity + addInt,
+          ...(updateCostPrice ? { costPrice: item.unitCost } : {}),
+          updatedAt: new Date(),
+        }).where(eq(products.id, prod.id));
         await tx.insert(productActivities).values({
           productId: prod.id, actionType: "RESTOCK", fieldName: "stockQuantity", oldValue: String(prevQty), newValue: String(prevQty + addInt),
           reason: `PO Receive ${po.poNumber}`, performedById: performedBy.id, performedByName: performedBy.name, performedByRole: performedBy.role || "ADMIN", source: "MANUAL",
@@ -132,16 +140,49 @@ export async function receivePurchaseOrder(
   });
 }
 
-export async function recordSupplierPayment(supplierId: string, amount: number, paymentMethod: string, notes?: string) {
+export async function recordSupplierPayment(
+  supplierId: string,
+  amount: number,
+  paymentMethod: string,
+  notes?: string,
+  purchaseOrderId?: string
+) {
   await ensureDatabaseAndTablesExist();
   return await db.transaction(async (tx) => {
     const [sup] = await tx.select().from(suppliers).where(eq(suppliers.id, supplierId));
     if (!sup) throw new Error("Supplier not found.");
     const payAmt = Math.max(0, Number(amount) || 0);
+    if (payAmt <= 0) throw new Error("Payment amount must be greater than zero.");
     const nextPayable = Math.max(0, (Number(sup.currentPayable) || 0) - payAmt);
     await tx.update(suppliers).set({ currentPayable: nextPayable.toFixed(2), updatedAt: new Date() }).where(eq(suppliers.id, supplierId));
+
+    let remainingToAllocate = payAmt;
+    if (purchaseOrderId) {
+      const [po] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, purchaseOrderId)).limit(1);
+      if (po && po.supplierId === supplierId) {
+        const due = Math.max(0, Number(po.balanceDue) || 0);
+        const applied = Math.min(remainingToAllocate, due);
+        const nextPaid = (Number(po.paidAmount) || 0) + applied;
+        const nextDue = Math.max(0, (Number(po.total) || 0) - nextPaid);
+        await tx.update(purchaseOrders).set({ paidAmount: nextPaid.toFixed(2), balanceDue: nextDue.toFixed(2), updatedAt: new Date() }).where(eq(purchaseOrders.id, po.id));
+      }
+    } else {
+      const openPos = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.supplierId, supplierId)).orderBy(asc(purchaseOrders.createdAt));
+      for (const po of openPos) {
+        if (remainingToAllocate <= 0) break;
+        if (po.status === "CANCELLED") continue;
+        const due = Math.max(0, Number(po.balanceDue) || 0);
+        if (due <= 0) continue;
+        const applied = Math.min(remainingToAllocate, due);
+        const nextPaid = (Number(po.paidAmount) || 0) + applied;
+        const nextDue = Math.max(0, (Number(po.total) || 0) - nextPaid);
+        await tx.update(purchaseOrders).set({ paidAmount: nextPaid.toFixed(2), balanceDue: nextDue.toFixed(2), updatedAt: new Date() }).where(eq(purchaseOrders.id, po.id));
+        remainingToAllocate -= applied;
+      }
+    }
+
     const [entry] = await tx.insert(supplierLedger).values({
-      supplierId, transactionType: "PAYMENT", amount: payAmt.toFixed(2),
+      supplierId, purchaseOrderId: purchaseOrderId || null, transactionType: "PAYMENT", amount: payAmt.toFixed(2),
       runningPayable: nextPayable.toFixed(2), paymentMethod, notes: notes || "Supplier payment",
     }).returning();
     return entry;

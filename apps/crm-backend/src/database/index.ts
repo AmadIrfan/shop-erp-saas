@@ -73,6 +73,7 @@ export * from "./pos-queries";
 export * from "./pos-operations";
 export * from "./pos-returns";
 export * from "./purchasing-operations";
+export * from "./purchasing-queries";
 export * from "./pos-order-customer";
 export * from "./pos-customer-operations";
 export * from "./customer-operations";

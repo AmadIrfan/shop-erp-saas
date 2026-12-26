@@ -11,6 +11,8 @@ export const INITIAL_KEYBOARD_SHORTCUTS = [
   { actionCode: "NAV_SHORTCUTS", actionName: "Open Shortcut & Key Customization", keyCombination: "F10", category: "NAVIGATION", isEnabled: true, displayOrder: 9 },
   { actionCode: "NAV_FULFILLMENT", actionName: "Open Order Collection & Delivery Queue", keyCombination: "F11", category: "NAVIGATION", isEnabled: true, displayOrder: 10 },
   { actionCode: "NAV_CUSTOMERS", actionName: "Open Customers Directory", keyCombination: "Alt+K", category: "NAVIGATION", isEnabled: true, displayOrder: 11 },
+  { actionCode: "NAV_SUPPLIERS", actionName: "Open Suppliers & Vendors", keyCombination: "Alt+V", category: "NAVIGATION", isEnabled: true, displayOrder: 11 },
+  { actionCode: "NAV_PURCHASES", actionName: "Open Purchase Orders", keyCombination: "Alt+U", category: "NAVIGATION", isEnabled: true, displayOrder: 11 },
   { actionCode: "NAV_LOW_STOCK", actionName: "Open Low Stock Alerts & Restock", keyCombination: "Alt+L", category: "NAVIGATION", isEnabled: true, displayOrder: 12 },
   { actionCode: "NAV_REPORTS", actionName: "Open Daily Sales & Z-Report", keyCombination: "Alt+Z", category: "NAVIGATION", isEnabled: true, displayOrder: 13 },
   { actionCode: "NAV_SETTINGS_TAXES", actionName: "Open Taxes & Currencies Settings", keyCombination: "Alt+T", category: "NAVIGATION", isEnabled: true, displayOrder: 14 },

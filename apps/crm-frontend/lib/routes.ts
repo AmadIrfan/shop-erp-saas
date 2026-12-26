@@ -16,6 +16,7 @@ export const ROUTES = {
   REPORTS: "/reports",
   CUSTOMERS: "/customers",
   SUPPLIERS: "/suppliers",
+  SUPPLIER_DETAILS: (id: string) => `/suppliers/${id}`,
   PURCHASES: "/purchases",
   CATEGORIES: "/categories",
   UNITS: "/units",

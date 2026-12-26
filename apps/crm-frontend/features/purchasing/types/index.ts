@@ -38,3 +38,62 @@ export interface PurchaseOrderRecord {
   createdAt: string;
   items: PurchaseOrderItemRecord[];
 }
+
+export interface SupplierLedgerEntry {
+  id: string;
+  supplierId: string;
+  purchaseOrderId?: string | null;
+  poNumber?: string | null;
+  transactionType: string;
+  amount: string;
+  runningPayable: string;
+  paymentMethod?: string | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface SupplierDetailPayload {
+  supplier: SupplierRecord;
+  purchaseOrders: PurchaseOrderRecord[];
+  ledger: SupplierLedgerEntry[];
+}
+
+export interface SupplierFormValues {
+  name: string;
+  company: string;
+  phone: string;
+  email: string;
+  taxNumber: string;
+  address: string;
+  notes: string;
+}
+
+export interface SuppliersViewState {
+  suppliers: SupplierRecord[];
+  search: string;
+  isFormOpen: boolean;
+  editing: SupplierRecord | null;
+  payTarget: SupplierRecord | null;
+  disableTarget: SupplierRecord | null;
+}
+
+export type PoStatusFilter = "ALL" | "ORDERED" | "PARTIAL_RECEIVED" | "RECEIVED" | "CANCELLED";
+
+export interface PoDraftItem {
+  productId: string;
+  productName: string;
+  orderedQty: number;
+  unitCost: number;
+}
+
+export interface PurchasesViewState {
+  orders: PurchaseOrderRecord[];
+  search: string;
+  statusFilter: PoStatusFilter;
+  supplierFilter: string;
+  isCreateOpen: boolean;
+  detailOrder: PurchaseOrderRecord | null;
+  receiveTarget: PurchaseOrderRecord | null;
+  printOrder: PurchaseOrderRecord | null;
+  cancelTarget: PurchaseOrderRecord | null;
+}
