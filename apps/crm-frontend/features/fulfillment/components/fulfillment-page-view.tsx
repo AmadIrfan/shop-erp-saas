@@ -21,7 +21,7 @@ import { FulfillmentOrderRow } from "./fulfillment-order-row";
 import { FulfillmentHistoryDialog } from "./fulfillment-history-dialog";
 import type { PosOrderRecord, PosPaymentMethod, PosStoreInfo } from "@/features/pos/types";
 
-type StageKey = "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED";
+type StageKey = "ALL_ACTIVE" | "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED";
 
 interface FulfillmentState {
   orders: PosOrderRecord[];
@@ -34,6 +34,7 @@ interface FulfillmentState {
 }
 
 const STAGES: Array<{ key: StageKey; label: string }> = [
+  { key: "ALL_ACTIVE", label: "All Active" },
   { key: "TO_COLLECT", label: "To Collect" },
   { key: "COLLECTING", label: "Collecting" },
   { key: "READY_TO_DELIVER", label: "Ready to Deliver" },
@@ -53,7 +54,7 @@ export function FulfillmentPageView({
   const router = useRouter();
   const [state, setState] = React.useState<FulfillmentState>({
     orders: initialOrders.filter((o) => o.status !== "HOLD" && o.status !== "VOID"),
-    activeStage: "TO_COLLECT",
+    activeStage: "ALL_ACTIVE",
     search: "",
     paymentFilter: "ALL",
     customerFilter: "ALL",
@@ -71,7 +72,12 @@ export function FulfillmentPageView({
   const visibleOrders = React.useMemo(() => {
     const q = state.search.trim().toLowerCase();
     return state.orders.filter((o) => {
-      if ((o.fulfillmentStatus || "TO_COLLECT") !== state.activeStage) return false;
+      const st = o.fulfillmentStatus || "TO_COLLECT";
+      if (state.activeStage === "ALL_ACTIVE") {
+        if (st === "ARCHIVED") return false;
+      } else if (st !== state.activeStage) {
+        return false;
+      }
       const isPaid = o.paymentStatus === "PAID" || o.status === "COMPLETED";
       if (state.paymentFilter === "PAID" && !isPaid) return false;
       if (state.paymentFilter === "UNPAID" && isPaid) return false;
@@ -115,7 +121,9 @@ export function FulfillmentPageView({
       <Card className="p-2.5 bg-card border-border rounded-md space-y-2">
         <div className="flex flex-wrap gap-1.5 border-b border-border/60 pb-2">
           {STAGES.map((st) => {
-            const count = state.orders.filter((o) => (o.fulfillmentStatus || "TO_COLLECT") === st.key).length;
+            const count = st.key === "ALL_ACTIVE"
+              ? state.orders.filter((o) => (o.fulfillmentStatus || "TO_COLLECT") !== "ARCHIVED").length
+              : state.orders.filter((o) => (o.fulfillmentStatus || "TO_COLLECT") === st.key).length;
             return (
               <Button key={st.key} type="button" variant={state.activeStage === st.key ? "default" : "ghost"} size="sm" onClick={() => setState((p) => ({ ...p, activeStage: st.key }))}>
                 <span>{st.label}</span>
@@ -150,7 +158,7 @@ export function FulfillmentPageView({
               key={order.id}
               order={order}
               currencySymbol={sym}
-              activeStage={state.activeStage}
+              activeStage={(order.fulfillmentStatus || "TO_COLLECT") as "TO_COLLECT" | "COLLECTING" | "READY_TO_DELIVER" | "DELIVERED" | "ARCHIVED"}
               isExpanded={Boolean(state.expandedIds[order.id])}
               paymentMethods={paymentMethods}
               onToggleExpand={() => setState((p) => ({ ...p, expandedIds: { ...p.expandedIds, [order.id]: !p.expandedIds[order.id] } }))}

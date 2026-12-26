@@ -136,6 +136,23 @@ export async function createSalesReturn(input: SalesReturnInput) {
       });
     }
 
+    const totalSoldQty = origItems.reduce((s, i) => s + (Number(i.quantity) || 0), 0);
+    const prevReturnedQty = priorReturnItems.reduce((s, i) => s + (Number(i.quantity) || 0), 0);
+    const nowReturnedQty = prepared.reduce((s, p) => s + p.qty, 0);
+    const isFullReturn = prevReturnedQty + nowReturnedQty + 0.001 >= totalSoldQty;
+    const curBalance = Number(order.balanceDue) || 0;
+    const nextBalance = Math.max(0, curBalance - totalRefund);
+
+    await tx
+      .update(orders)
+      .set({
+        status: isFullReturn ? "RETURNED" : "PARTIALLY_RETURNED",
+        balanceDue: nextBalance.toFixed(2),
+        paymentStatus: nextBalance <= 0.01 && order.paymentStatus !== "PAID" ? "PAID" : order.paymentStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(orders.id, order.id));
+
     await tx.insert(auditLogs).values({
       category: "POS",
       action: "SALES_RETURN",

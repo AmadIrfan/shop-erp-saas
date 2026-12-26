@@ -95,17 +95,18 @@ async function seedInitialData(client: Client): Promise<void> {
     );
   }
 
-  // 5. Stock Locations (1 Main Shop + 3 Godowns)
+  // 5. Stock Locations (Main Store default only; user adds Warehouses in /stores)
   await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS "idx_stock_locations_code" ON "stock_locations"("code");`);
-  for (const sl of INITIAL_STOCK_LOCATIONS) {
-    await client.query(
-      `INSERT INTO stock_locations (code, name, type, description, is_default, display_order, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, true)
-       ON CONFLICT (code) DO UPDATE SET
-         name = EXCLUDED.name, type = EXCLUDED.type,
-         description = EXCLUDED.description, is_default = EXCLUDED.is_default, display_order = EXCLUDED.display_order`,
-      [sl.code, sl.name, sl.type, sl.description, sl.isDefault, sl.displayOrder]
-    );
+  const existingLocs = await client.query(`SELECT COUNT(*)::int AS cnt FROM "stock_locations"`);
+  if ((existingLocs.rows[0]?.cnt ?? 0) === 0) {
+    for (const sl of INITIAL_STOCK_LOCATIONS) {
+      await client.query(
+        `INSERT INTO stock_locations (code, name, type, description, is_default, display_order, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, true)
+         ON CONFLICT (code) DO NOTHING`,
+        [sl.code, sl.name, sl.type, sl.description, sl.isDefault, sl.displayOrder]
+      );
+    }
   }
 
   // 6. Cashier Keyboard Shortcuts (POS 10 Hotkeys)

@@ -20,7 +20,10 @@ export function InvoiceItemsTable({ items, currencySymbol, showCollectionStatus 
     { key: "unit", header: "Unit", render: (item) => <span className="font-mono text-muted-foreground">{item.unitSymbol} ({item.unitType})</span> },
     { key: "qty", header: "Qty", align: "right", render: (item) => <span className="font-mono">{Number(item.quantity)}</span> },
     { key: "rate", header: "Rate", align: "right", render: (item) => <span className="font-mono">{currencySymbol} {Number(item.unitPrice).toFixed(2)}</span> },
-    { key: "total", header: "Line Total", align: "right", render: (item) => <span className="font-mono font-semibold">{currencySymbol} {Number(item.lineTotal).toFixed(2)}</span> },
+    { key: "total", header: "Line Total", align: "right", render: (item) => {
+      const baseTotal = Number(item.quantity) * Number(item.unitPrice || 0);
+      return <span className="font-mono font-semibold">{currencySymbol} {(baseTotal > 0 ? baseTotal : Number(item.lineTotal)).toFixed(2)}</span>;
+    } },
   ];
 
   if (showCollectionStatus) {

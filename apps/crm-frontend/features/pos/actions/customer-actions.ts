@@ -103,6 +103,32 @@ export async function assignOrderCustomerAction(
   }
 }
 
+export async function fetchCustomerTradespersonLinksAction(personId: string): Promise<
+  ServerActionResult<{
+    linkedTradespeople: Array<{ id: string; name: string; tradeSpecialty: string }>;
+    availableTradespeople: Array<{ id: string; name: string; tradeSpecialty?: string | null }>;
+  }>
+> {
+  try {
+    const res = await apiClient.graphql<{
+      customerTradespersonLinks: {
+        linkedTradespeople: Array<{ id: string; name: string; tradeSpecialty: string }>;
+        availableTradespeople: Array<{ id: string; name: string; tradeSpecialty?: string | null }>;
+      };
+    }>(
+      `query CustomerTradespersonLinks($personId: String!) { customerTradespersonLinks(personId: $personId) }`,
+      { personId },
+      { silent: true }
+    );
+    if (!res.success || !res.data?.customerTradespersonLinks) {
+      return { success: false, error: !res.success ? res.error : "Failed to load tradespeople" };
+    }
+    return { success: true, data: res.data.customerTradespersonLinks };
+  } catch (error) {
+    return handleServerError(error, "Failed to load tradespeople");
+  }
+}
+
 export interface FulfillmentHistoryEntry {
   id: string;
   orderId: string;

@@ -54,6 +54,9 @@ export function FulfillmentOrderRow({
               {isPaid ? "Paid" : "Pay on Delivery"}
             </Badge>
             <Badge variant="outline" className="text-[10px] font-mono">
+              {activeStage.replace(/_/g, " ")}
+            </Badge>
+            <Badge variant="outline" className="text-[10px] font-mono">
               {currencySymbol} {Number(order.total).toFixed(2)}
             </Badge>
             <span className="text-[11px] font-mono text-muted-foreground">{formatLocalDateTime(order.createdAt)}</span>
@@ -88,7 +91,7 @@ export function FulfillmentOrderRow({
               Ready to Deliver
             </Button>
           )}
-          {activeStage === "READY_TO_DELIVER" && (
+          {activeStage !== "DELIVERED" && !isArchived && (
             <Button type="button" size="sm" onClick={() => onUpdateStage("DELIVERED")}>
               <GoogleIcon name="check_circle" className="text-sm" /><span>Mark Delivered</span>
             </Button>

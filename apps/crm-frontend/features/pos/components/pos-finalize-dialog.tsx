@@ -8,6 +8,7 @@ import { GoogleIcon } from "@/components/ui/google-icon";
 import { showToast } from "@/lib/toast";
 import { Input } from "@/components/ui/input";
 import { verifyUserPinAction } from "@/features/auth/actions";
+import { PosFinalizeTradespersonField } from "./pos-finalize-tradesperson-field";
 import { searchPosCustomersAction, upsertPosCustomerAction } from "../actions/customer-actions";
 import { PosFinalizePaymentSection } from "./pos-finalize-payment-section";
 import { PosFinalizeCustomerSection } from "./pos-finalize-customer-section";
@@ -28,7 +29,7 @@ export interface PosFinalizeDialogProps {
   onClose: () => void;
   onConfirm: (
     status: "COMPLETED" | "PENDING_PAYMENT",
-    payload: { payments: PosPaymentEntry[]; customerId?: string; customer: PosCustomerRecord | null; notes: string; autoPrint: boolean }
+    payload: { payments: PosPaymentEntry[]; customerId?: string; tradespersonId?: string; customer: PosCustomerRecord | null; notes: string; autoPrint: boolean }
   ) => Promise<void>;
 }
 
@@ -39,12 +40,14 @@ export function PosFinalizeDialog({
   const [state, setState] = React.useState<{
     step: 1 | 2; billingMode: "PAY_NOW" | "PAY_ON_DELIVERY"; selectedCode: string; amountInput: string;
     referenceInput: string; payments: PosPaymentEntry[]; customerSearch: string; searchResults: PosCustomerRecord[];
-    isSearching: boolean; customerId?: string; customerName: string; customerPhone: string;
+    isSearching: boolean; customerId?: string; tradespersonId?: string;
+    customerName: string; customerPhone: string;
     customerCnic: string; customerEmail: string; notes: string; managerPin: string; isSubmitting: boolean;
   }>({
     step: 1, billingMode: "PAY_NOW", selectedCode: paymentMethods[0]?.code || "CASH", amountInput: grandTotal.toFixed(2),
     referenceInput: "", payments: [], customerSearch: "", searchResults: [], isSearching: false,
-    customerId: initialCustomer?.id, customerName: initialCustomer?.name || "", customerPhone: initialCustomer?.phone || "",
+    customerId: initialCustomer?.id, tradespersonId: undefined,
+    customerName: initialCustomer?.name || "", customerPhone: initialCustomer?.phone || "",
     customerCnic: initialCustomer?.cnic || "", customerEmail: initialCustomer?.email || "", notes: initialNotes, managerPin: "", isSubmitting: false,
   });
 
@@ -53,9 +56,9 @@ export function PosFinalizeDialog({
     setState((p) => ({
       ...p, step: 1, billingMode: "PAY_NOW", selectedCode: paymentMethods[0]?.code || "CASH",
       amountInput: grandTotal.toFixed(2), referenceInput: "", payments: [], customerSearch: "", searchResults: [],
-      isSearching: false, customerId: initialCustomer?.id, customerName: initialCustomer?.name || "",
-      customerPhone: initialCustomer?.phone || "", customerCnic: initialCustomer?.cnic || "",
-      customerEmail: initialCustomer?.email || "", notes: initialNotes, isSubmitting: false,
+      isSearching: false, customerId: initialCustomer?.id, tradespersonId: undefined,
+      customerName: initialCustomer?.name || "", customerPhone: initialCustomer?.phone || "",
+      customerCnic: initialCustomer?.cnic || "", customerEmail: initialCustomer?.email || "", notes: initialNotes, isSubmitting: false,
     }));
   }, [isOpen, grandTotal, paymentMethods, initialCustomer, initialNotes]);
 
@@ -117,7 +120,7 @@ export function PosFinalizeDialog({
       resolvedCustomer = custRes.data;
     }
     setState((p) => ({ ...p, isSubmitting: true }));
-    await onConfirm(isPayLater || isPartial ? "PENDING_PAYMENT" : "COMPLETED", { payments: finalPayments, customerId: resolvedCustomer?.id || state.customerId, customer: resolvedCustomer, notes: state.notes, autoPrint });
+    await onConfirm(isPayLater || isPartial ? "PENDING_PAYMENT" : "COMPLETED", { payments: finalPayments, customerId: resolvedCustomer?.id || state.customerId, tradespersonId: state.tradespersonId, customer: resolvedCustomer, notes: state.notes, autoPrint });
     setState((p) => ({ ...p, isSubmitting: false }));
   };
 
@@ -170,8 +173,13 @@ export function PosFinalizeDialog({
             }
             uniquenessRule={customerUniquenessRule} onSearchChange={(q) => setState((p) => ({ ...p, customerSearch: q }))}
             onSelectCustomer={(c) => setState((p) => ({ ...p, customerId: c.id, customerName: c.name, customerPhone: c.phone || "", customerCnic: c.cnic || "", customerEmail: c.email || "", searchResults: [], customerSearch: "" }))}
-            onClearLinked={() => setState((p) => ({ ...p, customerId: undefined }))} onFieldChange={(field, val) => setState((p) => ({ ...p, [field]: val }))}
+            onClearLinked={() => setState((p) => ({ ...p, customerId: undefined, tradespersonId: undefined }))} onFieldChange={(field, val) => setState((p) => ({ ...p, [field]: val }))}
           />
+            <PosFinalizeTradespersonField
+              customerId={state.customerId}
+              value={state.tradespersonId}
+              onChange={(tpId) => setState((p) => ({ ...p, tradespersonId: tpId }))}
+            />
           </div>
         )}
         <DialogFooter className="gap-2">

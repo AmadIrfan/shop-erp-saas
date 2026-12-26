@@ -7,6 +7,7 @@ import {
   integer,
   boolean,
   jsonb,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { registers } from "./store";
@@ -29,6 +30,7 @@ export const customers = pgTable("customers", {
   cnic: text("cnic"),
   taxNumber: text("tax_number"),
   customerType: text("customer_type").notNull().default("INDIVIDUAL"),
+  tradeSpecialty: text("trade_specialty"),
   paymentTerms: text("payment_terms").notNull().default("DUE_ON_RECEIPT"),
   address: text("address"),
   shippingAddress: text("shipping_address"),
@@ -46,6 +48,26 @@ export const customers = pgTable("customers", {
 
 export type Customer = typeof customers.$inferSelect;
 export type NewCustomer = typeof customers.$inferInsert;
+
+export const customerTradespeople = pgTable(
+  "customer_tradespeople",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    tradespersonId: uuid("tradesperson_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    roleLabel: text("role_label"),
+    notes: text("notes"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uniq_customer_tradesperson").on(table.customerId, table.tradespersonId),
+  ]
+);
 
 // ==========================================
 // 1B. CUSTOMER KHATA (UDHAAR) LEDGER (UUID)
@@ -76,6 +98,7 @@ export const orders = pgTable("orders", {
   id: uuid("id").defaultRandom().primaryKey(),
   orderNumber: text("order_number").notNull().unique(),
   customerId: uuid("customer_id").references(() => customers.id),
+  tradespersonId: uuid("tradesperson_id").references(() => customers.id, { onDelete: "set null" }),
   cashierId: uuid("cashier_id").references(() => users.id),
   cashierName: text("cashier_name"),
   registerId: uuid("register_id").references(() => registers.id),

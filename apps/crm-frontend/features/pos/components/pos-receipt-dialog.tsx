@@ -74,13 +74,17 @@ export function PosReceiptDialog({ order, store, autoPrint, onClose }: PosReceip
               <span className="col-span-4 text-right">AMOUNT</span>
             </div>
             <div className="space-y-1">
-              {order.items.map((item, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-1 items-baseline">
-                  <span className="col-span-6 truncate">{item.productName}</span>
-                  <span className="col-span-2 text-right">{item.quantity}{item.unitSymbol ? ` ${item.unitSymbol}` : ""}</span>
-                  <span className="col-span-4 text-right font-semibold">{sym} {Number(item.lineTotal).toFixed(2)}</span>
-                </div>
-              ))}
+              {order.items.map((item, idx) => {
+                const baseTotal = Number(item.quantity) * Number(item.unitPrice || 0);
+                const displayAmt = baseTotal > 0 ? baseTotal : Number(item.lineTotal);
+                return (
+                  <div key={idx} className="grid grid-cols-12 gap-1 items-start">
+                    <span className="col-span-6 break-words leading-tight">{item.productName}</span>
+                    <span className="col-span-2 text-right whitespace-nowrap">{item.quantity}{item.unitSymbol ? ` ${item.unitSymbol}` : ""}</span>
+                    <span className="col-span-4 text-right font-semibold whitespace-nowrap">{sym} {displayAmt.toFixed(2)}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

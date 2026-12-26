@@ -15,6 +15,7 @@ export interface SaveCustomerProfileInput {
   cnic?: string;
   taxNumber?: string;
   customerType?: string;
+  tradeSpecialty?: string;
   paymentTerms?: string;
   email?: string;
   secondaryEmails?: string[];
@@ -39,6 +40,7 @@ export async function saveCustomerProfile(input: SaveCustomerProfileInput) {
   const cnic = input.cnic?.trim() || null;
   const taxNumber = input.taxNumber?.trim() || null;
   const customerType = input.customerType?.trim() || "INDIVIDUAL";
+  const tradeSpecialty = input.tradeSpecialty?.trim() || null;
   const paymentTerms = input.paymentTerms?.trim() || "DUE_ON_RECEIPT";
   const email = input.email?.trim() || null;
   const secondaryEmails = (input.secondaryEmails || []).map((e) => e.trim()).filter(Boolean);
@@ -77,7 +79,7 @@ export async function saveCustomerProfile(input: SaveCustomerProfileInput) {
     const [updated] = await db
       .update(customers)
       .set({
-        name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, taxNumber, customerType, paymentTerms, email, secondaryEmails,
+        name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, taxNumber, customerType, tradeSpecialty, paymentTerms, email, secondaryEmails,
         address, shippingAddress, tier, allowCredit, creditLimit, notes,
         updatedById: actor.id, updatedByName: actor.name, updatedByRole: actor.role,
         updatedAt: new Date(),
@@ -106,7 +108,7 @@ export async function saveCustomerProfile(input: SaveCustomerProfileInput) {
   const [created] = await db
     .insert(customers)
     .values({
-      name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, taxNumber, customerType, paymentTerms, email, secondaryEmails,
+      name, imageUrl, phone, secondaryPhones, whatsappNumber, cnic, taxNumber, customerType, tradeSpecialty, paymentTerms, email, secondaryEmails,
       address, shippingAddress, tier, allowCredit: allowCredit || openingBal > 0, creditLimit,
       currentBalance: openingBal.toFixed(2), notes,
       createdById: actor.id, createdByName: actor.name, createdByRole: actor.role, createdVia: source,

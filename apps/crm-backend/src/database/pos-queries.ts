@@ -1,6 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseAndTablesExist } from "./auto-migrate";
+import { getOrderReturns } from "./pos-returns";
 import {
   currencies,
   currencyDenominations,
@@ -57,7 +58,7 @@ export async function getOrderDetails(id: string) {
   const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   if (!order) throw new Error("Invoice not found");
 
-  const [items, payments, storeRow, customerRow] = await Promise.all([
+  const [items, payments, storeRow, customerRow, tradespersonRow, returns] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, id)),
     db.select().from(orderPayments).where(eq(orderPayments.orderId, id)),
     order.storeLocationId
@@ -66,13 +67,19 @@ export async function getOrderDetails(id: string) {
     order.customerId
       ? db.select().from(customers).where(eq(customers.id, order.customerId)).limit(1)
       : Promise.resolve([]),
+    order.tradespersonId
+      ? db.select().from(customers).where(eq(customers.id, order.tradespersonId)).limit(1)
+      : Promise.resolve([]),
+    getOrderReturns(id),
   ]);
 
   return {
     ...order,
     storeName: storeRow[0]?.name || "Store",
     customer: customerRow[0] || null,
+    tradesperson: tradespersonRow[0] || null,
     items,
     payments,
+    returns,
   };
 }

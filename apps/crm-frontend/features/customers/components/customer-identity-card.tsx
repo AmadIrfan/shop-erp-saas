@@ -5,10 +5,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { FormikInput } from "@/components/ui/formik-field";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { LabeledField } from "@/components/ui/labeled-field";
 import { OptionButtonGroup } from "@/components/ui/option-button-group";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { uploadLocalMediaDataUrl } from "@/lib/media-upload";
-import { CUSTOMER_TIER_OPTIONS } from "../constants";
+import { CUSTOMER_TIER_OPTIONS, TRADE_SPECIALTY_OPTIONS } from "../constants";
 import type { CustomerFormValues } from "../types";
 
 export interface CustomerIdentityCardProps {
@@ -57,7 +59,7 @@ export function CustomerIdentityCard({ values, setFieldValue }: CustomerIdentity
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
         <div className="space-y-1.5">
           <label className="text-[11px] font-semibold text-foreground block">Customer Type</label>
           <div className="flex items-center gap-4 h-9 px-3 rounded-md border border-border bg-muted/20">
@@ -82,6 +84,13 @@ export function CustomerIdentityCard({ values, setFieldValue }: CustomerIdentity
           </div>
         </div>
         <OptionButtonGroup label="Customer Tier" value={values.tier} options={CUSTOMER_TIER_OPTIONS} columns={3} onChange={(v) => void setFieldValue("tier", v)} />
+        <LabeledField label="Trade / Profession" optional>
+          <CustomSelect
+            value={values.tradeSpecialty || ""}
+            options={TRADE_SPECIALTY_OPTIONS}
+            onChange={(v) => void setFieldValue("tradeSpecialty", v)}
+          />
+        </LabeledField>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

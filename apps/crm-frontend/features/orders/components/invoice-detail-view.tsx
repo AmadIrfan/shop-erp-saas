@@ -15,6 +15,7 @@ import { formatLocalDateTime } from "@/lib/date-utils";
 import { ROUTES } from "@/lib/routes";
 import { InvoiceItemsTable } from "./invoice-items-table";
 import { InvoicePaymentsTable } from "./invoice-payments-table";
+import { InvoiceReturnsCard } from "./invoice-returns-card";
 import { CollectInstallmentDialog } from "./collect-installment-dialog";
 import { AssignCustomerDialog } from "./assign-customer-dialog";
 import { ReturnOrderDialog } from "./return-order-dialog";
@@ -35,6 +36,8 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
   const showWhatsapp = canSendWhatsapp(isWhatsappConnected, order.customer?.whatsappNumber);
   const paidAmt = Number(order.paidAmount) > 0 ? Number(order.paidAmount) : order.paymentStatus === "PAID" ? Number(order.total) : 0;
   const balanceDue = Number(order.balanceDue) > 0 ? Number(order.balanceDue) : Math.max(0, Number(order.total) - paidAmt);
+  const returnedTotal = (order.returns || []).reduce((s, r) => s + (Number(r.totalRefund) || 0), 0);
+  const netAfterReturns = Math.max(0, Number(order.total) - returnedTotal);
 
   const summaryText = formatWhatsappInvoiceTable(order, store);
 
@@ -59,7 +62,7 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
               <span>Collect Installment</span>
             </Button>
           )}
-          {order.status !== "VOID" && order.status !== "HOLD" && (
+          {order.status !== "VOID" && order.status !== "HOLD" && order.status !== "RETURNED" && (
             <Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, isReturnOpen: true }))}>
               <GoogleIcon name="assignment_return" className="text-sm text-amber-600" />
               <span>Return / Credit</span>
@@ -101,6 +104,14 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
           ) : (
             <p className="text-xs text-muted-foreground">Walk-in Customer</p>
           )}
+          {order.tradesperson && (
+            <div className="pt-2 mt-2 border-t border-border/60 text-xs flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Ordered By:</span>
+              <Button type="button" variant="ghost" size="sm" onClick={() => router.push(ROUTES.CUSTOMER_DETAILS(order.tradesperson!.id))} className="h-auto p-0 font-semibold text-primary">
+                {order.tradesperson.name} ({order.tradesperson.tradeSpecialty || "CONTRACTOR"})
+              </Button>
+            </div>
+          )}
         </Card>
 
         <Card className="lg:col-span-8 p-3.5 bg-card border-border rounded-md space-y-2.5">
@@ -125,11 +136,15 @@ export function InvoiceDetailView({ order, store }: InvoiceDetailViewProps) {
               <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>-{sym} {Number(order.discount).toFixed(2)}</span></div>
               <div className="flex justify-between font-bold text-sm pt-1 border-t border-border"><span>Total</span><span className="text-primary">{sym} {Number(order.total).toFixed(2)}</span></div>
               <div className="flex justify-between text-emerald-600"><span>Paid</span><span>{sym} {paidAmt.toFixed(2)}</span></div>
+              {returnedTotal > 0 && <div className="flex justify-between text-amber-600"><span>Returned / Credited</span><span>-{sym} {returnedTotal.toFixed(2)}</span></div>}
+              {returnedTotal > 0 && <div className="flex justify-between font-bold text-foreground border-t border-border/60 pt-1"><span>Net After Returns</span><span>{sym} {netAfterReturns.toFixed(2)}</span></div>}
               {balanceDue > 0.01 && <div className="flex justify-between font-bold text-amber-600"><span>Remaining Due</span><span>{sym} {balanceDue.toFixed(2)}</span></div>}
             </div>
           </div>
         </Card>
       </div>
+
+      <InvoiceReturnsCard returns={order.returns || []} currencySymbol={sym} />
 
       <PosReceiptDialog order={state.isPrintOpen ? order : null} store={store} onClose={() => setState((p) => ({ ...p, isPrintOpen: false }))} />
       <CollectInstallmentDialog isOpen={state.isCollectOpen} orderId={order.id} orderNumber={order.orderNumber} balanceDue={balanceDue} currencySymbol={sym} onClose={() => setState((p) => ({ ...p, isCollectOpen: false }))} onCollected={() => router.refresh()} />

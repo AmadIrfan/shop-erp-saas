@@ -9,13 +9,8 @@ import { generate10DigitInvoiceNumber } from "./pos-customer-operations";
 import { syncInvoiceBalanceAndActivityTx } from "./pos-partial-ledger";
 
 export interface PosOrderItemInput {
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitType: "PRIMARY" | "LOOSE";
-  unitSymbol: string;
-  unitPrice: number;
-  taxRate?: number;
+  productId: string; productName: string; quantity: number;
+  unitType: "PRIMARY" | "LOOSE"; unitSymbol: string; unitPrice: number; taxRate?: number;
 }
 
 export interface PosOrderPaymentInput {
@@ -28,6 +23,7 @@ export interface CreatePosOrderInput {
   heldOrderId?: string;
   storeLocationId: string;
   customerId?: string;
+  tradespersonId?: string;
   draftTitle?: string;
   status: "COMPLETED" | "PENDING_PAYMENT" | "HOLD";
   discount?: number;
@@ -89,7 +85,7 @@ export async function createPosOrder(input: CreatePosOrderInput) {
       const [updated] = await tx
         .update(orders)
         .set({
-          storeLocationId: input.storeLocationId, customerId: input.customerId || null,
+          storeLocationId: input.storeLocationId, customerId: input.customerId || null, tradespersonId: input.tradespersonId || null,
           draftTitle: resolvedDraftTitle, subtotal: subtotal.toFixed(2), tax: taxTotal.toFixed(2),
           discount: discount.toFixed(2), total: total.toFixed(2), paidAmount: paidAmount.toFixed(2),
           balanceDue: balanceDue.toFixed(2), amountTendered: tendered.toFixed(2),
@@ -103,13 +99,13 @@ export async function createPosOrder(input: CreatePosOrderInput) {
       const [created] = await tx
         .insert(orders)
         .values({
-          orderNumber: generatedNumber!, storeLocationId: input.storeLocationId, customerId: input.customerId || null,
+          orderNumber: generatedNumber!, storeLocationId: input.storeLocationId, customerId: input.customerId || null, tradespersonId: input.tradespersonId || null,
           cashierId: input.performedBy.id || null, draftTitle: resolvedDraftTitle,
           cashierName: input.performedBy.name, subtotal: subtotal.toFixed(2), tax: taxTotal.toFixed(2),
           discount: discount.toFixed(2), total: total.toFixed(2), paidAmount: paidAmount.toFixed(2),
           balanceDue: balanceDue.toFixed(2), amountTendered: tendered.toFixed(2),
           changeGiven: changeGiven.toFixed(2), status: input.status, paymentStatus, fulfillmentStatus,
-          paymentMethod: primaryMethod, notes: input.notes || null,
+          paymentMethod: primaryMethod, notes: input.notes || null, createdAt: new Date(),
         })
         .returning();
       savedOrder = created;

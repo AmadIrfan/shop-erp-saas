@@ -14,6 +14,7 @@ export interface CustomerDirectoryItem {
   shippingAddress?: string | null;
   taxNumber?: string | null;
   customerType?: string;
+  tradeSpecialty?: string | null;
   paymentTerms?: string;
   tier: string;
   allowCredit?: boolean;
@@ -80,12 +81,43 @@ export interface CustomerPaymentFormValues {
   notes: string;
 }
 
+export interface LinkedTradespersonItem {
+  linkId: string;
+  id: string;
+  name: string;
+  phone?: string | null;
+  tradeSpecialty: string;
+  notes?: string | null;
+}
+
+export interface LinkedClientItem {
+  linkId: string;
+  id: string;
+  name: string;
+  phone?: string | null;
+  roleLabel?: string | null;
+  ordersCount: number;
+  totalVolume: string;
+}
+
+export interface TradespersonOption {
+  id: string;
+  name: string;
+  phone?: string | null;
+  tradeSpecialty?: string | null;
+}
+
 export interface CustomerDetailsPayload {
   customer: CustomerDirectoryItem;
   invoices: PosOrderRecord[];
   activities?: CustomerActivityRecord[];
   messageLogs?: CustomerMessageLogRecord[];
   ledgerEntries?: CustomerLedgerEntryRecord[];
+  linkedTradespeople?: LinkedTradespersonItem[];
+  linkedClients?: LinkedClientItem[];
+  availableTradespeople?: TradespersonOption[];
+  referredOrdersCount?: number;
+  referredTotalVolume?: string;
 }
 
 export interface CustomerFormValues {
@@ -103,6 +135,7 @@ export interface CustomerFormValues {
   shippingAddress: string;
   taxNumber: string;
   customerType: "INDIVIDUAL" | "BUSINESS";
+  tradeSpecialty?: string;
   paymentTerms: "DUE_ON_RECEIPT" | "NET_7" | "NET_15" | "NET_30";
   tier: "Regular" | "VIP" | "Wholesale";
   allowCredit: boolean;

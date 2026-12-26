@@ -103,7 +103,7 @@ export function usePosHandlers(
   const submitOrder = useCallback(
     async (
       status: "COMPLETED" | "PENDING_PAYMENT" | "HOLD",
-      overrides?: { payments?: PosPaymentEntry[]; customerId?: string; customer?: PosCustomerRecord | null; notes?: string; autoPrint?: boolean }
+      overrides?: { payments?: PosPaymentEntry[]; customerId?: string; tradespersonId?: string; customer?: PosCustomerRecord | null; notes?: string; autoPrint?: boolean }
     ) => {
       if (status !== "HOLD" && !state.cart.length) { showToast.error("Add at least one item to the invoice."); return; }
       if (!state.storeLocationId) { showToast.error("No active store configured."); return; }
@@ -117,7 +117,7 @@ export function usePosHandlers(
       const res = await apiClient.execute(
         () => createPosOrderAction({
           heldOrderId: state.heldOrderId, storeLocationId: state.storeLocationId,
-          customerId: overrides?.customerId ?? state.customerId, draftTitle: state.draftTitle || undefined,
+          customerId: overrides?.customerId ?? state.customerId, tradespersonId: overrides?.tradespersonId, draftTitle: state.draftTitle || undefined,
           status, discount: state.discount, notes: (overrides?.notes ?? state.invoiceNotes) || undefined,
           items: state.cart.map((c) => ({
             productId: c.productId, productName: c.productName, quantity: c.quantity,

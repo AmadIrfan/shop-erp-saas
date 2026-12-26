@@ -58,6 +58,7 @@ export async function createPosOrderAction(input: {
   heldOrderId?: string;
   storeLocationId: string;
   customerId?: string;
+  tradespersonId?: string;
   draftTitle?: string;
   status: "COMPLETED" | "PENDING_PAYMENT" | "HOLD";
   discount?: number;

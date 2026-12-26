@@ -34,6 +34,7 @@ export function CustomerFormDialog({ isOpen, editingCustomer, existingCustomers 
         cnic: editingCustomer.cnic || "",
         taxNumber: editingCustomer.taxNumber || "",
         customerType: (editingCustomer.customerType as CustomerFormValues["customerType"]) || "INDIVIDUAL",
+        tradeSpecialty: editingCustomer.tradeSpecialty || "",
         paymentTerms: (editingCustomer.paymentTerms as CustomerFormValues["paymentTerms"]) || "DUE_ON_RECEIPT",
         email: editingCustomer.email || "",
         secondaryEmails: editingCustomer.secondaryEmails || [],

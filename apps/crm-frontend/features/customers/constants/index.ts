@@ -14,6 +14,16 @@ export const CUSTOMER_TYPE_OPTIONS = [
   { value: "BUSINESS" as const, label: "Business", icon: "business" },
 ];
 
+export const TRADE_SPECIALTY_OPTIONS = [
+  { value: "", label: "None / Regular Customer" },
+  { value: "CARPENTER", label: "Carpenter" },
+  { value: "PLUMBER", label: "Plumber" },
+  { value: "ELECTRICIAN", label: "Electrician" },
+  { value: "CONTRACTOR", label: "Contractor" },
+  { value: "MASON", label: "Mason" },
+  { value: "PAINTER", label: "Painter" },
+];
+
 export const PAYMENT_TERMS_OPTIONS = [
   { value: "DUE_ON_RECEIPT", label: "Due on Receipt" },
   { value: "NET_7", label: "Net 7 Days" },
@@ -49,6 +59,7 @@ export const INITIAL_CUSTOMER_FORM: CustomerFormValues = {
   shippingAddress: "",
   taxNumber: "",
   customerType: "INDIVIDUAL",
+  tradeSpecialty: "",
   paymentTerms: "DUE_ON_RECEIPT",
   tier: "Regular",
   allowCredit: false,

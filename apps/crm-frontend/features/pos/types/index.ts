@@ -124,6 +124,8 @@ export interface PosOrderRecord {
   draftTitle?: string | null;
   customerId?: string | null;
   customer?: PosCustomerRecord | null;
+  tradespersonId?: string | null;
+  tradesperson?: { id: string; name: string; phone?: string | null; tradeSpecialty?: string | null } | null;
   notes?: string | null;
   createdAt: string;
   items: Array<{
@@ -147,5 +149,21 @@ export interface PosOrderRecord {
     collectedByName?: string | null;
     notes?: string | null;
     createdAt?: string;
+  }>;
+  returns?: Array<{
+    id: string;
+    returnNumber: string;
+    refundMethod: string;
+    totalRefund: string | number;
+    reason?: string | null;
+    performedByName?: string | null;
+    createdAt: string;
+    items: Array<{
+      id: string;
+      productName: string;
+      quantity: string | number;
+      unitPrice: string | number;
+      lineRefund: string | number;
+    }>;
   }>;
 }

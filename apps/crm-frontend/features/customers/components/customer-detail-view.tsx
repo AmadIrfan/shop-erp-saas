@@ -16,6 +16,7 @@ import { fetchCustomerDetailsAction } from "../actions";
 import { CUSTOMER_DETAIL_SECTION_OPTIONS } from "../constants";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { CustomerCreditRail } from "./customer-credit-rail";
+import { CustomerTradespeopleCard } from "./customer-tradespeople-card";
 import { CustomerSalesChart } from "./customer-sales-chart";
 import { CustomerPendingBillDialog } from "./customer-pending-bill-dialog";
 import { CustomerPaymentDialog } from "./customer-payment-dialog";
@@ -88,6 +89,17 @@ export function CustomerDetailView({ initialData, store, paymentMethods = [] }: 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
         <div className="lg:col-span-4 space-y-2.5">
           <CustomerCreditRail customer={customer} currencySymbol={sym} />
+          <CustomerTradespeopleCard
+            customerId={customer.id}
+            tradeSpecialty={customer.tradeSpecialty}
+            linkedTradespeople={state.data.linkedTradespeople || []}
+            linkedClients={state.data.linkedClients || []}
+            availableTradespeople={state.data.availableTradespeople || []}
+            referredOrdersCount={state.data.referredOrdersCount}
+            referredTotalVolume={state.data.referredTotalVolume}
+            currencySymbol={sym}
+            onUpdated={reloadDetails}
+          />
           <div className="grid grid-cols-2 gap-2">
             <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Pending Balance</p><p className={`text-sm font-bold font-mono tabular-nums mt-0.5 ${currentBalance > 0 ? "text-amber-600" : "text-emerald-600"}`}>{sym} {currentBalance.toFixed(2)}</p>{availableCredit !== null && <p className="text-[10px] font-mono text-muted-foreground">Avail: {sym} {availableCredit.toFixed(0)} / {creditLimit.toFixed(0)}</p>}</div><GoogleIcon name="account_balance_wallet" className="text-base text-amber-600" /></Card>
             <Card className="p-2.5 bg-card border-border rounded-md flex items-center justify-between"><div><p className="text-[10px] text-muted-foreground uppercase font-semibold">Total Sales</p><p className="text-sm font-bold font-mono text-primary tabular-nums mt-0.5">{sym} {totalSales.toFixed(2)}</p></div><GoogleIcon name="payments" className="text-base text-primary/70" /></Card>

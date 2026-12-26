@@ -138,4 +138,37 @@ export class PosResolver {
   ) {
     return await this.posService.assignCustomer(orderId, customerId, performedBy);
   }
+
+  @Query(() => GraphQLJSON)
+  async tradespeopleDirectory() {
+    return await this.posService.listTradespeople();
+  }
+
+  @Query(() => GraphQLJSON)
+  async customerTradespersonLinks(@Args("personId") personId: string) {
+    return await this.posService.getTradespersonLinks(personId);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async linkCustomerTradesperson(
+    @Args("input", { type: () => GraphQLJSON }) input: { customerId: string; tradespersonId: string; roleLabel?: string; notes?: string }
+  ) {
+    return await this.posService.linkTradesperson(input);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async unlinkCustomerTradesperson(
+    @Args("customerId") customerId: string,
+    @Args("tradespersonId") tradespersonId: string
+  ) {
+    return await this.posService.unlinkTradesperson(customerId, tradespersonId);
+  }
+
+  @Mutation(() => GraphQLJSON)
+  async assignOrderTradesperson(
+    @Args("orderId") orderId: string,
+    @Args("tradespersonId", { nullable: true }) tradespersonId?: string
+  ) {
+    return await this.posService.assignTradesperson(orderId, tradespersonId);
+  }
 }

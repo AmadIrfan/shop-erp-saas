@@ -48,31 +48,10 @@ export const INITIAL_SETUP_VALUES: SetupFormValues = {
   stockLocations: [
     {
       code: "MAIN_SHOP",
-      name: "Main Shop / Billing Counter",
+      name: "Main Store / Billing Counter",
       type: "FRONT_DISPLAY",
       isDefault: true,
       description: "Primary sales counter and customer-facing product display",
-    },
-    {
-      code: "GODOWN_1",
-      name: "Godown 1 (Bulk & Heavy Stock)",
-      type: "STORE_ROOM",
-      isDefault: false,
-      description: "Pipes, steel bars, sanitary fittings & heavy bulk cartons",
-    },
-    {
-      code: "GODOWN_2",
-      name: "Godown 2 (Hardware & Tools)",
-      type: "STORE_ROOM",
-      isDefault: false,
-      description: "Fasteners, electrical supplies, cables & boxed power tools",
-    },
-    {
-      code: "GODOWN_3",
-      name: "Godown 3 (Paints & Solvents)",
-      type: "STORE_ROOM",
-      isDefault: false,
-      description: "Enamels, distempers, primers, thinners & chemical drums",
     },
   ],
   keyboardShortcuts: [

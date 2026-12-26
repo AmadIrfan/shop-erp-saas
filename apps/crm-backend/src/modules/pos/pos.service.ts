@@ -22,6 +22,11 @@ import {
   getGlobalActivityFeed,
   addCustomerPendingBill,
   recordCustomerPayment,
+  linkCustomerTradesperson,
+  unlinkCustomerTradesperson,
+  listTradespeopleDirectory,
+  getTradespersonConnections,
+  assignOrderTradesperson,
   type CreatePosOrderInput,
   type UpsertPosCustomerInput,
   type SaveCustomerProfileInput,
@@ -143,5 +148,25 @@ export class PosService {
 
   async getGlobalActivities(moduleFilter?: string) {
     return await getGlobalActivityFeed(moduleFilter);
+  }
+
+  async linkTradesperson(input: { customerId: string; tradespersonId: string; roleLabel?: string; notes?: string }) {
+    return await linkCustomerTradesperson(input);
+  }
+
+  async unlinkTradesperson(customerId: string, tradespersonId: string) {
+    return await unlinkCustomerTradesperson(customerId, tradespersonId);
+  }
+
+  async listTradespeople() {
+    return await listTradespeopleDirectory();
+  }
+
+  async getTradespersonLinks(personId: string) {
+    return await getTradespersonConnections(personId);
+  }
+
+  async assignTradesperson(orderId: string, tradespersonId?: string) {
+    return await assignOrderTradesperson(orderId, tradespersonId || null);
   }
 }
