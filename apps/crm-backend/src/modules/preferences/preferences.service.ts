@@ -3,6 +3,9 @@ import { RedisCacheService } from "@/common/redis-cache.service";
 import {
   getUserDashboardPreferences,
   saveUserDashboardPreferences,
+  getUserCompletedTours,
+  markUserTourCompleted,
+  resetUserTours,
   getDatabaseKeyboardShortcuts,
   updateDatabaseKeyboardShortcut,
   resetDatabaseKeyboardShortcuts,
@@ -26,6 +29,19 @@ export class PreferencesService {
 
   async saveDashboardTileIds(tileIds: string[], userId?: string) {
     const success = await saveUserDashboardPreferences(tileIds, userId);
+    return { success };
+  }
+
+  async getCompletedTours(userId?: string) {
+    return await getUserCompletedTours(userId);
+  }
+
+  async markTourCompleted(tourId: string, userId?: string) {
+    return await markUserTourCompleted(tourId, userId);
+  }
+
+  async resetAllTours(userId?: string) {
+    const success = await resetUserTours(userId);
     return { success };
   }
 

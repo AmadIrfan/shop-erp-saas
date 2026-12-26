@@ -12,6 +12,7 @@ import { FormikInput } from "@/components/ui/formik-field";
 import { LabeledField } from "@/components/ui/labeled-field";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { apiClient } from "@/lib/api-client";
+import { resetAllToursAction } from "@/features/tour";
 import { updateMyProfileAction } from "../actions";
 
 const profileSchema = Yup.object({
@@ -89,6 +90,32 @@ export function SettingsProfileView({ user }: SettingsProfileViewProps) {
             </Form>
           )}
         </Formik>
+      </Card>
+
+      <Card className="p-4 bg-card border-border rounded-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <GoogleIcon name="help_outline" className="text-primary text-base" />
+            Guided Tours &amp; Onboarding
+          </h3>
+          <p className="text-xs text-muted-foreground mt-1">
+            Reset completed walkthroughs so interactive tours auto-start again on Dashboard, POS, Customers, and Collection.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            void apiClient.execute(() => resetAllToursAction(), {
+              loadingMessage: "Resetting tours...",
+              successMessage: "All guided tours reset",
+            })
+          }
+        >
+          <GoogleIcon name="restart_alt" className="text-sm" />
+          <span>Reset All Tours</span>
+        </Button>
       </Card>
     </div>
   );

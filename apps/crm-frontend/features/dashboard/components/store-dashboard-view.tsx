@@ -8,6 +8,7 @@ import { ConfigureWidgetsDialog } from "./configure-widgets-dialog";
 import { DashboardTrashDialog } from "./dashboard-trash-dialog";
 import { Button } from "@/components/ui/button";
 import { AppIcon } from "@/components/ui/app-icon";
+import { AppTourOverlay, TourTriggerButton, useAppTour } from "@/features/tour";
 import { useDashboardHandlers } from "../handlers/use-dashboard-handlers";
 
 export interface StoreDashboardViewProps {
@@ -35,19 +36,23 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
   } = useDashboardHandlers({ initialTileIds });
 
   const currencySymbol = state.store?.currencySymbol || "Rs";
+  const tour = useAppTour("dashboard");
 
   return (
     <div className="max-w-5xl mx-auto w-full py-3 space-y-3">
       {/* 1. Search & Overview Status Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <DashboardSearchBar
-          value={state.searchFilter}
-          onChange={handleSearchChange}
-          filteredCount={visibleTiles.length}
-          totalCount={state.allTiles.length}
-        />
+        <div data-tour="dashboard-search" className="w-full sm:w-auto flex-1">
+          <DashboardSearchBar
+            value={state.searchFilter}
+            onChange={handleSearchChange}
+            filteredCount={visibleTiles.length}
+            totalCount={state.allTiles.length}
+          />
+        </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <TourTriggerButton onClick={tour.startTour} />
           <Button
             type="button"
             variant="outline"
@@ -64,6 +69,7 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
             type="button"
             variant="outline"
             size="sm"
+            data-tour="dashboard-customize"
             onClick={handleOpenConfigure}
             className="text-xs h-8 rounded-md gap-1.5 border-border hover:bg-primary/10 hover:border-primary/40 cursor-pointer"
           >
@@ -74,14 +80,16 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
       </div>
 
       {/* 2. Seamless Windows 8 Metro Grid with [+] Add Tiles */}
-      <DashboardMetroGrid
-        tiles={visibleTiles}
-        metrics={state.metrics}
-        currencySymbol={currencySymbol}
-        isLoading={state.isLoading}
-        onTileClick={handleTileClick}
-        onOpenConfigure={handleOpenConfigure}
-      />
+      <div data-tour="dashboard-grid">
+        <DashboardMetroGrid
+          tiles={visibleTiles}
+          metrics={state.metrics}
+          currencySymbol={currencySymbol}
+          isLoading={state.isLoading}
+          onTileClick={handleTileClick}
+          onOpenConfigure={handleOpenConfigure}
+        />
+      </div>
 
       {/* 3. Bottom-Left In-Progress Notifications (shown only when triggered) */}
       <DashboardInProgressWidget
@@ -111,6 +119,8 @@ export function StoreDashboardView({ initialTileIds }: StoreDashboardViewProps) 
         isOpen={state.isTrashOpen}
         onClose={handleCloseTrash}
       />
+
+      <AppTourOverlay isOpen={tour.isOpen} steps={tour.steps} stepIndex={tour.stepIndex} onNext={tour.nextStep} onPrev={tour.prevStep} onSkip={tour.skipTour} />
     </div>
   );
 }

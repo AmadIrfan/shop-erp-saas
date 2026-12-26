@@ -44,7 +44,7 @@ export function PosInvoicePanel({
   return (
     <Card className="p-3.5 bg-card border-border rounded-md space-y-2.5">
       {cartSessions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 border-b border-border/60 pb-2">
+        <div data-tour="pos-carts" className="flex flex-wrap items-center gap-1 border-b border-border/60 pb-2">
           {cartSessions.map((s) => {
             const isActive = s.id === activeCartId;
             const count = isActive ? cart.length : s.cart.length;

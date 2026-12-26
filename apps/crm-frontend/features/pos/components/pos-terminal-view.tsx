@@ -15,6 +15,7 @@ import { PosReceiptDialog } from "./pos-receipt-dialog";
 import { PosSearchDialog } from "./pos-search-dialog";
 import { PosQuantityDialog } from "./pos-quantity-dialog";
 import { PosDiscardDialog } from "./pos-discard-dialog";
+import { AppTourOverlay, useAppTour } from "@/features/tour";
 import type { CategoryItem, ProductItem } from "@/features/products/types";
 import type { PosMetadataPayload, PosOrderRecord } from "../types";
 
@@ -45,6 +46,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
 
   const activeTax = metadata.defaultTaxRule || metadata.taxRules?.find((t) => t.isDefault) || null;
   const activeTaxRate = activeTax ? Number(activeTax.rate) || 0 : 0;
+  const tour = useAppTour("pos");
   const { addProductToCart, handleScanSubmit, saveDraftSilent, submitOrder, discardCurrentInvoice } = usePosHandlers(state, setState, products, refreshCatalog, activeTaxRate);
   const { subtotal, taxTotal, grandTotal, taxLabel } = useMemo(() => computePosTotals(state.cart, state.discount, activeTax), [state.cart, state.discount, activeTax]);
 
@@ -82,9 +84,10 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
 
   useEffect(() => {
     const savedId = typeof window !== "undefined" ? localStorage.getItem(POS_ACTIVE_DRAFT_STORAGE_KEY) : null;
-    if (!savedId) return;
-    const found = initialHeldOrders.find((o) => o.id === savedId);
-    if (found) loadDraftIntoState(found);
+    const found = savedId ? initialHeldOrders.find((o) => o.id === savedId) : null;
+    if (!found) return;
+    const timer = setTimeout(() => loadDraftIntoState(found), 0);
+    return () => clearTimeout(timer);
   }, [initialHeldOrders, loadDraftIntoState]);
 
   useEffect(() => {
@@ -140,7 +143,7 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
         cartEmpty={state.cart.length === 0} canSaveDraft={state.cart.length > 0 || Boolean(state.draftTitle.trim())}
         onNewInvoice={resetNewDraft} onRequestDiscard={() => setState((p) => ({ ...p, isDiscardDialogOpen: true }))} onOpenHeld={() => setState((p) => ({ ...p, isHeldDialogOpen: true }))}
         onSaveDraft={() => void submitOrder("HOLD")} onPrintPreview={handlePrintPreview}
-        onOpenFinalize={() => setState((p) => ({ ...p, isFinalizeDialogOpen: true }))}
+        onOpenFinalize={() => setState((p) => ({ ...p, isFinalizeDialogOpen: true }))} onStartTour={tour.startTour}
       />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         <div className="lg:col-span-7">
@@ -186,12 +189,10 @@ export function PosTerminalView({ initialProducts, categories, metadata, initial
         denominations={metadata.denominations} initialCustomer={state.customer} initialNotes={state.invoiceNotes}
         hasBelowCostItem={state.cart.some((c) => (c.costPrice || 0) > 0 && c.unitPrice < (c.costPrice || 0))}
         onClose={() => setState((p) => ({ ...p, isFinalizeDialogOpen: false }))} onConfirm={async (status, payload) => { await submitOrder(status, payload); }} />
-      <PosHeldOrdersDialog isOpen={state.isHeldDialogOpen} heldOrders={state.heldOrders} currencySymbol={currencySymbol}
-        onClose={() => setState((p) => ({ ...p, isHeldDialogOpen: false }))} onResume={loadDraftIntoState} />
-      <PosReceiptDialog order={state.receiptOrder} store={metadata.store} autoPrint={state.autoPrintReceipt}
-        onClose={() => setState((p) => ({ ...p, receiptOrder: null, autoPrintReceipt: false }))} />
-      <PosDiscardDialog isOpen={Boolean(state.isDiscardDialogOpen)} itemCount={state.cart.length} hasHeldDraft={Boolean(state.heldOrderId)}
-        onClose={() => setState((p) => ({ ...p, isDiscardDialogOpen: false }))} onConfirm={() => { lastSavedSnapshotRef.current = ""; void discardCurrentInvoice(); }} />
+      <PosHeldOrdersDialog isOpen={state.isHeldDialogOpen} heldOrders={state.heldOrders} currencySymbol={currencySymbol} onClose={() => setState((p) => ({ ...p, isHeldDialogOpen: false }))} onResume={loadDraftIntoState} />
+      <PosReceiptDialog order={state.receiptOrder} store={metadata.store} autoPrint={state.autoPrintReceipt} onClose={() => setState((p) => ({ ...p, receiptOrder: null, autoPrintReceipt: false }))} />
+      <PosDiscardDialog isOpen={Boolean(state.isDiscardDialogOpen)} itemCount={state.cart.length} hasHeldDraft={Boolean(state.heldOrderId)} onClose={() => setState((p) => ({ ...p, isDiscardDialogOpen: false }))} onConfirm={() => { lastSavedSnapshotRef.current = ""; void discardCurrentInvoice(); }} />
+      <AppTourOverlay isOpen={tour.isOpen} steps={tour.steps} stepIndex={tour.stepIndex} onNext={tour.nextStep} onPrev={tour.prevStep} onSkip={tour.skipTour} />
     </div>
   );
 }

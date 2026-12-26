@@ -9,6 +9,7 @@ import { AppSearchBar } from "@/components/ui/app-search-bar";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
+import { AppTourOverlay, TourTriggerButton, useAppTour } from "@/features/tour";
 import { apiClient } from "@/lib/api-client";
 import { ROUTES } from "@/lib/routes";
 import {
@@ -52,6 +53,7 @@ export function FulfillmentPageView({
   store: PosStoreInfo | null;
 }) {
   const router = useRouter();
+  const tour = useAppTour("fulfillment");
   const [state, setState] = React.useState<FulfillmentState>({
     orders: initialOrders.filter((o) => o.status !== "HOLD" && o.status !== "VOID"),
     activeStage: "ALL_ACTIVE",
@@ -109,6 +111,7 @@ export function FulfillmentPageView({
           </div>
         </div>
         <div className="flex items-center gap-1.5">
+          <TourTriggerButton onClick={tour.startTour} />
           <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
             <GoogleIcon name="refresh" className="text-sm" /><span>Refresh</span>
           </Button>
@@ -119,7 +122,7 @@ export function FulfillmentPageView({
       </div>
 
       <Card className="p-2.5 bg-card border-border rounded-md space-y-2">
-        <div className="flex flex-wrap gap-1.5 border-b border-border/60 pb-2">
+        <div data-tour="fulfillment-stages" className="flex flex-wrap gap-1.5 border-b border-border/60 pb-2">
           {STAGES.map((st) => {
             const count = st.key === "ALL_ACTIVE"
               ? state.orders.filter((o) => (o.fulfillmentStatus || "TO_COLLECT") !== "ARCHIVED").length
@@ -147,7 +150,7 @@ export function FulfillmentPageView({
         </div>
       </Card>
 
-      <div className="space-y-2">
+      <div data-tour="fulfillment-orders" className="space-y-2">
         {visibleOrders.length === 0 ? (
           <Card className="p-8 text-center text-xs text-muted-foreground bg-card border-border rounded-md">
             No orders match the current stage and filters.
@@ -177,6 +180,7 @@ export function FulfillmentPageView({
       </div>
 
       <FulfillmentHistoryDialog order={state.historyOrder} onClose={() => setState((p) => ({ ...p, historyOrder: null }))} />
+      <AppTourOverlay isOpen={tour.isOpen} steps={tour.steps} stepIndex={tour.stepIndex} onNext={tour.nextStep} onPrev={tour.prevStep} onSkip={tour.skipTour} />
     </div>
   );
 }

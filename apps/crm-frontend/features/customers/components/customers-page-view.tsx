@@ -12,6 +12,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { PageBackButton } from "@/components/page-back-button";
+import { AppTourOverlay, TourTriggerButton, useAppTour } from "@/features/tour";
 import { ROUTES } from "@/lib/routes";
 import { CUSTOMER_SEGMENT_TABS, CUSTOMER_SORT_OPTIONS } from "../constants";
 import { exportCustomersCsv, useCustomersHandlers } from "../handlers/use-customers-handlers";
@@ -30,6 +31,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const tour = useAppTour("customers");
 
   const [state, setState] = React.useState<CustomersPageState>(() => ({
     customers: initialCustomers, search: "", sortBy: "RECENT", segment: "ALL", filters: { tier: "", contact: "", activity: "", credit: "", spent: "" }, isLoading: false, deleteTarget: null, referenceNow: Date.now(),
@@ -105,10 +107,11 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <TourTriggerButton onClick={tour.startTour} />
           <Button type="button" variant="outline" size="sm" onClick={() => exportCustomersCsv(filteredCustomers)}>
             <GoogleIcon name="download" className="text-sm" /><span>Export CSV</span>
           </Button>
-          <Button type="button" size="sm" onClick={() => router.push(`${pathname}?action=new`)}>
+          <Button type="button" size="sm" data-tour="customers-add" onClick={() => router.push(`${pathname}?action=new`)}>
             <GoogleIcon name="person_add" className="text-sm" /><span>Add Customer (Alt+N)</span>
           </Button>
         </div>
@@ -122,7 +125,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
       />
 
       <Card className="p-2 bg-card border-border rounded-md space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
+        <div data-tour="customers-segments" className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
           {CUSTOMER_SEGMENT_TABS.map((tab) => (
             <Button
               key={tab.value}
@@ -185,6 +188,7 @@ export function CustomersPageView({ initialCustomers, currencySymbol }: Customer
           <DialogFooter><Button type="button" variant="outline" size="sm" onClick={() => setState((p) => ({ ...p, deleteTarget: null }))}>Cancel</Button><Button type="button" variant="destructive" size="sm" onClick={() => void handleConfirmDelete()}>Disable</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+      <AppTourOverlay isOpen={tour.isOpen} steps={tour.steps} stepIndex={tour.stepIndex} onNext={tour.nextStep} onPrev={tour.prevStep} onSkip={tour.skipTour} />
     </div>
   );
 }

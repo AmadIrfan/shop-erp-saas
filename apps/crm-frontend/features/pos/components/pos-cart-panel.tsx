@@ -71,7 +71,7 @@ export function PosCartPanel({
   return (
     <Card className="p-3.5 bg-card border-border rounded-md space-y-3">
       {/* Dual Input Bar: Barcode Scan + Search Popup */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+      <div data-tour="pos-search" className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
         <div className="sm:col-span-5 relative">
           <GoogleIcon name="barcode_scanner" className="text-primary text-base absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input

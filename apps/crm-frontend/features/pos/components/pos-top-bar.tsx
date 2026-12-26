@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { PageBackButton } from "@/components/page-back-button";
+import { TourTriggerButton } from "@/features/tour";
 import { ROUTES } from "@/lib/routes";
 
 export interface PosTopBarProps {
@@ -21,11 +22,12 @@ export interface PosTopBarProps {
   onSaveDraft: () => void;
   onPrintPreview: () => void;
   onOpenFinalize: () => void;
+  onStartTour?: () => void;
 }
 
 export function PosTopBar({
   storeName, activeOrderNumber, isAutoSaving, lastSavedAt, heldCount,
-  cartEmpty, canSaveDraft, onNewInvoice, onRequestDiscard, onOpenHeld, onSaveDraft, onPrintPreview, onOpenFinalize,
+  cartEmpty, canSaveDraft, onNewInvoice, onRequestDiscard, onOpenHeld, onSaveDraft, onPrintPreview, onOpenFinalize, onStartTour,
 }: PosTopBarProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-md px-3 py-1.5">
@@ -46,6 +48,7 @@ export function PosTopBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
+        {onStartTour && <TourTriggerButton onClick={onStartTour} />}
         <Button type="button" variant="outline" size="sm" onClick={onNewInvoice}>
           <GoogleIcon name="add" className="text-sm" /><span>New</span>
         </Button>
@@ -61,7 +64,7 @@ export function PosTopBar({
         <Button type="button" variant="outline" size="sm" disabled={cartEmpty} onClick={onPrintPreview}>
           <GoogleIcon name="visibility" className="text-sm text-primary" /><span>Preview</span>
         </Button>
-        <Button type="button" size="sm" disabled={cartEmpty} onClick={onOpenFinalize}>
+        <Button type="button" size="sm" data-tour="pos-finalize" disabled={cartEmpty} onClick={onOpenFinalize}>
           <GoogleIcon name="print" className="text-sm" /><span>Save / Print (Ctrl+S)</span>
         </Button>
       </div>

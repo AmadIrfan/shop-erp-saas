@@ -31,6 +31,24 @@ export class PreferencesResolver {
     return await this.preferencesService.saveDashboardTileIds(tileIds);
   }
 
+  @Query(() => [String])
+  async completedTours(@Args("userId", { nullable: true }) userId?: string) {
+    return await this.preferencesService.getCompletedTours(userId);
+  }
+
+  @Mutation(() => [String])
+  async markTourCompleted(
+    @Args("tourId") tourId: string,
+    @Args("userId", { nullable: true }) userId?: string
+  ) {
+    return await this.preferencesService.markTourCompleted(tourId, userId);
+  }
+
+  @Mutation(() => SavePreferencesResult)
+  async resetAllTours(@Args("userId", { nullable: true }) userId?: string) {
+    return await this.preferencesService.resetAllTours(userId);
+  }
+
   @Query(() => [KeyboardShortcutResult])
   async shortcuts() {
     return await this.preferencesService.getShortcuts();
