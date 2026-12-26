@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { toast } from "sonner";
+import { showToast } from "@/lib/toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +29,7 @@ export function StepOwnerCloud({ values, setFieldValue }: StepOwnerCloudProps) {
     const url = (values.cloudSupabaseUrl || "").trim();
     const anonKey = (values.cloudSupabaseAnonKey || "").trim();
     if (!email || !password) {
-      toast.error("Enter your Email and Password first.");
+      showToast.error("Enter your Email and Password first.");
       return;
     }
     setUi((p) => ({ ...p, isConnecting: true }));
@@ -45,9 +45,9 @@ export function StepOwnerCloud({ values, setFieldValue }: StepOwnerCloudProps) {
     if (res.success) {
       setFieldValue("cloudConnectedEmail", email);
       setFieldValue("cloudVaultEnabled", true);
-      toast.success("Cloud Vault connected! Token saved for offline-first backup sync.");
+      showToast.success("Cloud Vault connected! Token saved for offline-first backup sync.");
     } else {
-      toast.error(res.error);
+      showToast.error(res.error);
     }
   };
 

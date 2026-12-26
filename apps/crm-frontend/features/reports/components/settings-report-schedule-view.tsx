@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { toast } from "sonner";
+import { showToast } from "@/lib/toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +31,7 @@ export function SettingsReportScheduleView() {
         setState((prev) => applyScheduleConfig(prev, res.data));
       } else {
         setState((prev) => ({ ...prev, isLoading: false }));
-        toast.error(res.error);
+        showToast.error(res.error);
       }
     });
   }, []);
@@ -49,16 +49,16 @@ export function SettingsReportScheduleView() {
       includePaymentBreakdown: state.includePaymentBreakdown,
     });
     setState((prev) => (res.success ? { ...applyScheduleConfig(prev, res.data), isSaving: false } : { ...prev, isSaving: false }));
-    if (res.success) toast.success("Report schedule saved.");
-    else toast.error(res.error);
+    if (res.success) showToast.success("Report schedule saved.");
+    else showToast.error(res.error);
   };
 
   const handleSendNow = async () => {
     setState((prev) => ({ ...prev, isSendingNow: true }));
     const res = await sendScheduledReportNowAction();
     setState((prev) => (res.success ? { ...applyScheduleConfig(prev, res.data), isSendingNow: false } : { ...prev, isSendingNow: false }));
-    if (res.success) toast.success("Z-Report dispatched successfully.");
-    else toast.error(res.error);
+    if (res.success) showToast.success("Z-Report dispatched successfully.");
+    else showToast.error(res.error);
   };
 
   const showPhone = state.channel === "WHATSAPP" || state.channel === "BOTH";

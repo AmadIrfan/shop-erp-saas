@@ -27,7 +27,7 @@ export function SettingsStoreView({ store, locations }: SettingsStoreViewProps) 
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Store Identity</span>
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="text-[10px] font-mono">{store?.currencyCode || "PKR"}</Badge>
-            <Button type="button" variant="outline" size="sm" onClick={() => router.push(ROUTES.SETUP)}>Edit Setup</Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => router.push(`${ROUTES.SETUP}?mode=edit&step=1`)}>Edit Setup</Button>
           </div>
         </div>
         {store ? (

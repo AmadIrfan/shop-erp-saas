@@ -49,11 +49,22 @@ export function SettingsUsersView({ initialUsers }: { initialUsers: StoreUserRec
       key: "actions",
       header: "Actions",
       align: "right",
-      render: (u) => (
-        <Button type="button" variant="outline" size="sm" onClick={() => void apiClient.execute(() => toggleStoreUserStatusAction(u.id, !u.isActive), { loadingMessage: "Updating user...", successMessage: u.isActive ? "User disabled" : "User enabled" }).then(() => reload())}>
-          {u.isActive ? "Disable" : "Enable"}
-        </Button>
-      ),
+      render: (u) => {
+        const activeOwnerCount = state.users.filter((x) => x.role === "OWNER" && x.isActive).length;
+        const isLastActiveOwner = u.role === "OWNER" && u.isActive && activeOwnerCount <= 1;
+        return (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isLastActiveOwner}
+            title={isLastActiveOwner ? "At least one active Owner is required" : undefined}
+            onClick={() => void apiClient.execute(() => toggleStoreUserStatusAction(u.id, !u.isActive), { loadingMessage: "Updating user...", successMessage: u.isActive ? "User disabled" : "User enabled" }).then(() => reload())}
+          >
+            {isLastActiveOwner ? "Protected" : u.isActive ? "Disable" : "Enable"}
+          </Button>
+        );
+      },
     },
   ];
 

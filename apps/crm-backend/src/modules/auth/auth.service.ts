@@ -119,12 +119,22 @@ export class AuthService {
   }
 
   async toggleStoreUserStatus(id: string, isActive: boolean) {
+    const [target] = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    if (!target) throw new BadRequestException("User not found.");
+
+    if (!isActive && target.role === "OWNER") {
+      const activeOwners = await db.select({ id: users.id }).from(users).where(eq(users.role, "OWNER"));
+      const otherActive = activeOwners.filter((o) => o.id !== id);
+      if (otherActive.length === 0) {
+        throw new BadRequestException("Cannot disable the last Owner account. Create another Owner first.");
+      }
+    }
+
     const [updated] = await db
       .update(users)
       .set({ isActive, updatedAt: new Date() })
       .where(eq(users.id, id))
       .returning({ id: users.id, name: users.name, email: users.email, role: users.role, isActive: users.isActive });
-    if (!updated) throw new BadRequestException("User not found.");
     return updated;
   }
 

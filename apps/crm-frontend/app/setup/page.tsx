@@ -12,11 +12,18 @@ export const metadata = {
   description: "Initial store setup and onboarding powered by local PostgreSQL database",
 };
 
-export default async function SetupPage() {
+export default async function SetupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  const { mode } = await searchParams;
   const { isInitialized } = await checkSetupStatus();
   if (isInitialized) {
     const session = await getCurrentSessionAction();
-    redirect(session ? ROUTES.HOME : ROUTES.LOGIN);
+    if (!(mode === "edit" && session)) {
+      redirect(session ? ROUTES.HOME : ROUTES.LOGIN);
+    }
   }
 
   return (

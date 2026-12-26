@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { showToast } from "@/lib/toast";
 
 export interface SilentPrintRequest {
   defaultPrintFormat?: string | null;
@@ -19,7 +19,10 @@ export async function printWithSettings(cfg?: SilentPrintRequest | null): Promis
       silent: Boolean(deviceName.trim()),
     });
     if (!res.success) {
-      toast.error(res.error || "Failed to send job to printer.");
+      const msg = (res.error || "").trim();
+      if (msg && !/cancel/i.test(msg)) {
+        showToast.error(msg);
+      }
     }
     return;
   }
@@ -29,13 +32,13 @@ export async function printWithSettings(cfg?: SilentPrintRequest | null): Promis
 
 export async function kickCashDrawerClient(thermalPrinterName?: string | null): Promise<void> {
   if (!window.electronAPI?.kickCashDrawer) {
-    toast.info("Cash drawer kick is available in the Desktop App.");
+    showToast.info("Cash drawer kick is available in the Desktop App.");
     return;
   }
   const res = await window.electronAPI.kickCashDrawer(thermalPrinterName || "");
   if (res.success) {
-    toast.success("Cash drawer pulse sent.");
+    showToast.success("Cash drawer pulse sent.");
   } else {
-    toast.error(res.error || "Could not kick cash drawer.");
+    showToast.error(res.error || "Could not kick cash drawer.");
   }
 }
